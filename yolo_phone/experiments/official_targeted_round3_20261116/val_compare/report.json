@@ -1,0 +1,412 @@
+{
+  "val_images": 212,
+  "threshold": 0.5,
+  "weights": {
+    "round2_e52": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/multiview_targeted_round2_20261021_yolo11n/weights/best.pt",
+    "round3_best_e78": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt",
+    "round3_last_e80": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/multiview_targeted_round3_20261116_yolo11n/weights/last.pt"
+  },
+  "results": {
+    "round2_e52": {
+      "detection": {
+        "all": {
+          "precision": 0.9199125655389546,
+          "recall": 0.8513518521340107,
+          "mAP50": 0.9132621490434352,
+          "mAP50-95": 0.5732240043568946,
+          "per_class": {
+            "texting": {
+              "AP50": 0.8540040540478531,
+              "AP50-95": 0.5308645907972629
+            },
+            "calling": {
+              "AP50": 0.9725202440390172,
+              "AP50-95": 0.6155834179165262
+            }
+          }
+        },
+        "front": {
+          "precision": 0.8863191650553297,
+          "recall": 0.7620689655172415,
+          "mAP50": 0.849262460793968,
+          "mAP50-95": 0.5395320190310443,
+          "per_class": {
+            "texting": {
+              "AP50": 0.7336579994934278,
+              "AP50-95": 0.44328124333223495
+            },
+            "calling": {
+              "AP50": 0.9648669220945083,
+              "AP50-95": 0.6357827947298534
+            }
+          }
+        },
+        "side": {
+          "precision": 0.9701762263832003,
+          "recall": 0.9390350934891261,
+          "mAP50": 0.9725465838509316,
+          "mAP50-95": 0.6168476055657147,
+          "per_class": {
+            "texting": {
+              "AP50": 0.965,
+              "AP50-95": 0.6413143277635898
+            },
+            "calling": {
+              "AP50": 0.9800931677018633,
+              "AP50-95": 0.5923808833678399
+            }
+          }
+        }
+      },
+      "image_level": {
+        "all": {
+          "texting": {
+            "total": 59,
+            "class_hit": 51,
+            "localized_hit": 49,
+            "wrong_class_only": 0,
+            "missed": 8
+          },
+          "calling": {
+            "total": 54,
+            "class_hit": 42,
+            "localized_hit": 42,
+            "wrong_class_only": 0,
+            "missed": 12
+          },
+          "background": {
+            "total": 99,
+            "false_positive": 1
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "front": {
+          "texting": {
+            "total": 29,
+            "class_hit": 23,
+            "localized_hit": 21,
+            "wrong_class_only": 0,
+            "missed": 6
+          },
+          "calling": {
+            "total": 30,
+            "class_hit": 24,
+            "localized_hit": 24,
+            "wrong_class_only": 0,
+            "missed": 6
+          },
+          "background": {
+            "total": 50,
+            "false_positive": 1
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "side": {
+          "texting": {
+            "total": 30,
+            "class_hit": 28,
+            "localized_hit": 28,
+            "wrong_class_only": 0,
+            "missed": 2
+          },
+          "calling": {
+            "total": 24,
+            "class_hit": 18,
+            "localized_hit": 18,
+            "wrong_class_only": 0,
+            "missed": 6
+          },
+          "background": {
+            "total": 49,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        }
+      },
+      "round2_front_ac6_12": {},
+      "front_ac6_all": {
+        "localized_hit": 11,
+        "class_hit_poor_box": 2,
+        "missed": 1
+      },
+      "false_positive_actions": {
+        "AC16": 1
+      }
+    },
+    "round3_best_e78": {
+      "detection": {
+        "all": {
+          "precision": 0.9586024229970023,
+          "recall": 0.9030724336633689,
+          "mAP50": 0.9519606429512174,
+          "mAP50-95": 0.5718729238193493,
+          "per_class": {
+            "texting": {
+              "AP50": 0.9133023987793399,
+              "AP50-95": 0.5516620148032184
+            },
+            "calling": {
+              "AP50": 0.9906188871230949,
+              "AP50-95": 0.5920838328354804
+            }
+          }
+        },
+        "front": {
+          "precision": 0.9546461374341149,
+          "recall": 0.8607463917863554,
+          "mAP50": 0.9201773173530536,
+          "mAP50-95": 0.5608834818419263,
+          "per_class": {
+            "texting": {
+              "AP50": 0.8500173913043477,
+              "AP50-95": 0.5134110034211312
+            },
+            "calling": {
+              "AP50": 0.9903372434017597,
+              "AP50-95": 0.6083559602627215
+            }
+          }
+        },
+        "side": {
+          "precision": 0.9648788906329812,
+          "recall": 0.9459914217485327,
+          "mAP50": 0.9863040948275863,
+          "mAP50-95": 0.6038247960612185,
+          "per_class": {
+            "texting": {
+              "AP50": 0.9808081896551725,
+              "AP50-95": 0.6165229958020906
+            },
+            "calling": {
+              "AP50": 0.9918000000000001,
+              "AP50-95": 0.5911265963203463
+            }
+          }
+        }
+      },
+      "image_level": {
+        "all": {
+          "texting": {
+            "total": 59,
+            "class_hit": 43,
+            "localized_hit": 42,
+            "wrong_class_only": 0,
+            "missed": 16
+          },
+          "calling": {
+            "total": 54,
+            "class_hit": 45,
+            "localized_hit": 45,
+            "wrong_class_only": 0,
+            "missed": 9
+          },
+          "background": {
+            "total": 99,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "front": {
+          "texting": {
+            "total": 29,
+            "class_hit": 18,
+            "localized_hit": 17,
+            "wrong_class_only": 0,
+            "missed": 11
+          },
+          "calling": {
+            "total": 30,
+            "class_hit": 24,
+            "localized_hit": 24,
+            "wrong_class_only": 0,
+            "missed": 6
+          },
+          "background": {
+            "total": 50,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "side": {
+          "texting": {
+            "total": 30,
+            "class_hit": 25,
+            "localized_hit": 25,
+            "wrong_class_only": 0,
+            "missed": 5
+          },
+          "calling": {
+            "total": 24,
+            "class_hit": 21,
+            "localized_hit": 21,
+            "wrong_class_only": 0,
+            "missed": 3
+          },
+          "background": {
+            "total": 49,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        }
+      },
+      "round2_front_ac6_12": {},
+      "front_ac6_all": {
+        "localized_hit": 7,
+        "class_hit_poor_box": 1,
+        "missed": 6
+      },
+      "false_positive_actions": {}
+    },
+    "round3_last_e80": {
+      "detection": {
+        "all": {
+          "precision": 0.9540148949382841,
+          "recall": 0.9044256120527308,
+          "mAP50": 0.9499616588976693,
+          "mAP50-95": 0.5645455847266081,
+          "per_class": {
+            "texting": {
+              "AP50": 0.9107190035910243,
+              "AP50-95": 0.5425934720963924
+            },
+            "calling": {
+              "AP50": 0.9892043142043142,
+              "AP50-95": 0.5864976973568239
+            }
+          }
+        },
+        "front": {
+          "precision": 0.9744807390540642,
+          "recall": 0.8405821335216929,
+          "mAP50": 0.9193319037313921,
+          "mAP50-95": 0.5611204993280376,
+          "per_class": {
+            "texting": {
+              "AP50": 0.8507226309921961,
+              "AP50-95": 0.5129262222560048
+            },
+            "calling": {
+              "AP50": 0.9879411764705881,
+              "AP50-95": 0.6093147764000705
+            }
+          }
+        },
+        "side": {
+          "precision": 0.9730591171580132,
+          "recall": 0.94729175035161,
+          "mAP50": 0.9852587944399894,
+          "mAP50-95": 0.5823410003384302,
+          "per_class": {
+            "texting": {
+              "AP50": 0.9787175888799787,
+              "AP50-95": 0.5946241868240466
+            },
+            "calling": {
+              "AP50": 0.9918000000000001,
+              "AP50-95": 0.570057813852814
+            }
+          }
+        }
+      },
+      "image_level": {
+        "all": {
+          "texting": {
+            "total": 59,
+            "class_hit": 42,
+            "localized_hit": 41,
+            "wrong_class_only": 0,
+            "missed": 17
+          },
+          "calling": {
+            "total": 54,
+            "class_hit": 49,
+            "localized_hit": 49,
+            "wrong_class_only": 0,
+            "missed": 5
+          },
+          "background": {
+            "total": 99,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "front": {
+          "texting": {
+            "total": 29,
+            "class_hit": 18,
+            "localized_hit": 17,
+            "wrong_class_only": 0,
+            "missed": 11
+          },
+          "calling": {
+            "total": 30,
+            "class_hit": 27,
+            "localized_hit": 27,
+            "wrong_class_only": 0,
+            "missed": 3
+          },
+          "background": {
+            "total": 50,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "side": {
+          "texting": {
+            "total": 30,
+            "class_hit": 24,
+            "localized_hit": 24,
+            "wrong_class_only": 0,
+            "missed": 6
+          },
+          "calling": {
+            "total": 24,
+            "class_hit": 22,
+            "localized_hit": 22,
+            "wrong_class_only": 0,
+            "missed": 2
+          },
+          "background": {
+            "total": 49,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        }
+      },
+      "round2_front_ac6_12": {},
+      "front_ac6_all": {
+        "localized_hit": 7,
+        "class_hit_poor_box": 1,
+        "missed": 6
+      },
+      "false_positive_actions": {}
+    }
+  }
+}

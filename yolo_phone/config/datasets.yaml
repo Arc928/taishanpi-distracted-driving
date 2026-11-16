@@ -69,11 +69,27 @@ datasets:
   train_targeted_round2:
     path: data/selftrain_multiview_targeted_round2_20261021
     kind: training_set
-    status: active
+    status: historical
     parents: [train_mixed_v1, targeted_round2_review]
     created: 2026-10-21
     manifest_sha256: a7b824f27fde2e1b136cfe8cb9a1764eebc9564cd9a85d0462f297cf60f2cac7
-    note: 当前训练集：train 3449 / val 212；网站权重由它训练
+    note: 第 2 轮针对性补充训练集：train 3449 / val 212；已被 train_targeted_round3 取代
+  targeted_round3_review:
+    path: data/targeted_3mdad_round3_20261116
+    kind: review
+    status: historical
+    parents: [mdad_selection_v1, train_targeted_round2]
+    created: 2026-11-16
+    manifest_sha256: e939f99e9bb1022eaab207582d2c958b041ccab13f292581bca30cfc1face6c8
+    note: 针对性补充第 3 轮审核目录（2026-11-16 已审完）：e52 漏检的正面 AC6 144 张、AC12/14/15/16 困难背景 400 张；只读 train 司机
+  train_targeted_round3:
+    path: data/selftrain_multiview_targeted_round3_20261116
+    kind: training_set
+    status: active
+    parents: [train_targeted_round2, targeted_round3_review]
+    created: 2026-11-16
+    manifest_sha256: fd01bbb6ef395fd881c0bf2262049e9456c5fb611373dad9b1c89a9bd85ad633
+    note: 当前训练集（第 3 轮）：train 3854 / val 212（val 与第 2 轮一致）；新增 400 困难背景 + 5 texting，e78 best.pt 由它训练
 
   # —— archive/data/ 下的 State Farm 阶段历史数据（细节见 archive/README.md 与 cleanup-*.json）
   archived_dataset:

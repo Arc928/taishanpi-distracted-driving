@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "score": null,
+      "points": [
+        [
+          163.29133064516128,
+          334.695060483871
+        ],
+        [
+          298.69959677419354,
+          334.695060483871
+        ],
+        [
+          298.69959677419354,
+          398.8306451612903
+        ],
+        [
+          163.29133064516128,
+          398.8306451612903
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB2_SUB47ACT6F12.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Front AC6 frame the model missed. Box only if the phone is visible; empty = not visible, excluded."
+}

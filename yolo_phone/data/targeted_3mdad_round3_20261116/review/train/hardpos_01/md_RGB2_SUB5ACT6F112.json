@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "score": null,
+      "points": [
+        [
+          158.0141129032258,
+          264.58417338709677
+        ],
+        [
+          239.13306451612905,
+          264.58417338709677
+        ],
+        [
+          239.13306451612905,
+          380.1436491935484
+        ],
+        [
+          158.0141129032258,
+          380.1436491935484
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB2_SUB5ACT6F112.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Front AC6 frame the model missed. Box only if the phone is visible; empty = not visible, excluded."
+}

@@ -1,0 +1,155 @@
+{
+  "chosen_on_val": 0.2,
+  "weights_sha256": "b9a3dad9b05203e59fa574d91b02af840fe7a5a31ead7d887672e04a9a632297",
+  "test": {
+    "0.5": {
+      "all": {
+        "texting": {
+          "total": 98,
+          "class_hit": 82,
+          "localized_hit": 81,
+          "wrong_class_only": 0,
+          "missed": 16
+        },
+        "calling": {
+          "total": 94,
+          "class_hit": 77,
+          "localized_hit": 77,
+          "wrong_class_only": 0,
+          "missed": 17
+        },
+        "background": {
+          "total": 200,
+          "false_positive": 2
+        },
+        "not_visible": {
+          "total": 48,
+          "fired": 9
+        }
+      },
+      "front": {
+        "texting": {
+          "total": 39,
+          "class_hit": 30,
+          "localized_hit": 29,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 43,
+          "localized_hit": 43,
+          "wrong_class_only": 0,
+          "missed": 11
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 1
+        },
+        "not_visible": {
+          "total": 27,
+          "fired": 3
+        }
+      },
+      "side": {
+        "texting": {
+          "total": 59,
+          "class_hit": 52,
+          "localized_hit": 52,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "calling": {
+          "total": 40,
+          "class_hit": 34,
+          "localized_hit": 34,
+          "wrong_class_only": 0,
+          "missed": 6
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 1
+        },
+        "not_visible": {
+          "total": 21,
+          "fired": 6
+        }
+      }
+    },
+    "0.2": {
+      "all": {
+        "texting": {
+          "total": 98,
+          "class_hit": 85,
+          "localized_hit": 84,
+          "wrong_class_only": 0,
+          "missed": 13
+        },
+        "calling": {
+          "total": 94,
+          "class_hit": 83,
+          "localized_hit": 83,
+          "wrong_class_only": 0,
+          "missed": 11
+        },
+        "background": {
+          "total": 200,
+          "false_positive": 6
+        },
+        "not_visible": {
+          "total": 48,
+          "fired": 11
+        }
+      },
+      "front": {
+        "texting": {
+          "total": 39,
+          "class_hit": 33,
+          "localized_hit": 32,
+          "wrong_class_only": 0,
+          "missed": 6
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 46,
+          "localized_hit": 46,
+          "wrong_class_only": 0,
+          "missed": 8
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 3
+        },
+        "not_visible": {
+          "total": 27,
+          "fired": 3
+        }
+      },
+      "side": {
+        "texting": {
+          "total": 59,
+          "class_hit": 52,
+          "localized_hit": 52,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "calling": {
+          "total": 40,
+          "class_hit": 37,
+          "localized_hit": 37,
+          "wrong_class_only": 0,
+          "missed": 3
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 3
+        },
+        "not_visible": {
+          "total": 21,
+          "fired": 8
+        }
+      }
+    }
+  },
+  "note": "test reported once after choice; not used for selection"
+}

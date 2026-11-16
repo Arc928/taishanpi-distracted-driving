@@ -1,0 +1,11 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [],
+  "imagePath": "md_RGB1_SUB34ACT16F54.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Hard negative: the model fired here (e52 fired texting 0.37 at [220, 246, 277, 304]). Box only if the driver really uses a phone."
+}

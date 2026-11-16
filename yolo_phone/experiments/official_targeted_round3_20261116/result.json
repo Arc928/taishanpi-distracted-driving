@@ -1,0 +1,26 @@
+{
+  "completed_epochs": 80,
+  "best_epoch": 78,
+  "best_rule": "max metrics/mAP50-95(B) on val, same as Ultralytics best.pt",
+  "best_validation": {
+    "epoch": "78",
+    "time": "1225.72",
+    "train/box_loss": "0.61217",
+    "train/cls_loss": "0.30242",
+    "train/dfl_loss": "0.95303",
+    "metrics/precision(B)": "0.95875",
+    "metrics/recall(B)": "0.90306",
+    "metrics/mAP50(B)": "0.95177",
+    "metrics/mAP50-95(B)": "0.57006",
+    "val/box_loss": "1.36274",
+    "val/cls_loss": "0.7168",
+    "val/dfl_loss": "1.47358",
+    "lr/pg0": "7.85574e-05",
+    "lr/pg1": "7.85574e-05",
+    "lr/pg2": "7.85574e-05"
+  },
+  "best_weights": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt",
+  "best_weights_sha256": "b9a3dad9b05203e59fa574d91b02af840fe7a5a31ead7d887672e04a9a632297",
+  "hardware": "Windows RTX 5080 (device 0, workers 4)",
+  "test_used": false
+}

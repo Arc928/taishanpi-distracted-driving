@@ -530,3 +530,80 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
   脚本开头加入 yolo_phone 到导入路径；`prepare_dataset` 默认输出改为 `data/dataset`。
 - 移入 `tests/`：5 个单测文件；运行命令改为 `discover -s yolo_phone/tests -t yolo_phone`。
 - 顶层只留 6 个现行入口。核验：32 个单测通过；10 个脚本 `--help` 均可启动；3 个实验脚本可导入；无残留导入。
+
+## 18. 2026-11-16 针对性补充第 3 轮候选（待人工审核）
+
+核查：最新训练 `args.yaml` 中 `fliplr: 0.5` 已开启，正面 AC6 漏检不是缺翻转增强所致。
+用户同意后，用新脚本 `yolo_phone/prepare_targeted_round3.py`（旧 `prepare_targeted_round.py` 未改）
+以当前网站权重 e52、阈值 0.35 生成 `data/targeted_3mdad_round3_20261116/`，已在 `config/datasets.yaml` 登记为 `targeted_round3_review`。
+- 只读 3MDAD train 司机，val/test 未读取（val 保持不变）；前两轮已选帧排除；司机与 SHA-256 隔离检查通过。
+- hardpos 144 张：正面 AC6 中 e52 未报 texting 的帧（3932 中漏 1224），33 位司机，每人 ≤6 帧；51 张有 conf≥0.1 预填。
+- hardneg 400 张：AC12/14/15/16 两视角中 e52 误报 ≥0.35 的帧（36674 中 1575），35 位司机。
+- 无自动接受标签。审核规则同第 15 节，见该目录 README。尚未导出、未训练。
+
+### 18.1 第 3 轮审核与导出（2026-11-16 完成）
+
+用户 2026-11-16 17:08–17:24 完成 544 张人工审核，回执在
+`data/targeted_3mdad_round3_20261116/`（`review_status.csv`、`human_review_receipt.json`）：
+- hardpos 144 张：5 张留框作正样本、139 张排除（手机确实看不见）；
+- hardneg 400 张：全部确认是干净背景；
+- 用户提到"我去掉了"的 4 张预填框（SUB4ACT6F15/35、SUB10ACT6F12、SUB25ACT6F98）已复核不在 JSON 中。
+
+导出 `data/selftrain_multiview_targeted_round3_20261116/`：
+- train 3854（原 3449 + 400 困难背景 + 5 texting）/ val 212（**与第 2 轮逐字节相同**）；
+- 规则同前两轮：有框 → 正样本；hardpos 无框 → 整张排除；hardneg 无框 → 背景；
+- 司机与 SHA-256 隔离检查含 3MDAD test，通过。
+- 已在 `config/datasets.yaml` 登记 `train_targeted_round3`（status active）。
+- `config/current.yaml` **未改**，仍指向第 2 轮 e52 权重（网站模型不因候选数据自动切换）。
+
+## 19. 2026-11-16 迁移到 Windows / RTX 5080 训练
+
+用户有一台 RTX 5080 的 Windows 主机，希望在那上面跑训练。
+
+**发现的问题**：`data/selftrain_multiview_targeted_round3_20261116/images/` 下 4066 个条目
+**全部是绝对路径软链接**（2532 张指向 `~/Downloads/3MDAD`、1534 张指向
+`~/Downloads/state-farm-...`），拷到 Windows 会全部失效，Ultralytics 会报 0 张图。
+另外权重 `*.pt` 被 gitignore，无法靠 git 传递。
+
+**做法**：新增 `transfer/yuAn-windows/`，产出可脱离本机独立使用的训练包。
+- `make_package.py`：按 manifest 逐张 `copyfile` 解引用软链接，用 manifest 的
+  `image_sha256` 校验。结果 4066 张全部一致，打包 154 MB。
+- `weights/`：`yolo11n_official.pt`（sha256 `0ebbc80d…`，训练起点）、
+  `e52_best.pt`（sha256 `eb63ae94…`，只作对照）。
+- `train_windows.py`：独立训练入口，规则与 `yolo_phone/train.py` 一致
+  （计划驱动、哈希校验、拒绝覆盖、result.json 用 mAP50-95 选 best）。
+  额外处理：Ultralytics 8.4 会把 data.yaml 的相对 `path` 接到自己的 datasets 目录、
+  且 `path: .` 依赖当前工作目录，所以运行时生成 `data.resolved.yaml` 写入绝对路径。
+- `plan_round3.yaml`：超参与 `official_targeted_round2_20261021` 逐项一致，
+  仅 `device: 0`（CUDA）、`workers: 4`。起点仍是官方 yolo11n.pt，保证与第 2 轮可对照。
+- `README.md`：Windows 环境搭建（5080 是 sm_120，必须 cu128 以上轮子）、dry-run、
+  训练、取回结果、调参与故障排查。
+
+**核验**：在本机用 1 轮 / batch 8 实跑整个包，成功读取 3854 张 train、212 张 val，
+走完训练+验证+写 `result.json`，验证后已清理测试产物。dry-run 输出的 manifest 哈希
+`fd01bbb6…` 与 `config/datasets.yaml` 一致。zip 完整性测试通过，3854/212 张图片数量正确。
+随后补充 Windows 一键配置与校验脚本 `setup_env.bat`、`setup_env.ps1`、`verify_env.bat`、
+`verify_windows.py` 并更新 `yuAn-windows.zip`。
+
+### 19.1 第 3 轮训练结果、评估与切换（2026-11-16 完成）
+
+用户在 Windows / RTX 5080 上跑完 80 轮（耗时 1259.9 s ≈ 21.0 分钟；超参与第 2 轮逐项一致），
+产物归位至 `yolo_phone/runs/multiview_targeted_round3_20261116_yolo11n/`，并建档于
+`yolo_phone/experiments/official_targeted_round3_20261116/`。经用户确认删除 `epoch0.pt`–`epoch75.pt`
+中间检查点（保留 `best.pt` 与 `last.pt`）。
+
+- **`best.pt` 为第 78 轮**（SHA-256 `b9a3dad9…`，同时为 `mAP50-95` 与 `mAP50` 最高轮）。
+- **同 val 对比（212 张，`val_compare/`）**：第 3 轮 `e78` vs 第 2 轮 `e52`：
+  - 总 `mAP50` `0.913 → 0.952`（正面 `0.849 → 0.920`、侧面 `0.973 → 0.986`），`mAP50-95` `0.573 → 0.572`。
+  - 因新增 400 张困难背景后打分更克制，@0.5 下 val 背景误报降为 `0/99`（e52 为 1/99），texting 42/59、calling 45/54。
+- **val 阈值选择（`threshold_select/`）**：沿用 `0.20..0.60` 规则，全区间 `val` 背景误报均为 `0/99`，
+  选出 **`0.20`**（得分 **99**：texting `47/59`、calling `52/54`、误报 `0/99`；第 2 轮最高得分 `91` @ `0.35`）。
+- **留出集最终回归（选好后仅跑一次）**：
+  - 3MDAD 人工框 `test`（440 张，`evals/test_reviewed_eval_targeted_round3_20261116/`）：
+    `mAP50` `0.937 → 0.942`、`mAP50-95` `0.569 → 0.583`（正面 `mAP50-95` `0.678 → 0.683`、侧面 `mAP50` `0.931 → 0.960`）；
+    图像级定位命中 `@0.20`：texting `84/98`（正面 `32/39`）、calling `83/94`、背景误报 `6/200`（e52 `@0.35` 为 `9/200`）、
+    不可见出框 `11/48`（e52 为 `13/48`）；`@0.50`：texting `81/98`、calling `77/94`、背景误报 `2/200`、不可见 `9/48`。
+  - State Farm 3 位独立司机（452 张，`evals/statefarm_eval_targeted_round3_20261116/`）：
+    `@0.50`：texting `96/96`、calling `92/92`、背景误报 `0/264`；`@0.20`：texting `96/96`、calling `92/92`、背景误报 `1/264`。
+- **线上切换**：`config/current.yaml` 已更新为 `dataset: train_targeted_round3`、`e78 best.pt`（`b9a3dad9…`）与 `confidence: 0.20`；
+  `config/datasets.yaml` 同步将 `train_targeted_round2` 与 `targeted_round3_review` 标为 `historical`。

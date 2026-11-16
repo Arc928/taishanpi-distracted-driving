@@ -1,0 +1,31 @@
+# 驭安 第 3 轮针对性补充训练计划（Windows / RTX 5080）
+#
+# 超参完全沿用 official_targeted_round2_20261021，只把 device 换成 CUDA，batch 保持不变。
+# 这样第 3 轮和第 2 轮的差异只有数据（新增 400 困难背景 + 5 texting），结果可以直接比。
+# 起点同样是官方 yolo11n.pt —— 和第 2 轮一致，避免"多训了几轮"混进增益里。
+#
+# 想更快可以调大 batch，但 batch 变了等效学习率也变，就不再是可控对照了。
+# 若确实要改，建议 batch 64 配 lr0 0.00667（线性缩放），并单独记一次实验。
+
+name: multiview_targeted_round3_20261116_yolo11n
+data: dataset/data.yaml
+model: weights/yolo11n_official.pt
+model_sha256: 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1
+notes: 第 3 轮针对性补充，train 3854 / val 212（val 与第 2 轮完全相同，可直接对比）
+
+train:
+  epochs: 80
+  patience: 0
+  batch: 16
+  device: 0            # RTX 5080；不确定时先跑 --dry-run 看 CUDA 报告
+  workers: 4           # Windows 用 spawn 起进程，若卡在 dataloader 就改成 0
+  cache: false
+  pretrained: true
+  optimizer: AdamW
+  lr0: 0.001667
+  momentum: 0.9
+  warmup_bias_lr: 0.0
+  seed: 0
+  deterministic: true
+  close_mosaic: 10
+  save_period: 5

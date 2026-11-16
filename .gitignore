@@ -30,3 +30,13 @@ projects/*/exports/
 
 # 本机网站运行状态
 yolo_phone/local_demo/runtime.json
+.alma-snapshots
+
+# 迁移到 Windows 训练机的打包产物（由 transfer/yuAn-windows/make_package.py 生成）
+transfer/*.zip
+transfer/yuAn-windows/dataset/
+transfer/yuAn-windows/weights/
+transfer/yuAn-windows/runs/
+transfer/yuAn-windows/status.json
+transfer/yuAn-windows/resolved_plan.json
+transfer/yuAn-windows/result.json

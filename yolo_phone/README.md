@@ -3,26 +3,22 @@
 YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，训练与推理尺寸 640。
 数据为 State Farm（车内侧视）+ 3MDAD（侧面/正面）混合，按司机划分，详细约定与历史见根目录 `AGENTS.md`。
 
-## 当前状态（2026-11-02）
+## 当前状态（2026-11-16）
 
-- **训练集**：`selftrain_multiview_targeted_round2_20261021/`（train 3449 / val 212）。
-  - 在上一版 `selftrain_multiview_gemini_reviewed_20261010/`（train 2952 / val 200）基础上，
-    加入针对性补充的困难背景、正面 AC6 texting 和侧面 AC8 calling。
-- **网站权重**：针对性补充训练第 52 轮（旧记录写作“第 51 轮”，见 AGENTS 第 17 节），默认阈值 0.35（按 val 选定）。
-  - 文件：`runs/multiview_targeted_round2_20261021_yolo11n/weights/best.pt`
-  - SHA-256 前缀 `eb63ae94`
-  - 之前用的是官方起点 100 轮第 79 轮（`6607c22b`），文件仍保留。
-- **测试集**：3MDAD test 440 张已人工审核，评估在 `evals/test_reviewed_eval_20261021/`。
-  - 第 79 轮：mAP50 0.919；阈值 0.5 下 texting 84/98、calling 89/94、背景误报 24/200。
-  - 150 轮实验第 150 轮（`runs/multiview_official_resume150_20261012_yolo11n/weights/last.pt`）：
-    命中相同，背景误报 10/200，但 val mAP50 较低。见 `evals/test_reviewed_eval_resume150_20261021/`。
+- **当前训练集**：`selftrain_multiview_targeted_round3_20261116/`（train 3854 / val 212，登记 id `train_targeted_round3`）。
+  - 在第 2 轮 `selftrain_multiview_targeted_round2_20261021/`（train 3449 / val 212）基础上，
+    加入针对性补充的 400 张困难背景（AC12/14/15/16）与 5 张正面 AC6 texting（val 与第 2 轮逐字节一致）。
+- **网站权重**：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 val 选定）。
+  - 文件：`runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`
+  - SHA-256 前缀 `b9a3dad9`
+  - 上一版第 2 轮第 52 轮（`eb63ae94`，阈值 `0.35`）与官方起点 100 轮第 79 轮（`6607c22b`）仍保留。
+- **同 val 对比与阈值选择**（`experiments/official_targeted_round3_20261116/`）：
+  - 第 3 轮 `e78` vs 第 2 轮 `e52`：总 `mAP50` `0.913 → 0.952`（正面 `0.849 → 0.920`），`val` 全区间背景误报 `0/99`；选出阈值 `0.20`（得分 99 vs 第 2 轮 91）。
+- **测试集**：3MDAD test 440 张已人工审核，第 3 轮评估在 `evals/test_reviewed_eval_targeted_round3_20261116/`（State Farm 3 司机评估在 `evals/statefarm_eval_targeted_round3_20261116/`）。
+  - 3MDAD test：mAP50 `0.942`、mAP50-95 `0.583`（第 2 轮 `e52` 为 `0.937 / 0.569`）；`@0.20` 下 texting `84/98`、calling `83/94`、背景误报 `6/200`（`@0.50` 误报 `2/200`）。
+  - State Farm 3 司机：`@0.50` 下 texting `96/96`、calling `92/92`、背景误报 `0/264`（`@0.20` 误报 `1/264`）。
   - 测试集不用于选模或调阈值。
-- **主要短板**：正面视角左手打字（AC6）漏检；手靠近脸的动作（AC12/14/15/16）造成背景误报。
-- **针对性补充训练（已完成，网站已切换）**：
-  - 训练集 `selftrain_multiview_targeted_round2_20261021/`（train 3449 / val 212）。
-  - 权重 `runs/multiview_targeted_round2_20261021_yolo11n/weights/best.pt`（第 52 轮，旧记录称 e51）。
-  - test：mAP50 0.937；texting 85/98、calling 85/94、背景误报 5/200。
-  - 与 e79 的对比见 `experiments/official_targeted_round2_20261021/` 和 `evals/test_reviewed_eval_targeted_round2_20261021/`。
+- **主要短板**：正面视角左手打字（AC6）仍有部分低可见度漏检；电脑前置摄像头与车内视角仍存在域差异。
 
 ## 数据集登记表
 
@@ -53,12 +49,14 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 
 | 目录 | 用途 |
 |---|---|
-| `data/selftrain_multiview_targeted_round2_20261021/` | 最新训练集：上一版 + 针对性补充（`targeted_3mdad_round2_20261021/` 审核后导出） |
-| `data/selftrain_multiview_gemini_reviewed_20261010/` | 上一版混合训练集（含导出确认记录，现行脚本仍引用） |
+| `data/selftrain_multiview_targeted_round3_20261116/` | 最新训练集：第 2 轮 + 第 3 轮补充（`targeted_3mdad_round3_20261116/` 审核后导出） |
+| `data/selftrain_multiview_targeted_round2_20261021/` | 上一版训练集（`targeted_3mdad_round2_20261021/` 审核后导出） |
+| `data/selftrain_multiview_gemini_reviewed_20261010/` | 早先混合训练集（含导出确认记录，现行脚本仍引用） |
 | `data/gemini38flash_3mdad_v1/` | 3MDAD 审核目录 `review_dataset/`（train/val/test JSON）与训练时快照 |
 | `data/multiview_statefarm_3mdad_v1/` | 3MDAD 原始选样、司机划分与审计记录 |
 | `data/test_review_3mdad_20261021/` | 测试集审核前基线、`exclusions.csv` 与审核说明 |
 | `data/targeted_3mdad_round2_20261021/` | 针对性补充第 2 轮审核目录 |
+| `data/targeted_3mdad_round3_20261116/` | 针对性补充第 3 轮审核目录 |
 | `evals/` | 人工框测试评估 `test_reviewed_eval_*/`，以及外部数据推理 `external_checks/`（不参与训练） |
 | `runs/` | 各次训练的 best/last、results.csv、args.yaml（中间检查点已清理） |
 | `experiments/` | 官方起点各实验的计划、日志与说明 |
@@ -82,7 +80,8 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `train.py` | 按训练计划训练（`experiments/<实验>/plan.yaml`） |
 | `evaluate_reviewed_holdout.py` | 人工框评估 3MDAD test/val（mAP 与图像级命中） |
 | `check_validation.py` | State Farm 3 位独立司机的图像级评估 |
-| `prepare_targeted_round.py` | 为下一轮挑选待审核的补充候选（选样计划仍是第 2 轮的） |
+| `prepare_targeted_round.py` | 第 2 轮挑选待审核的补充候选 |
+| `prepare_targeted_round3.py` | 第 3 轮挑选待审核的补充候选（正面 AC6 漏检 + 困难背景） |
 | `export_targeted_round.py` | 审核完成后把补充数据合并进训练集 |
 | `relink_sources.py` | 原始数据或项目搬家后改写软链接 |
 | `builders/` | 已执行完毕的一次性数据集构建脚本，保留以说明来源（见其 README） |
