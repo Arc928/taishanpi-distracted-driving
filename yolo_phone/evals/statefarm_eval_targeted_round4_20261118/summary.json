@@ -1,0 +1,187 @@
+{
+  "weights": "/Users/arc928/Documents/ChatGPT/\u6cf0\u5c71\u6d3e/transfer/multiview_targeted_round4_20261117_yolo11n/weights/best.pt",
+  "weights_sha256": "7ddd0cde140dd3ff5c8695a46748d74af0492b294a4440287836c2db138f6a64",
+  "dataset": "/Users/arc928/Documents/ChatGPT/\u6cf0\u5c71\u6d3e/yolo_phone/data/dataset_23train_3eval_1of8",
+  "image_count": 452,
+  "subjects": [
+    "p016",
+    "p021",
+    "p026"
+  ],
+  "confidence": 0.4,
+  "status_counts": {
+    "background_no_detection": 260,
+    "positive_candidate": 188,
+    "background_false_positive": 4
+  },
+  "diagnostics": [
+    {
+      "threshold": 0.25,
+      "source_behavior": "texting",
+      "total": 96,
+      "with_any_box": 96,
+      "with_expected_class": 96,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.25,
+      "source_behavior": "calling",
+      "total": 92,
+      "with_any_box": 92,
+      "with_expected_class": 92,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.25,
+      "source_behavior": "background",
+      "total": 264,
+      "with_any_box": 6,
+      "with_expected_class": 0,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.5,
+      "source_behavior": "texting",
+      "total": 96,
+      "with_any_box": 96,
+      "with_expected_class": 96,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.5,
+      "source_behavior": "calling",
+      "total": 92,
+      "with_any_box": 90,
+      "with_expected_class": 90,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.5,
+      "source_behavior": "background",
+      "total": 264,
+      "with_any_box": 4,
+      "with_expected_class": 0,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.75,
+      "source_behavior": "texting",
+      "total": 96,
+      "with_any_box": 95,
+      "with_expected_class": 95,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.75,
+      "source_behavior": "calling",
+      "total": 92,
+      "with_any_box": 85,
+      "with_expected_class": 85,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.75,
+      "source_behavior": "background",
+      "total": 264,
+      "with_any_box": 0,
+      "with_expected_class": 0,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.8,
+      "source_behavior": "texting",
+      "total": 96,
+      "with_any_box": 93,
+      "with_expected_class": 93,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.8,
+      "source_behavior": "calling",
+      "total": 92,
+      "with_any_box": 58,
+      "with_expected_class": 58,
+      "with_wrong_class": 0
+    },
+    {
+      "threshold": 0.8,
+      "source_behavior": "background",
+      "total": 264,
+      "with_any_box": 0,
+      "with_expected_class": 0,
+      "with_wrong_class": 0
+    }
+  ],
+  "image_level_confusion": {
+    "0.25": [
+      [
+        96,
+        0,
+        0
+      ],
+      [
+        0,
+        92,
+        0
+      ],
+      [
+        1,
+        5,
+        258
+      ]
+    ],
+    "0.5": [
+      [
+        96,
+        0,
+        0
+      ],
+      [
+        0,
+        90,
+        2
+      ],
+      [
+        0,
+        4,
+        260
+      ]
+    ],
+    "0.75": [
+      [
+        95,
+        0,
+        1
+      ],
+      [
+        0,
+        85,
+        7
+      ],
+      [
+        0,
+        0,
+        264
+      ]
+    ],
+    "0.8": [
+      [
+        93,
+        0,
+        3
+      ],
+      [
+        0,
+        58,
+        34
+      ],
+      [
+        0,
+        0,
+        264
+      ]
+    ]
+  },
+  "validation_files_unchanged": true,
+  "limitations": "Image-level source class labels only. No positive ground-truth boxes; no detection mAP or localization recall."
+}

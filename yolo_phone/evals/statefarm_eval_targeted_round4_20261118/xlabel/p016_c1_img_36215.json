@@ -1,0 +1,36 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          351.5916748046875,
+          210.8834228515625
+        ],
+        [
+          470.5235595703125,
+          210.8834228515625
+        ],
+        [
+          470.5235595703125,
+          324.43798828125
+        ],
+        [
+          351.5916748046875,
+          324.43798828125
+        ]
+      ],
+      "score": 0.855032205581665,
+      "flags": {},
+      "group_id": null
+    }
+  ],
+  "imagePath": "p016_c1_img_36215.jpg",
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "imageData": null
+}

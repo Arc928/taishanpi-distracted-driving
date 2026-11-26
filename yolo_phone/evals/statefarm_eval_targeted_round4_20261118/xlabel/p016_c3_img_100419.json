@@ -1,0 +1,36 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          354.1181640625,
+          97.39111328125
+        ],
+        [
+          430.21533203125,
+          97.39111328125
+        ],
+        [
+          430.21533203125,
+          214.4329833984375
+        ],
+        [
+          354.1181640625,
+          214.4329833984375
+        ]
+      ],
+      "score": 0.8613008856773376,
+      "flags": {},
+      "group_id": null
+    }
+  ],
+  "imagePath": "p016_c3_img_100419.jpg",
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "imageData": null
+}

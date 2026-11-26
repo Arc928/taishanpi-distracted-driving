@@ -1,0 +1,285 @@
+{
+  "rule": "localized texting hits + localized calling hits - background false positives; ties choose higher threshold",
+  "grid": [
+    {
+      "threshold": 0.2,
+      "score": 92,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 52,
+          "localized_hit": 48,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 49,
+          "localized_hit": 49,
+          "wrong_class_only": 0,
+          "missed": 5
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 5
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.25,
+      "score": 92,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 50,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 48,
+          "localized_hit": 48,
+          "wrong_class_only": 0,
+          "missed": 6
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 3
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.3,
+      "score": 91,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 50,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 47,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 3
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.35,
+      "score": 92,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 50,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 47,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 2
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.4,
+      "score": 92,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 50,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 47,
+          "localized_hit": 47,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 2
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.45,
+      "score": 90,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 48,
+          "localized_hit": 45,
+          "wrong_class_only": 0,
+          "missed": 11
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 45,
+          "localized_hit": 45,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 0
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.5,
+      "score": 89,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 47,
+          "localized_hit": 44,
+          "wrong_class_only": 0,
+          "missed": 12
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 45,
+          "localized_hit": 45,
+          "wrong_class_only": 0,
+          "missed": 9
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 0
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.55,
+      "score": 87,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 46,
+          "localized_hit": 43,
+          "wrong_class_only": 0,
+          "missed": 13
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 44,
+          "localized_hit": 44,
+          "wrong_class_only": 0,
+          "missed": 10
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 0
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    },
+    {
+      "threshold": 0.6,
+      "score": 81,
+      "summary": {
+        "texting": {
+          "total": 59,
+          "class_hit": 42,
+          "localized_hit": 39,
+          "wrong_class_only": 0,
+          "missed": 17
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 42,
+          "localized_hit": 42,
+          "wrong_class_only": 0,
+          "missed": 12
+        },
+        "background": {
+          "total": 99,
+          "false_positive": 0
+        },
+        "not_visible": {
+          "total": 0,
+          "fired": 0
+        }
+      }
+    }
+  ],
+  "chosen": {
+    "threshold": 0.4,
+    "score": 92,
+    "summary": {
+      "texting": {
+        "total": 59,
+        "class_hit": 50,
+        "localized_hit": 47,
+        "wrong_class_only": 0,
+        "missed": 9
+      },
+      "calling": {
+        "total": 54,
+        "class_hit": 47,
+        "localized_hit": 47,
+        "wrong_class_only": 0,
+        "missed": 7
+      },
+      "background": {
+        "total": 99,
+        "false_positive": 2
+      },
+      "not_visible": {
+        "total": 0,
+        "fired": 0
+      }
+    }
+  }
+}

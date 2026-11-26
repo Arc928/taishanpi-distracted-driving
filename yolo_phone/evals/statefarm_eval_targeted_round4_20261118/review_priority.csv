@@ -1,0 +1,5 @@
+﻿image,subject,source_class,source_behavior,predicted_behavior,boxes,max_conf,status,detected_classes
+images/val/p016_c8_img_31951.jpg,p016,c8,background,calling,1,0.680535078048706,background_false_positive,1
+images/val/p016_c8_img_54487.jpg,p016,c8,background,calling,1,0.7365538477897644,background_false_positive,1
+images/val/p016_c8_img_76845.jpg,p016,c8,background,calling,1,0.5121550559997559,background_false_positive,1
+images/val/p021_c8_img_75735.jpg,p021,c8,background,calling,1,0.5720813274383545,background_false_positive,1

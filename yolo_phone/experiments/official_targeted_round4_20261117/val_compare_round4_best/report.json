@@ -1,0 +1,136 @@
+{
+  "val_images": 212,
+  "threshold_for_image_report": 0.5,
+  "weights": {
+    "round4_best": "/Users/arc928/Documents/ChatGPT/泰山派/transfer/multiview_targeted_round4_20261117_yolo11n/weights/best.pt",
+    "sha256": "7ddd0cde140dd3ff5c8695a46748d74af0492b294a4440287836c2db138f6a64"
+  },
+  "results": {
+    "round4_best": {
+      "detection": {
+        "all": {
+          "precision": 0.9007474394980766,
+          "recall": 0.8602641115622172,
+          "mAP50": 0.9167579478914436,
+          "mAP50-95": 0.5808624384116265,
+          "per_class": {
+            "texting": {
+              "AP50": 0.8697265375311738,
+              "AP50-95": 0.536913695537043
+            },
+            "calling": {
+              "AP50": 0.9637893582517134,
+              "AP50-95": 0.6248111812862098
+            }
+          }
+        },
+        "front": {
+          "precision": 0.9324791371604547,
+          "recall": 0.8536254720658067,
+          "mAP50": 0.8952306396849066,
+          "mAP50-95": 0.571544099449971,
+          "per_class": {
+            "texting": {
+              "AP50": 0.8373760663372316,
+              "AP50-95": 0.5011474106846028
+            },
+            "calling": {
+              "AP50": 0.9530852130325814,
+              "AP50-95": 0.6419407882153393
+            }
+          }
+        },
+        "side": {
+          "precision": 0.9217857122603352,
+          "recall": 0.8305925537899335,
+          "mAP50": 0.9370301247260269,
+          "mAP50-95": 0.5957354446488299,
+          "per_class": {
+            "texting": {
+              "AP50": 0.911011764603569,
+              "AP50-95": 0.5824108784751489
+            },
+            "calling": {
+              "AP50": 0.9630484848484848,
+              "AP50-95": 0.6090600108225108
+            }
+          }
+        }
+      },
+      "image_level": {
+        "all": {
+          "texting": {
+            "total": 59,
+            "class_hit": 47,
+            "localized_hit": 44,
+            "wrong_class_only": 0,
+            "missed": 12
+          },
+          "calling": {
+            "total": 54,
+            "class_hit": 45,
+            "localized_hit": 45,
+            "wrong_class_only": 0,
+            "missed": 9
+          },
+          "background": {
+            "total": 99,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "front": {
+          "texting": {
+            "total": 29,
+            "class_hit": 21,
+            "localized_hit": 20,
+            "wrong_class_only": 0,
+            "missed": 8
+          },
+          "calling": {
+            "total": 30,
+            "class_hit": 25,
+            "localized_hit": 25,
+            "wrong_class_only": 0,
+            "missed": 5
+          },
+          "background": {
+            "total": 50,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        },
+        "side": {
+          "texting": {
+            "total": 30,
+            "class_hit": 26,
+            "localized_hit": 24,
+            "wrong_class_only": 0,
+            "missed": 4
+          },
+          "calling": {
+            "total": 24,
+            "class_hit": 20,
+            "localized_hit": 20,
+            "wrong_class_only": 0,
+            "missed": 4
+          },
+          "background": {
+            "total": 49,
+            "false_positive": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          }
+        }
+      }
+    }
+  }
+}

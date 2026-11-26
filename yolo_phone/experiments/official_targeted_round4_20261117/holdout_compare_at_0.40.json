@@ -1,0 +1,197 @@
+{
+  "threshold": 0.4,
+  "nms_iou": 0.5,
+  "test_3mdad": {
+    "round3_e78": {
+      "all": {
+        "texting": {
+          "total": 98,
+          "class_hit": 83,
+          "localized_hit": 82,
+          "wrong_class_only": 0,
+          "missed": 15
+        },
+        "calling": {
+          "total": 94,
+          "class_hit": 80,
+          "localized_hit": 80,
+          "wrong_class_only": 0,
+          "missed": 14
+        },
+        "background": {
+          "total": 200,
+          "false_positive": 4
+        },
+        "not_visible": {
+          "total": 48,
+          "fired": 9
+        }
+      },
+      "front": {
+        "texting": {
+          "total": 39,
+          "class_hit": 31,
+          "localized_hit": 30,
+          "wrong_class_only": 0,
+          "missed": 8
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 44,
+          "localized_hit": 44,
+          "wrong_class_only": 0,
+          "missed": 10
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 2
+        },
+        "not_visible": {
+          "total": 27,
+          "fired": 3
+        }
+      },
+      "side": {
+        "texting": {
+          "total": 59,
+          "class_hit": 52,
+          "localized_hit": 52,
+          "wrong_class_only": 0,
+          "missed": 7
+        },
+        "calling": {
+          "total": 40,
+          "class_hit": 36,
+          "localized_hit": 36,
+          "wrong_class_only": 0,
+          "missed": 4
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 2
+        },
+        "not_visible": {
+          "total": 21,
+          "fired": 6
+        }
+      }
+    },
+    "round4_best": {
+      "all": {
+        "texting": {
+          "total": 98,
+          "class_hit": 87,
+          "localized_hit": 86,
+          "wrong_class_only": 0,
+          "missed": 11
+        },
+        "calling": {
+          "total": 94,
+          "class_hit": 82,
+          "localized_hit": 82,
+          "wrong_class_only": 0,
+          "missed": 12
+        },
+        "background": {
+          "total": 200,
+          "false_positive": 5
+        },
+        "not_visible": {
+          "total": 48,
+          "fired": 14
+        }
+      },
+      "front": {
+        "texting": {
+          "total": 39,
+          "class_hit": 33,
+          "localized_hit": 32,
+          "wrong_class_only": 0,
+          "missed": 6
+        },
+        "calling": {
+          "total": 54,
+          "class_hit": 46,
+          "localized_hit": 46,
+          "wrong_class_only": 0,
+          "missed": 8
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 3
+        },
+        "not_visible": {
+          "total": 27,
+          "fired": 4
+        }
+      },
+      "side": {
+        "texting": {
+          "total": 59,
+          "class_hit": 54,
+          "localized_hit": 54,
+          "wrong_class_only": 0,
+          "missed": 5
+        },
+        "calling": {
+          "total": 40,
+          "class_hit": 36,
+          "localized_hit": 36,
+          "wrong_class_only": 0,
+          "missed": 4
+        },
+        "background": {
+          "total": 100,
+          "false_positive": 2
+        },
+        "not_visible": {
+          "total": 21,
+          "fired": 10
+        }
+      }
+    }
+  },
+  "statefarm_val": {
+    "round3_e78": {
+      "texting": {
+        "total": 96,
+        "expected_class": 96,
+        "wrong_class": 0,
+        "missed": 0
+      },
+      "calling": {
+        "total": 92,
+        "expected_class": 92,
+        "wrong_class": 0,
+        "missed": 0
+      },
+      "background": {
+        "total": 264,
+        "false_positive": 1
+      }
+    },
+    "round4_best": {
+      "texting": {
+        "total": 96,
+        "expected_class": 96,
+        "wrong_class": 0,
+        "missed": 0
+      },
+      "calling": {
+        "total": 92,
+        "expected_class": 92,
+        "wrong_class": 0,
+        "missed": 0
+      },
+      "background": {
+        "total": 264,
+        "false_positive": 4
+      }
+    }
+  },
+  "weights": {
+    "round3_e78": "b9a3dad9b05203e59fa574d91b02af840fe7a5a31ead7d887672e04a9a632297",
+    "round4_best": "7ddd0cde140dd3ff5c8695a46748d74af0492b294a4440287836c2db138f6a64"
+  },
+  "note": "Round-four threshold was selected on val before this comparison; no test-based tuning."
+}

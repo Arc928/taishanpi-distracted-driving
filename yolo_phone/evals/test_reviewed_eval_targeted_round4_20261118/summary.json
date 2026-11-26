@@ -1,0 +1,150 @@
+{
+  "split": "test",
+  "imgsz": 640,
+  "detection": "Ultralytics val conf=0.001 iou=0.7 on reviewed positives+backgrounds",
+  "image_level": "conf>=0.5, NMS iou=0.5; localized_hit needs every reviewed box matched by same class IoU>=0.5",
+  "not_visible": "source phone action without reviewed box; excluded from mAP and hit rates, reported separately",
+  "category_counts": {
+    "front/background_candidate/background": 100,
+    "front/calling/not_visible": 6,
+    "front/calling/positive": 54,
+    "front/texting/not_visible": 21,
+    "front/texting/positive": 39,
+    "side/background_candidate/background": 100,
+    "side/calling/not_visible": 19,
+    "side/calling/positive": 41,
+    "side/texting/not_visible": 2,
+    "side/texting/positive": 58
+  },
+  "models": {
+    "targeted_round4_best": {
+      "weights": "/Users/arc928/Documents/ChatGPT/泰山派/transfer/multiview_targeted_round4_20261117_yolo11n/weights/best.pt",
+      "weights_sha256": "7ddd0cde140dd3ff5c8695a46748d74af0492b294a4440287836c2db138f6a64",
+      "detection": {
+        "all": {
+          "precision": 0.9340494583083228,
+          "recall": 0.8908710407709104,
+          "mAP50": 0.9414711045222279,
+          "mAP50-95": 0.5688878972880567,
+          "per_class": {
+            "texting": {
+              "AP50": 0.9204289232887927,
+              "AP50-95": 0.5321234988757377
+            },
+            "calling": {
+              "AP50": 0.9625132857556633,
+              "AP50-95": 0.6056522957003754
+            }
+          }
+        },
+        "front": {
+          "precision": 0.9410564090079714,
+          "recall": 0.8519902726926172,
+          "mAP50": 0.9240277657573829,
+          "mAP50-95": 0.6731246604283694,
+          "per_class": {
+            "texting": {
+              "AP50": 0.8796303998681734,
+              "AP50-95": 0.6498722395205877
+            },
+            "calling": {
+              "AP50": 0.9684251316465924,
+              "AP50-95": 0.6963770813361514
+            }
+          }
+        },
+        "side": {
+          "precision": 0.9308595270694024,
+          "recall": 0.9226536973756537,
+          "mAP50": 0.9532227113267222,
+          "mAP50-95": 0.5051709238075245,
+          "per_class": {
+            "texting": {
+              "AP50": 0.943267942583732,
+              "AP50-95": 0.4804203881051352
+            },
+            "calling": {
+              "AP50": 0.9631774800697123,
+              "AP50-95": 0.5299214595099139
+            }
+          }
+        }
+      },
+      "image_level_at_0.5": {
+        "all": {
+          "texting": {
+            "total": 98,
+            "class_hit": 83,
+            "localized_hit": 82,
+            "wrong_class_only": 0,
+            "missed": 15
+          },
+          "calling": {
+            "total": 94,
+            "class_hit": 79,
+            "localized_hit": 79,
+            "wrong_class_only": 0,
+            "missed": 15
+          },
+          "background": {
+            "total": 200,
+            "false_positive": 4
+          },
+          "not_visible": {
+            "total": 48,
+            "fired": 12
+          }
+        },
+        "front": {
+          "texting": {
+            "total": 39,
+            "class_hit": 32,
+            "localized_hit": 31,
+            "wrong_class_only": 0,
+            "missed": 7
+          },
+          "calling": {
+            "total": 54,
+            "class_hit": 46,
+            "localized_hit": 46,
+            "wrong_class_only": 0,
+            "missed": 8
+          },
+          "background": {
+            "total": 100,
+            "false_positive": 2
+          },
+          "not_visible": {
+            "total": 27,
+            "fired": 3
+          }
+        },
+        "side": {
+          "texting": {
+            "total": 59,
+            "class_hit": 51,
+            "localized_hit": 51,
+            "wrong_class_only": 0,
+            "missed": 8
+          },
+          "calling": {
+            "total": 40,
+            "class_hit": 33,
+            "localized_hit": 33,
+            "wrong_class_only": 0,
+            "missed": 7
+          },
+          "background": {
+            "total": 100,
+            "false_positive": 2
+          },
+          "not_visible": {
+            "total": 21,
+            "fired": 9
+          }
+        }
+      }
+    }
+  },
+  "model_selection": "weights fixed before evaluation; no threshold tuning or model selection on this split"
+}

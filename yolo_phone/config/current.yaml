@@ -11,6 +11,6 @@ dataset: train_targeted_round3   # config/datasets.yaml 中的 id
 weights:
   path: runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt
   sha256: b9a3dad9b05203e59fa574d91b02af840fe7a5a31ead7d887672e04a9a632297
-  note: 第 3 轮针对性补充训练 best.pt（第 78 轮）；2026-11-16 起为网站模型
+  note: 第 3 轮针对性补充训练 best.pt（第 78 轮）；恢复为试用前网站模型
 
-confidence: 0.20      # 依据 val 选定，见 experiments/official_targeted_round3_20261116/threshold_select/
+confidence: 0.20      # 依据第 3 轮 val 选定，见 experiments/official_targeted_round3_20261116/threshold_select/

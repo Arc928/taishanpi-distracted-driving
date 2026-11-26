@@ -1,0 +1,28 @@
+# 第 4 轮 150 轮 fresh-start 验证训练计划
+#
+# 从官方 yolo11n.pt 重新开始，不从第 4 轮 80 轮 last.pt 续训。
+# 除 epochs=150 外，其余训练参数与第 4 轮 80 轮保持一致。
+# 选模只看固定 val；test 不参与中途选模或调参。
+
+name: multiview_targeted_round4_150_20261118_yolo11n
+data: data/selftrain_multiview_targeted_round4_20261117/data.yaml
+model: ../yolo11n.pt
+model_sha256: 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1
+notes: 第 4 轮 150 轮 fresh-start 验证；train 4323 / val 212；best 只按 val mAP50-95 选择
+
+train:
+  epochs: 150
+  patience: 0
+  batch: 16
+  device: '0'
+  workers: 4
+  cache: false
+  pretrained: true
+  optimizer: AdamW
+  lr0: 0.001667
+  momentum: 0.9
+  warmup_bias_lr: 0.0
+  seed: 0
+  deterministic: true
+  close_mosaic: 10
+  save_period: 5

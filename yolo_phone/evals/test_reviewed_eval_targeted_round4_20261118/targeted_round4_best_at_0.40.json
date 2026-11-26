@@ -1,0 +1,81 @@
+{
+  "weights_sha256": "7ddd0cde140dd3ff5c8695a46748d74af0492b294a4440287836c2db138f6a64",
+  "split": "test",
+  "threshold": 0.4,
+  "nms_iou": 0.5,
+  "source": "raw predictions saved by evaluate_reviewed_holdout.py at conf>=0.1; no test-based threshold selection",
+  "summary": {
+    "all": {
+      "texting": {
+        "total": 98,
+        "class_hit": 87,
+        "localized_hit": 86,
+        "wrong_class_only": 0,
+        "missed": 11
+      },
+      "calling": {
+        "total": 94,
+        "class_hit": 82,
+        "localized_hit": 82,
+        "wrong_class_only": 0,
+        "missed": 12
+      },
+      "background": {
+        "total": 200,
+        "false_positive": 5
+      },
+      "not_visible": {
+        "total": 48,
+        "fired": 14
+      }
+    },
+    "front": {
+      "texting": {
+        "total": 39,
+        "class_hit": 33,
+        "localized_hit": 32,
+        "wrong_class_only": 0,
+        "missed": 6
+      },
+      "calling": {
+        "total": 54,
+        "class_hit": 46,
+        "localized_hit": 46,
+        "wrong_class_only": 0,
+        "missed": 8
+      },
+      "background": {
+        "total": 100,
+        "false_positive": 3
+      },
+      "not_visible": {
+        "total": 27,
+        "fired": 4
+      }
+    },
+    "side": {
+      "texting": {
+        "total": 59,
+        "class_hit": 54,
+        "localized_hit": 54,
+        "wrong_class_only": 0,
+        "missed": 5
+      },
+      "calling": {
+        "total": 40,
+        "class_hit": 36,
+        "localized_hit": 36,
+        "wrong_class_only": 0,
+        "missed": 4
+      },
+      "background": {
+        "total": 100,
+        "false_positive": 2
+      },
+      "not_visible": {
+        "total": 21,
+        "fired": 10
+      }
+    }
+  }
+}
