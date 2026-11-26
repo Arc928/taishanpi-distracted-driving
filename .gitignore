@@ -6,6 +6,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+~$*
 
 # 模型权重（含 yolo11n.pt 和 runs/*/weights）
 *.pt
@@ -27,16 +28,11 @@ training.log
 
 # 中期汇报的导出产物（pptx/docx/7z），源文件仍跟踪
 projects/*/exports/
+outputs/
 
 # 本机网站运行状态
 yolo_phone/local_demo/runtime.json
 .alma-snapshots
 
-# 迁移到 Windows 训练机的打包产物（由 transfer/yuAn-windows/make_package.py 生成）
-transfer/*.zip
-transfer/yuAn-windows/dataset/
-transfer/yuAn-windows/weights/
-transfer/yuAn-windows/runs/
-transfer/yuAn-windows/status.json
-transfer/yuAn-windows/resolved_plan.json
-transfer/yuAn-windows/result.json
+# 迁移到 Windows 训练机的整个目录（打包产物与本地脚本均不纳入版本控制）
+transfer/
