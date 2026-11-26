@@ -57,7 +57,9 @@ class Handler(BaseHTTPRequestHandler):
                                       'classes': self.server.model.names,
                                       'default_confidence': self.server.confidence,
                                       'imgsz': self.server.imgsz,
-                                      'weights_sha256': self.server.weights_sha256})
+                                      'weights_sha256': self.server.weights_sha256,
+                                      'device': self.server.device,
+                                      'nms_iou': self.server.nms_iou})
         if route == '/favicon.ico':
             return self.respond(204, b'', 'image/x-icon')
         self.respond(404, {'error': '页面不存在'})

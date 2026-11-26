@@ -3,142 +3,2699 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>分心驾驶 · 本机测试</title>
+<title>驭安 · 驾驶行为实时监测</title>
 <style>
-:root{color-scheme:dark;--bg:#10141c;--panel:#181e29;--line:#2c3545;--text:#edf2fa;--muted:#9aa8bc;--green:#61e0a9;--orange:#ffbd72}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:1320px;margin:auto;padding:32px 28px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}h1{font-size:25px;margin:0 0 8px;font-weight:650}p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}.badge{border:1px solid var(--line);border-radius:30px;padding:9px 14px;font-size:13px;white-space:nowrap}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px}.viewer{min-height:500px;background:#090d14;border:1px solid var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}.viewer.drag{border-color:var(--green)}canvas{display:none;width:100%;height:auto;max-height:72vh;object-fit:contain}.placeholder{text-align:center;padding:36px}.icon{font-size:45px;margin-bottom:20px;color:var(--green)}.placeholder h2{font-size:20px;margin:0 0 12px}.placeholder button{margin-top:24px}
-.side{display:flex;flex-direction:column;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}.label{font-size:13px;color:var(--muted);margin-bottom:14px}.actions{display:flex;flex-direction:column;gap:10px}button{border:1px solid var(--line);border-radius:10px;background:#263044;color:var(--text);padding:12px 16px;font:inherit;font-size:14px;cursor:pointer}button:hover{background:#334159}button.primary{background:var(--green);color:#10251d;border-color:var(--green);font-weight:650}button.primary:hover{background:#8ce9c1}button:disabled{opacity:.4;cursor:default}.row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}input[type=range]{width:100%;accent-color:var(--green);margin:4px 0 12px}.result{padding:12px 0;display:flex;justify-content:space-between;border-bottom:1px solid var(--line);font-size:14px}.result:last-child{border:0}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}.hint{color:var(--muted);font-size:13px;line-height:1.6}.stats{display:flex;gap:24px;padding:14px 2px;color:var(--muted);font-size:13px}.message{min-height:24px;font-size:13px;color:var(--muted);line-height:1.6;margin-top:14px}.message.error{color:#ff9e97}.source-video{display:none;width:100%;max-height:180px;border-radius:10px;margin-top:12px;background:#000}footer{margin-top:24px;font-size:12px;color:var(--muted)}
-@media(max-width:800px){main{padding:20px 16px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.viewer{min-height:330px}.side .card:last-child{grid-column:1/-1}header{align-items:flex-start}.badge{font-size:11px;padding:7px 10px}}
-@media(max-width:440px){.side{display:flex}h1{font-size:21px}.stats{gap:12px;flex-wrap:wrap}}
+:root {
+  color-scheme: dark;
+  --bg-base: #0b0e14;
+  --bg-panel: #121722;
+  --bg-elevated: #171d2b;
+  --bg-viewport: #070a10;
+  --bg-control: #1c2434;
+  --bg-control-hover: #253046;
+  --border-subtle: #20293b;
+  --border-strong: #2e3b52;
+  --text-primary: #edf2f9;
+  --text-secondary: #9eb0c8;
+  --text-muted: #6b7d97;
+
+  --safe: #22c58b;
+  --safe-dim: rgba(34, 197, 139, 0.11);
+  --safe-border: rgba(34, 197, 139, 0.34);
+
+  --texting: #38bdf8;
+  --texting-dim: rgba(56, 189, 248, 0.12);
+  --texting-border: rgba(56, 189, 248, 0.38);
+
+  --calling: #f59e0b;
+  --calling-dim: rgba(245, 158, 11, 0.13);
+  --calling-border: rgba(245, 158, 11, 0.42);
+
+  --danger: #f87171;
+  --danger-dim: rgba(248, 113, 113, 0.11);
+  --danger-border: rgba(248, 113, 113, 0.36);
+
+  --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.app {
+  max-width: 1460px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 12px 18px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Top Bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 14px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.025);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: rgba(34, 197, 139, 0.08);
+  border: 1px solid rgba(34, 197, 139, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--safe);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  color: var(--text-primary);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.brand-tag {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--safe);
+  background: var(--safe-dim);
+  border: 1px solid var(--safe-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.brand p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.telemetry-cluster {
+  display: flex;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 4px 2px;
+}
+
+.t-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  white-space: nowrap;
+  border-right: 1px solid var(--border-subtle);
+}
+
+.t-item:last-child {
+  border-right: 0;
+}
+
+.t-key {
+  color: var(--text-muted);
+}
+
+.t-val {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-size: 11.5px;
+}
+
+.t-val.device-mps {
+  color: var(--safe);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.status-pill.is-ready {
+  color: var(--safe);
+  background: var(--safe-dim);
+  border-color: var(--safe-border);
+}
+
+.status-pill.is-ready .status-dot {
+  background: var(--safe);
+}
+
+.status-pill.is-active {
+  color: var(--safe);
+  background: var(--safe-dim);
+  border-color: var(--safe-border);
+}
+
+.status-pill.is-active .status-dot {
+  background: var(--safe);
+  box-shadow: 0 0 0 0 rgba(34, 197, 139, 0.55);
+  animation: pulse-dot 1.8s infinite;
+}
+
+.status-pill.is-done {
+  color: var(--texting);
+  background: var(--texting-dim);
+  border-color: var(--texting-border);
+}
+
+.status-pill.is-done .status-dot {
+  background: var(--texting);
+}
+
+.status-pill.is-error {
+  color: var(--danger);
+  background: var(--danger-dim);
+  border-color: var(--danger-border);
+}
+
+.status-pill.is-error .status-dot {
+  background: var(--danger);
+}
+
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 139, 0.55); }
+  70% { box-shadow: 0 0 0 6px rgba(34, 197, 139, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 139, 0); }
+}
+
+/* Main Workspace */
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 354px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+/* Left Monitor Column */
+.monitor-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Alert Banner */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.alert-banner.state-safe {
+  background: linear-gradient(90deg, rgba(34, 197, 139, 0.12), rgba(18, 23, 34, 0.94) 55%);
+  border-color: var(--safe-border);
+}
+
+.alert-banner.state-texting {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), rgba(18, 23, 34, 0.94) 58%);
+  border-color: var(--texting-border);
+}
+
+.alert-banner.state-calling {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.16), rgba(18, 23, 34, 0.94) 58%);
+  border-color: var(--calling-border);
+}
+
+.alert-banner.state-error {
+  background: linear-gradient(90deg, rgba(248, 113, 113, 0.14), rgba(18, 23, 34, 0.94) 55%);
+  border-color: var(--danger-border);
+}
+
+.banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.banner-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+}
+
+.alert-banner.state-safe .banner-icon {
+  background: var(--safe-dim);
+  color: var(--safe);
+}
+
+.alert-banner.state-texting .banner-icon {
+  background: var(--texting-dim);
+  color: var(--texting);
+}
+
+.alert-banner.state-calling .banner-icon {
+  background: var(--calling-dim);
+  color: var(--calling);
+}
+
+.alert-banner.state-error .banner-icon {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.banner-copy {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.banner-title {
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+  letter-spacing: 0.01em;
+}
+
+.alert-banner.state-safe .banner-title { color: #7ae9bd; }
+.alert-banner.state-texting .banner-title { color: #7dd3fc; }
+.alert-banner.state-calling .banner-title { color: #fcd34d; }
+.alert-banner.state-error .banner-title { color: #fca5a5; }
+
+.banner-detail {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.banner-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.banner-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.alert-banner.state-safe .banner-chip.primary-chip {
+  color: var(--safe);
+  border-color: var(--safe-border);
+  background: var(--safe-dim);
+}
+
+.alert-banner.state-texting .banner-chip.primary-chip {
+  color: var(--texting);
+  border-color: var(--texting-border);
+  background: var(--texting-dim);
+}
+
+.alert-banner.state-calling .banner-chip.primary-chip {
+  color: var(--calling);
+  border-color: var(--calling-border);
+  background: var(--calling-dim);
+}
+
+.alert-banner.state-error .banner-chip.primary-chip {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: var(--danger-dim);
+}
+
+/* Main Viewport */
+.viewer {
+  position: relative;
+  flex: 1;
+  min-height: 380px;
+  height: clamp(380px, calc(100vh - 282px), 620px);
+  background: var(--bg-viewport);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease;
+}
+
+.viewer:not(.has-media) {
+  background-image:
+    radial-gradient(circle at 50% 42%, rgba(34, 197, 139, 0.045), transparent 56%),
+    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+}
+
+.viewer.drag {
+  border-color: var(--safe);
+}
+
+/* Subtle HUD corner ticks */
+.hud-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.55;
+}
+.hud-corner.tl { top: 10px; left: 10px; border-top: 1.5px solid #41516d; border-left: 1.5px solid #41516d; border-top-left-radius: 2px; }
+.hud-corner.tr { top: 10px; right: 10px; border-top: 1.5px solid #41516d; border-right: 1.5px solid #41516d; border-top-right-radius: 2px; }
+.hud-corner.bl { bottom: 10px; left: 10px; border-bottom: 1.5px solid #41516d; border-left: 1.5px solid #41516d; border-bottom-left-radius: 2px; }
+.hud-corner.br { bottom: 10px; right: 10px; border-bottom: 1.5px solid #41516d; border-right: 1.5px solid #41516d; border-bottom-right-radius: 2px; }
+
+.drop-overlay {
+  position: absolute;
+  inset: 10px;
+  z-index: 5;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  border: 1.5px dashed var(--safe);
+  background: rgba(7, 13, 20, 0.86);
+  color: var(--safe);
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.viewer.drag .drop-overlay {
+  display: flex;
+}
+
+#output {
+  display: none;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.placeholder {
+  text-align: center;
+  padding: 28px 24px;
+  max-width: 440px;
+  z-index: 1;
+}
+
+.placeholder-emblem {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 14px;
+  background: rgba(23, 29, 43, 0.88);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--safe);
+}
+
+.placeholder h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text-primary);
+}
+
+.placeholder p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.placeholder-actions {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.placeholder-legend {
+  margin-top: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(18, 23, 34, 0.85);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* Telemetry Strip */
+.telemetry-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  overflow: hidden;
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.35fr) repeat(3, minmax(0, 1fr));
+}
+
+.metric-cell {
+  padding: 9px 13px;
+  border-right: 1px solid var(--border-subtle);
+  min-width: 0;
+}
+
+.metric-cell:last-child {
+  border-right: 0;
+}
+
+.metric-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+  white-space: nowrap;
+}
+
+.metric-value {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.telemetry-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 7px 13px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(8, 11, 17, 0.55);
+  font-size: 11.5px;
+}
+
+.stage-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+
+.stage-title {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.stage-items {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.stage-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.stage-swatch {
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.stage-bar {
+  width: 68px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.stage-seg {
+  height: 100%;
+  transition: width 0.15s ease;
+}
+
+.message {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.message.error {
+  color: var(--danger);
+}
+
+/* Right Sidebar */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.card-title svg {
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* Mirror Toggle */
+.mirror-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+  transition: opacity 0.15s ease;
+}
+
+.mirror-toggle.is-disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.mirror-toggle input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.switch-track {
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--bg-control);
+  border: 1px solid var(--border-strong);
+  position: relative;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.mirror-toggle input:checked + .switch-track {
+  background: var(--safe-dim);
+  border-color: var(--safe);
+}
+
+.mirror-toggle input:checked + .switch-track::after {
+  transform: translateX(12px);
+  background: var(--safe);
+}
+
+/* Buttons */
+.action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-control);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 550;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--bg-control-hover);
+  border-color: #3c4d6b;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--safe);
+  outline-offset: 1px;
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--safe);
+  border-color: var(--safe);
+  color: #061b13;
+  font-weight: 650;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #36d79d;
+  border-color: #36d79d;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger-dim);
+  border-color: var(--danger-border);
+  color: #fca5a5;
+}
+
+.btn-link {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.btn-link:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--bg-control);
+  border-color: var(--border-subtle);
+}
+
+.btn-link:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.source-video {
+  display: none;
+  width: 100%;
+  max-height: 116px;
+  border-radius: 8px;
+  margin-top: 10px;
+  background: #000;
+  border: 1px solid var(--border-subtle);
+}
+
+/* Threshold Card */
+.param-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.param-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.threshold-readout {
+  font-size: 21px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--safe) 0%,
+    var(--safe) var(--pct, 12%),
+    var(--bg-control) var(--pct, 12%),
+    var(--bg-control) 100%
+  );
+  outline: none;
+  margin: 6px 0 6px;
+  cursor: pointer;
+}
+
+input[type="range"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  border: 2px solid var(--safe);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  border: 2px solid var(--safe);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.hint {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.hint code {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  padding: 1px 4px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+}
+
+/* Analytics Card (Detections + Session Stats + Event Log) */
+.analytics-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 10px;
+}
+
+.analytics-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.analytics-section + .analytics-section {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.analytics-section.log-section {
+  flex: 1;
+  min-height: 0;
+}
+
+.sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sub-head h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.count-chip {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+.detections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 128px;
+  overflow-y: auto;
+}
+
+.empty-note {
+  padding: 10px;
+  border-radius: 8px;
+  background: rgba(11, 14, 20, 0.55);
+  border: 1px dashed var(--border-subtle);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.det-item {
+  padding: 7px 9px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.det-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.det-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.det-en {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(11, 14, 20, 0.65);
+  border: 1px solid var(--border-subtle);
+}
+
+.det-conf {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.det-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(11, 14, 20, 0.8);
+  overflow: hidden;
+}
+
+.det-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* Session Stats */
+.session-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.stat-tile {
+  padding: 8px 9px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.stat-tile.tone-texting {
+  border-top: 2px solid var(--texting);
+}
+
+.stat-tile.tone-calling {
+  border-top: 2px solid var(--calling);
+}
+
+.stat-tile.tone-neutral {
+  border-top: 2px solid #475875;
+}
+
+.stat-name {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 3px;
+}
+
+.stat-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.stat-sub {
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+
+/* Event Log */
+.event-log {
+  flex: 1;
+  min-height: 70px;
+  max-height: 112px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: 2px;
+}
+
+.log-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  background: rgba(11, 14, 20, 0.6);
+  border: 1px solid var(--border-subtle);
+  font-size: 11.5px;
+}
+
+.log-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.log-time {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.log-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.log-tag.is-texting {
+  color: var(--texting);
+  background: var(--texting-dim);
+  border: 1px solid var(--texting-border);
+}
+
+.log-tag.is-calling {
+  color: var(--calling);
+  background: var(--calling-dim);
+  border: 1px solid var(--calling-border);
+}
+
+.log-tag.is-both {
+  color: #fcd34d;
+  background: var(--calling-dim);
+  border: 1px solid var(--calling-border);
+}
+
+.log-conf {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--text-primary);
+  flex-shrink: 0;
+}
+
+/* Subtle Custom Scrollbars */
+.detections-list::-webkit-scrollbar,
+.event-log::-webkit-scrollbar {
+  width: 5px;
+}
+.detections-list::-webkit-scrollbar-track,
+.event-log::-webkit-scrollbar-track {
+  background: transparent;
+}
+.detections-list::-webkit-scrollbar-thumb,
+.event-log::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+
+/* Footer */
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 2px 4px 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .viewer {
+    height: clamp(320px, 52vh, 520px);
+  }
+  .sidebar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .analytics-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .app {
+    padding: 10px 12px;
+  }
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .topbar-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .telemetry-cluster {
+    flex-wrap: wrap;
+  }
+  .telemetry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric-cell:nth-child(2) {
+    border-right: 0;
+  }
+  .metric-cell:nth-child(1),
+  .metric-cell:nth-child(2) {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sidebar {
+    grid-template-columns: 1fr;
+  }
+  .alert-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 </style>
 </head>
 <body>
-<main>
-<header><div><h1>分心驾驶检测</h1><p>摄像头、图片或视频 · 识别玩手机与打电话</p></div><span class="badge" id="status">正在连接模型</span></header>
-<div class="layout">
-<section>
-<div class="viewer" id="viewer">
-<div class="placeholder" id="placeholder"><div class="icon">▣</div><h2>开始一次测试</h2><p>开启摄像头，或将图片、视频拖到这里</p><button id="choose-placeholder">选择图片 / 视频</button></div>
-<canvas id="output"></canvas>
+<div class="app">
+  <!-- Top Telemetry Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l7.5 3.2v5.4c0 4.6-3.1 8.4-7.5 9.9-4.4-1.5-7.5-5.3-7.5-9.9V6.2L12 3z"/>
+          <circle cx="12" cy="11.5" r="2.7"/>
+          <path d="M12 6.8v1.3M12 14.9v1.3M7.3 11.5h1.3M15.4 11.5h1.3"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title-row">
+          <h1>驭安 · 驾驶行为实时监测</h1>
+          <span class="brand-tag">视觉监测端</span>
+        </div>
+        <p>YOLO11n 视觉检测模块 · 玩手机 / 打电话</p>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <div class="telemetry-cluster" aria-label="模型运行信息">
+        <div class="t-item">
+          <span class="t-key">模型</span>
+          <span class="t-val mono" id="pill-model">--</span>
+        </div>
+        <div class="t-item">
+          <span class="t-key">输入</span>
+          <span class="t-val mono" id="pill-imgsz">--</span>
+        </div>
+        <div class="t-item">
+          <span class="t-key">权重</span>
+          <span class="t-val mono" id="pill-sha" title="等待连接">--</span>
+        </div>
+        <div class="t-item">
+          <span class="t-key">设备</span>
+          <span class="t-val mono" id="pill-device">--</span>
+        </div>
+      </div>
+
+      <div class="status-pill" id="status-pill" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status">正在连接</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 2-Column Workspace -->
+  <div class="workspace">
+    <!-- Left Primary Monitoring Column -->
+    <section class="monitor-col" aria-label="实时视觉监控区">
+      <!-- Real-Time Driving Safety Banner -->
+      <div class="alert-banner" id="alert-banner" role="status" aria-live="polite">
+        <div class="banner-left">
+          <div class="banner-icon" id="banner-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 8v4l2.5 1.5"/>
+            </svg>
+          </div>
+          <div class="banner-copy">
+            <span class="banner-title" id="banner-title">待机就绪</span>
+            <span class="banner-detail mono" id="banner-detail">连接模型后可开启摄像头或拖入图片 / 视频</span>
+          </div>
+        </div>
+        <div class="banner-right">
+          <span class="banner-chip" id="banner-mode">待机</span>
+          <span class="banner-chip primary-chip" id="banner-badge">等待输入</span>
+        </div>
+      </div>
+
+      <!-- Main Video/Image Canvas Viewport -->
+      <div class="viewer" id="viewer">
+        <span class="hud-corner tl" aria-hidden="true"></span>
+        <span class="hud-corner tr" aria-hidden="true"></span>
+        <span class="hud-corner bl" aria-hidden="true"></span>
+        <span class="hud-corner br" aria-hidden="true"></span>
+
+        <div class="drop-overlay" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/>
+            <path d="M7 10l5 5 5-5"/>
+            <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+          <span>松开鼠标以导入图片或视频</span>
+        </div>
+
+        <div class="placeholder" id="placeholder">
+          <div class="placeholder-emblem" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 8V6a2 2 0 0 1 2-2h2"/>
+              <path d="M16 4h2a2 2 0 0 1 2 2v2"/>
+              <path d="M20 16v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M8 20H6a2 2 0 0 1-2-2v-2"/>
+              <rect x="8" y="9" width="8" height="6" rx="1.2"/>
+              <circle cx="12" cy="12" r="1.4"/>
+            </svg>
+          </div>
+          <h2>等待视频流或图像输入</h2>
+          <p>支持本机摄像头实时监测、本地图片单帧检测与 MP4 / MOV / WebM 视频抽帧分析，也可直接将文件拖拽至此区域。</p>
+          <div class="placeholder-actions">
+            <button class="btn btn-primary" id="camera-placeholder" type="button" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 7l-7 5 7 5V7z"/>
+                <rect x="1" y="5" width="15" height="14" rx="2"/>
+              </svg>
+              开启摄像头
+            </button>
+            <button class="btn" id="choose-placeholder" type="button" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <circle cx="8.5" cy="9.5" r="1.5"/>
+                <path d="M21 15l-5-5L5 20"/>
+              </svg>
+              选择图片 / 视频
+            </button>
+          </div>
+          <div class="placeholder-legend" aria-label="支持检测类别">
+            <span class="legend-item"><i class="dot" style="background: var(--texting);"></i><span>玩手机</span><span class="mono" style="color: var(--text-muted);">texting</span></span>
+            <span class="legend-item"><i class="dot" style="background: var(--calling);"></i><span>打电话</span><span class="mono" style="color: var(--text-muted);">calling</span></span>
+          </div>
+        </div>
+
+        <canvas id="output"></canvas>
+      </div>
+
+      <!-- Compact Telemetry Strip -->
+      <div class="telemetry-card">
+        <div class="telemetry-grid">
+          <div class="metric-cell">
+            <div class="metric-label">当前输入源</div>
+            <div class="metric-value" id="source-label" title="尚未选择输入">尚未选择输入</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">画面 / 检测帧率</div>
+            <div class="metric-value mono" id="fps">—</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">端到端总延迟</div>
+            <div class="metric-value mono" id="total-latency">—</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-label">模型推理耗时</div>
+            <div class="metric-value mono" id="infer-latency">—</div>
+          </div>
+        </div>
+
+        <div class="telemetry-footer">
+          <div class="stage-group" aria-label="推理阶段耗时明细">
+            <span class="stage-title">阶段耗时</span>
+            <div class="stage-items mono">
+              <span class="stage-item"><i class="stage-swatch" style="background: #64748b;"></i>解码 <span id="stage-decode">—</span></span>
+              <span class="stage-item"><i class="stage-swatch" style="background: #38bdf8;"></i>预处理 <span id="stage-preprocess">—</span></span>
+              <span class="stage-item"><i class="stage-swatch" style="background: #22c58b;"></i>推理 <span id="stage-infer">—</span></span>
+              <span class="stage-item"><i class="stage-swatch" style="background: #f59e0b;"></i>后处理 <span id="stage-postprocess">—</span></span>
+            </div>
+            <div class="stage-bar" id="stage-bar" title="各阶段耗时占比（解码 / 预处理 / 推理 / 后处理）">
+              <div class="stage-seg" id="seg-decode" style="width: 0%; background: #64748b;"></div>
+              <div class="stage-seg" id="seg-preprocess" style="width: 0%; background: #38bdf8;"></div>
+              <div class="stage-seg" id="seg-infer" style="width: 0%; background: #22c58b;"></div>
+              <div class="stage-seg" id="seg-postprocess" style="width: 0%; background: #f59e0b;"></div>
+            </div>
+          </div>
+          <p class="message" id="message">正在连接本机检测服务…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Control & Analysis Sidebar -->
+    <aside class="sidebar" aria-label="控制与分析侧栏">
+      <!-- Card 1: Input Source Controls -->
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"/>
+              <rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+            输入源控制
+          </h3>
+          <label class="mirror-toggle is-disabled" id="mirror-wrap" title="仅在摄像头模式下生效，同步镜像显示画面与检测框">
+            <input type="checkbox" id="mirror-toggle" disabled>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>水平镜像</span>
+          </label>
+        </div>
+
+        <div class="action-grid">
+          <button class="btn btn-primary" id="camera" type="button" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 7l-7 5 7 5V7z"/>
+              <rect x="1" y="5" width="15" height="14" rx="2"/>
+            </svg>
+            开启摄像头
+          </button>
+          <button class="btn" id="choose" type="button" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            </svg>
+            选择图片/视频
+          </button>
+          <button class="btn btn-danger" id="stop" type="button" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="5" y="5" width="14" height="14" rx="2.5"/>
+            </svg>
+            停止检测
+          </button>
+          <button class="btn" id="download" type="button" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            保存结果图
+          </button>
+        </div>
+
+        <video class="source-video" id="source-video" playsinline muted controls></video>
+      </div>
+
+      <!-- Card 2: Inference Parameters -->
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"/>
+              <line x1="4" y1="10" x2="4" y2="3"/>
+              <line x1="12" y1="21" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12" y2="3"/>
+              <line x1="20" y1="21" x2="20" y2="16"/>
+              <line x1="20" y1="12" x2="20" y2="3"/>
+              <line x1="1" y1="14" x2="7" y2="14"/>
+              <line x1="9" y1="8" x2="15" y2="8"/>
+              <line x1="17" y1="16" x2="23" y2="16"/>
+            </svg>
+            推理参数
+          </h3>
+          <button class="btn-link" id="reset-threshold" type="button" disabled>恢复默认</button>
+        </div>
+
+        <div class="param-row">
+          <span class="param-label">置信度阈值 (Confidence)</span>
+          <strong class="threshold-readout mono" id="threshold-value">--</strong>
+        </div>
+
+        <input id="threshold" type="range" min="0.10" max="0.95" step="0.05" aria-label="置信度阈值" disabled>
+
+        <div class="slider-scale mono">
+          <span>0.10</span>
+          <span id="slider-default-mark">默认 --</span>
+          <span>0.95</span>
+        </div>
+
+        <p class="hint">
+          默认 <span class="mono" id="threshold-default">--</span>（来源 <code>config/current.yaml</code>，依据验证集选定<span id="nms-iou-note"></span>）。提高阈值可减少低置信框。
+        </p>
+      </div>
+
+      <!-- Card 3: Current Frame Detections & Session Analytics -->
+      <div class="card analytics-card">
+        <!-- Current Frame Detections -->
+        <div class="analytics-section">
+          <div class="card-head" style="margin-bottom: 8px;">
+            <h3 class="card-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <circle cx="12" cy="12" r="3"/>
+                <line x1="12" y1="2" x2="12" y2="5"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="2" y1="12" x2="5" y2="12"/>
+                <line x1="19" y1="12" x2="22" y2="12"/>
+              </svg>
+              当前帧检出
+            </h3>
+            <span class="count-chip mono" id="frame-count">0 个目标</span>
+          </div>
+          <div class="detections-list" id="results">
+            <div class="empty-note">等待检测输入</div>
+          </div>
+        </div>
+
+        <!-- Real Session Statistics -->
+        <div class="analytics-section">
+          <div class="sub-head">
+            <h4>本次会话统计</h4>
+            <button class="btn-link" id="reset-stats" type="button" disabled>重置统计</button>
+          </div>
+          <div class="session-grid">
+            <div class="stat-tile tone-neutral">
+              <div class="stat-name">已检帧数</div>
+              <div class="stat-val mono" id="stat-frames">0</div>
+              <div class="stat-sub">实际推理帧</div>
+            </div>
+            <div class="stat-tile tone-texting">
+              <div class="stat-name">玩手机</div>
+              <div class="stat-val mono" id="stat-texting-frames">0</div>
+              <div class="stat-sub mono" id="stat-texting-boxes">0 框次</div>
+            </div>
+            <div class="stat-tile tone-calling">
+              <div class="stat-name">打电话</div>
+              <div class="stat-val mono" id="stat-calling-frames">0</div>
+              <div class="stat-sub mono" id="stat-calling-boxes">0 框次</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Detection Event Log -->
+        <div class="analytics-section log-section">
+          <div class="sub-head">
+            <h4>最近检出事件 <span class="mono" id="log-count" style="color: var(--text-muted); font-weight: 500;">(0/20)</span></h4>
+            <button class="btn-link" id="clear-log" type="button" disabled>清空日志</button>
+          </div>
+          <div class="event-log" id="event-log">
+            <div class="empty-note">尚无分心检出记录</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Concise Honest Footer -->
+  <footer class="site-footer">
+    <span>“驭安”边缘端多模态级联驾驶行为监测系统 · 视觉侧本机演示原型（仅监听 127.0.0.1，推理画面不保存）</span>
+    <span>YOLO11n · 玩手机：持机手与手机（不含扶方向盘手）；打电话：持机手、手机及附近脸部（仅识别驾驶员）</span>
+  </footer>
+
+  <input id="file" type="file" accept="image/*,video/*" hidden>
 </div>
-<div class="stats"><span id="source-label">尚未选择输入</span><span id="latency">检测耗时 —</span><span id="fps">检测频率 —</span></div>
-<p class="message" id="message">模型就绪后，点击右侧按钮开始。</p>
-</section>
-<aside class="side">
-<div class="card"><div class="label">测试输入</div><div class="actions"><button class="primary" id="camera" disabled>开启摄像头</button><button id="choose" disabled>选择图片 / 视频</button><button id="stop" disabled>停止检测</button><button id="download" disabled>保存当前结果图</button></div><video class="source-video" id="source-video" playsinline muted controls></video></div>
-<div class="card"><div class="row"><span>置信度阈值</span><strong id="threshold-value">--</strong></div><input id="threshold" type="range" min="0.10" max="0.95" step="0.05" aria-label="置信度阈值" disabled><p class="hint">默认 <span id="threshold-default">--</span>（按验证集选定，来自 config/current.yaml）。提高阈值会减少显示的预测框。</p></div>
-<div class="card"><div class="label">当前帧结果</div><div id="results" class="hint">等待检测</div></div>
-</aside>
-</div>
-<footer>本机临时测试 · YOLO11n · 玩手机：手与手机；打电话：持机手、手机及附近脸部</footer>
-<input id="file" type="file" accept="image/*,video/*" hidden>
-</main>
+
 <script>
-const $=id=>document.getElementById(id);
-const video=$('source-video'),output=$('output'),ctx=output.getContext('2d');
-const labels=['玩手机','打电话'],colors=['#61e0a9','#ffbd72'];
-let mode=null,media=null,stream=null,objectURL=null,generation=0,timer=null,busy=false,imageDirty=false,videoDirty=true,ready=false;
-let renderHandle=null,renderIsVFC=false,lastVideoTime=-1,lastResult=null,resultAt=0,displayTimes=[],detectionTimes=[],lastStatsAt=0;
-function message(text,error=false){$('message').textContent=text;$('message').classList.toggle('error',error)}
-function stopSource(){
- generation++;clearTimeout(timer);
- if(renderHandle!==null){if(renderIsVFC&&video.cancelVideoFrameCallback)video.cancelVideoFrameCallback(renderHandle);else cancelAnimationFrame(renderHandle)}
- renderHandle=null;if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;
- video.pause();video.srcObject=null;video.removeAttribute('src');video.load();video.style.display='none';
- if(objectURL)URL.revokeObjectURL(objectURL);objectURL=null;mode=null;media=null;lastResult=null;resultAt=0;lastVideoTime=-1;displayTimes=[];detectionTimes=[];lastStatsAt=0;$('stop').disabled=true;
-}
-function controls(active){$('stop').disabled=!active;$('status').textContent=active?'检测中':'模型就绪'}
-function schedule(gen,delay=0){clearTimeout(timer);timer=setTimeout(()=>tick(gen),delay)}
-function countFrame(times,now){times.push(now);while(times.length>2&&times[0]<now-2000)times.shift()}
-function frameRate(times){return times.length<2?'—':((times.length-1)*1000/(times.at(-1)-times[0])).toFixed(1)}
-function updateRates(now){if(now-lastStatsAt<250)return;lastStatsAt=now;$('fps').textContent='画面 '+frameRate(displayTimes)+' 帧/秒 · 检测 '+frameRate(detectionTimes)+' 帧/秒'}
-function drawBoxes(result,w,h){
- if(!result)return;const sx=w/result.width,sy=h/result.height,font=Math.max(16,Math.round(w/45));
- ctx.font='600 '+font+'px -apple-system, sans-serif';ctx.lineWidth=Math.max(2,w/320);
- for(const box of result.detections){
-  const [ax,ay,bx,by]=box.xyxy,x1=ax*sx,y1=ay*sy,x2=bx*sx,y2=by*sy,color=colors[box.class_id],text=labels[box.class_id]+' '+Math.round(box.confidence*100)+'%';
-  ctx.strokeStyle=color;ctx.strokeRect(x1,y1,x2-x1,y2-y1);
-  const tw=ctx.measureText(text).width+14,th=font+12,tx=Math.max(0,Math.min(x1,w-tw)),ty=Math.max(0,y1-th);
-  ctx.fillStyle=color;ctx.fillRect(tx,ty,tw,th);ctx.fillStyle='#102018';ctx.fillText(text,tx+7,ty+font+2);
- }
-}
-function showCanvas(w,h){if(output.width!==w||output.height!==h){output.width=w;output.height=h}output.style.display='block';$('placeholder').style.display='none';$('download').disabled=false}
-function renderPreview(gen,fromNewFrame=false){
- if(gen!==generation||!mode||mode==='image'||video.readyState<2)return;
- const ratio=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight)),w=Math.round(video.videoWidth*ratio),h=Math.round(video.videoHeight*ratio);
- showCanvas(w,h);ctx.drawImage(video,0,0,w,h);const now=performance.now();
- if(now-resultAt<350)drawBoxes(lastResult,w,h);
- if(fromNewFrame){countFrame(displayTimes,now);updateRates(now)}
-}
-function startPreview(gen){
- const callback=()=>{if(gen!==generation||!mode||mode==='image')return;renderPreview(gen,true);if(video.requestVideoFrameCallback){renderIsVFC=true;renderHandle=video.requestVideoFrameCallback(callback)}else{renderIsVFC=false;renderHandle=requestAnimationFrame(callback)}};
- renderPreview(gen);if(video.requestVideoFrameCallback){renderIsVFC=true;renderHandle=video.requestVideoFrameCallback(callback)}else{renderIsVFC=false;renderHandle=requestAnimationFrame(callback)}
-}
-function showResults(result){
- $('results').replaceChildren();if(!result.detections.length)$('results').textContent='当前帧未检出目标';
- for(const box of result.detections){const row=document.createElement('div');row.className='result';const label=document.createElement('span'),dot=document.createElement('i');dot.className='dot';dot.style.background=colors[box.class_id];label.append(dot,labels[box.class_id]);const score=document.createElement('strong');score.textContent=Math.round(box.confidence*100)+'%';row.append(label,score);$('results').append(row)}
-}
-async function tick(gen){
- if(gen!==generation||!mode)return;
- if(busy){schedule(gen,8);return}
- if(mode==='image'&&!imageDirty){schedule(gen,100);return}
- if(mode!=='image'&&video.readyState<2){schedule(gen,50);return}
- if(mode==='video'&&video.ended&&!videoDirty){$('status').textContent='视频结束';message('视频已播放完，可拖动进度条重测。');schedule(gen,150);return}
- if(mode==='video'&&video.paused&&!videoDirty){schedule(gen,80);return}
- if(mode!=='image'&&video.currentTime===lastVideoTime&&!videoDirty){schedule(gen,5);return}
- const currentMode=mode,source=currentMode==='image'?media:video,iw=currentMode==='image'?source.naturalWidth:source.videoWidth,ih=currentMode==='image'?source.naturalHeight:source.videoHeight;
- if(!iw||!ih){schedule(gen,50);return}
- busy=true;imageDirty=false;videoDirty=false;lastVideoTime=video.currentTime;const started=performance.now(),threshold=$('threshold').value;
- // Only inference frames are reduced. Preview uses the camera's native frames.
- const scale=Math.min(1,(currentMode==='image'?1280:640)/Math.max(iw,ih)),w=Math.round(iw*scale),h=Math.round(ih*scale);
- const frame=document.createElement('canvas');frame.width=w;frame.height=h;frame.getContext('2d').drawImage(source,0,0,w,h);
- try{
-  const blob=await new Promise(resolve=>frame.toBlob(resolve,'image/jpeg',currentMode==='image'?0.9:0.85));
-  if(!blob)throw new Error('无法读取当前画面');
-  const response=await fetch('/api/predict?confidence='+threshold,{method:'POST',headers:{'Content-Type':'image/jpeg'},body:blob});
-  const result=await response.json();if(!response.ok)throw new Error(result.error||'检测失败');
-  if(gen!==generation)return;
-  if(threshold!==$('threshold').value){imageDirty=true;videoDirty=true;return}
-  const now=performance.now();lastResult=result;resultAt=now;
-  if(currentMode==='image'){showCanvas(w,h);ctx.drawImage(frame,0,0);drawBoxes(result,w,h);$('fps').textContent='单张图片'}
-  else{renderPreview(gen);countFrame(detectionTimes,now);updateRates(now)}
-  $('latency').textContent='总延迟 '+Math.round(now-started)+' ms · 推理 '+result.inference_ms+' ms';
-  $('latency').title='图像解码 '+result.decode_ms+' ms；预处理 '+result.preprocess_ms+' ms；后处理 '+result.postprocess_ms+' ms';
-  showResults(result);$('status').textContent=currentMode==='image'?'检测完成':currentMode==='video'&&video.ended?'视频结束':'检测中';
- }catch(error){if(gen===generation){message(error.message||'无法连接测试服务',true);$('status').textContent='检测出错'}}
- finally{busy=false;if(gen===generation)schedule(gen,currentMode==='image'?100:0)}
-}
-async function useFile(file){
- if(!ready||!file)return;
- const isImage=file.type.startsWith('image/'),isVideo=file.type.startsWith('video/')||/\.(mp4|mov|webm|m4v|avi)$/i.test(file.name);
- if(!isImage&&!isVideo){message('请选择图片或视频文件。',true);return}
- stopSource();video.onloadeddata=null;video.onerror=null;objectURL=URL.createObjectURL(file);const gen=generation;$('source-label').textContent=file.name;message('正在读取文件…');
- if(isImage){const image=new Image();media=image;mode='image';image.onload=()=>{if(gen!==generation)return;imageDirty=true;controls(true);message('图片已载入，可调整阈值重新检测。');schedule(gen,0)};image.onerror=()=>message('无法打开这张图片，请换一张重试。',true);image.src=objectURL}
- else{mode='video';media=video;video.style.display='block';video.controls=true;video.src=objectURL;videoDirty=true;
-  video.onloadeddata=async()=>{if(gen!==generation)return;controls(true);videoDirty=true;startPreview(gen);message('画面连续播放，检测框独立更新；可暂停或拖动进度条。');schedule(gen,0);try{await video.play()}catch(error){message('点击视频播放按钮开始，或拖动进度条检测单帧。')}};
-  video.onerror=()=>message('浏览器无法播放此视频，建议使用 MP4（H.264）。',true)}
-}
-$('camera').onclick=async()=>{
- stopSource();const gen=generation;message('请在浏览器中允许摄像头访问。');
- try{const camera=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}},audio:false});
-  if(gen!==generation){camera.getTracks().forEach(track=>track.stop());return}
-  stream=camera;mode='camera';media=video;video.onloadeddata=null;video.onerror=null;video.srcObject=camera;video.controls=false;await video.play();
-  controls(true);$('source-label').textContent='摄像头实时画面';message('画面连续播放，检测框独立更新。点击“停止检测”关闭摄像头。');startPreview(gen);schedule(gen,0);
- }catch(error){if(gen!==generation)return;stopSource();$('status').textContent='模型就绪';message(error.name==='NotAllowedError'?'摄像头权限未允许。请在浏览器地址栏允许摄像头后重试。':'无法开启摄像头，请检查是否被其他应用占用。',true)}
-};
-function choose(){if(ready)$('file').click()}
-$('choose').onclick=choose;$('choose-placeholder').onclick=choose;
-$('file').onchange=()=>{const file=$('file').files[0];$('file').value='';useFile(file)};
-$('stop').onclick=()=>{stopSource();$('status').textContent='已停止';message('检测已停止，可以重新选择输入。')};
-$('threshold').oninput=()=>{$('threshold-value').textContent=Number($('threshold').value).toFixed(2);imageDirty=true;videoDirty=true;lastResult=null};
-video.onseeked=()=>{videoDirty=true;renderPreview(generation)};
-video.onended=()=>{videoDirty=true};
-$('download').onclick=()=>{const link=document.createElement('a');link.download='检测结果.png';link.href=output.toDataURL('image/png');link.click()};
-const viewer=$('viewer');viewer.ondragover=event=>{event.preventDefault();viewer.classList.add('drag')};viewer.ondragleave=()=>viewer.classList.remove('drag');viewer.ondrop=event=>{event.preventDefault();viewer.classList.remove('drag');useFile(event.dataTransfer.files[0])};
-window.addEventListener('pagehide',stopSource);
-fetch('/health').then(response=>{if(!response.ok)throw new Error();return response.json()}).then(data=>{ready=data.ready;const t=Number(data.default_confidence).toFixed(2);$('threshold').value=t;$('threshold-value').textContent=t;$('threshold-default').textContent=t;$('threshold').disabled=!ready;$('camera').disabled=!ready;$('choose').disabled=!ready;$('status').textContent='模型就绪';message('选择摄像头、图片或视频开始测试。')}).catch(()=>{$('status').textContent='服务未连接';message('无法连接本机服务，请重新启动测试服务。',true)});
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+
+  const video = $('source-video');
+  const output = $('output');
+  const ctx = output.getContext('2d');
+  const viewer = $('viewer');
+
+  const CLASS_META = {
+    0: { zh: '玩手机', en: 'texting', color: '#38bdf8', fill: 'rgba(56, 189, 248, 0.13)', ink: '#061520' },
+    1: { zh: '打电话', en: 'calling', color: '#f59e0b', fill: 'rgba(245, 158, 11, 0.15)', ink: '#1f1202' }
+  };
+
+  const MAX_EVENT_LOG = 20;
+  const LIVE_LOG_THROTTLE_MS = 1000;
+
+  let serverClasses = { '0': 'texting', '1': 'calling' };
+  let defaultConfidence = null;
+  let defaultConfidenceStr = '';
+
+  let ready = false;
+  let mode = null; // null | 'camera' | 'image' | 'video'
+  let media = null;
+  let stream = null;
+  let objectURL = null;
+  let generation = 0;
+  let timer = null;
+  let busy = false;
+  let imageDirty = false;
+  let videoDirty = true;
+  let mirrorEnabled = false;
+
+  let renderHandle = null;
+  let renderIsVFC = false;
+  let lastVideoTime = -1;
+  let lastResult = null;
+  let resultAt = 0;
+  let displayTimes = [];
+  let detectionTimes = [];
+  let lastStatsAt = 0;
+  let dragDepth = 0;
+
+  const sessionStats = {
+    frames: 0,
+    textingFrames: 0,
+    textingBoxes: 0,
+    callingFrames: 0,
+    callingBoxes: 0
+  };
+  let eventLog = [];
+  let lastEventLogAt = 0;
+  let lastEventKey = '';
+
+  function getClassMeta(classId, rawLabel) {
+    if (CLASS_META[classId]) return CLASS_META[classId];
+    const fallbackEn = rawLabel || serverClasses[String(classId)] || ('class_' + classId);
+    return {
+      zh: fallbackEn,
+      en: fallbackEn,
+      color: '#94a3b8',
+      fill: 'rgba(148, 163, 184, 0.12)',
+      ink: '#0b0e14'
+    };
+  }
+
+  function setStatus(text, stateClass = '') {
+    $('status').textContent = text;
+    const pill = $('status-pill');
+    pill.className = 'status-pill' + (stateClass ? ' ' + stateClass : '');
+  }
+
+  function setMessage(text, isError = false) {
+    const el = $('message');
+    el.textContent = text;
+    el.title = text;
+    el.classList.toggle('error', isError);
+  }
+
+  function formatMs(val) {
+    const n = Number(val);
+    return Number.isFinite(n) ? n.toFixed(1) + ' ms' : '—';
+  }
+
+  function formatClock(date = new Date()) {
+    const pad = n => String(n).padStart(2, '0');
+    return pad(date.getHours()) + ':' + pad(date.getMinutes()) + ':' + pad(date.getSeconds());
+  }
+
+  function formatModeLabel(currentMode) {
+    if (currentMode === 'camera') return mirrorEnabled ? '摄像头 · 镜像' : '摄像头';
+    if (currentMode === 'video') return '本地视频';
+    if (currentMode === 'image') return '单张图片';
+    return '待机';
+  }
+
+  function setBannerIcon(kind) {
+    const el = $('banner-icon');
+    el.replaceChildren();
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '16');
+    svg.setAttribute('height', '16');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '2');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
+
+    const paths = {
+      safe: [
+        ['path', { d: 'M12 3l7.5 3.2v5.4c0 4.6-3.1 8.4-7.5 9.9-4.4-1.5-7.5-5.3-7.5-9.9V6.2L12 3z' }],
+        ['polyline', { points: '9 12 11.2 14.2 15.5 9.8' }]
+      ],
+      alert: [
+        ['path', { d: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z' }],
+        ['line', { x1: '12', y1: '9', x2: '12', y2: '13' }],
+        ['line', { x1: '12', y1: '17', x2: '12.01', y2: '17' }]
+      ],
+      error: [
+        ['circle', { cx: '12', cy: '12', r: '9' }],
+        ['line', { x1: '12', y1: '8', x2: '12', y2: '12.5' }],
+        ['line', { x1: '12', y1: '16', x2: '12.01', y2: '16' }]
+      ],
+      idle: [
+        ['circle', { cx: '12', cy: '12', r: '9' }],
+        ['path', { d: 'M12 8v4l2.5 1.5' }]
+      ]
+    }[kind] || [];
+
+    for (const [tag, attrs] of paths) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+      svg.appendChild(node);
+    }
+    el.appendChild(svg);
+  }
+
+  function updateBanner(state, title, detail, badgeText) {
+    const banner = $('alert-banner');
+    banner.className = 'alert-banner' + (state ? ' state-' + state : '');
+    $('banner-title').textContent = title;
+    $('banner-detail').textContent = detail;
+    $('banner-mode').textContent = formatModeLabel(mode);
+    $('banner-badge').textContent = badgeText;
+
+    if (state === 'safe') setBannerIcon('safe');
+    else if (state === 'texting' || state === 'calling') setBannerIcon('alert');
+    else if (state === 'error') setBannerIcon('error');
+    else setBannerIcon('idle');
+  }
+
+  function updateBannerFromResult(result) {
+    const dets = result.detections || [];
+    if (!dets.length) {
+      updateBanner(
+        'safe',
+        '驾驶状态正常 · 未检出手机使用',
+        '阈值 ≥ ' + Number($('threshold').value).toFixed(2) + ' · 当前画面安全',
+        '状态正常'
+      );
+      return;
+    }
+
+    let hasTexting = false;
+    let hasCalling = false;
+    let maxConf = 0;
+    for (const box of dets) {
+      if (box.class_id === 0) hasTexting = true;
+      if (box.class_id === 1) hasCalling = true;
+      if (box.confidence > maxConf) maxConf = box.confidence;
+    }
+
+    const pct = Math.round(maxConf * 100) + '%';
+    const detail = '共检出 ' + dets.length + ' 个目标 · 最高置信度 ' + pct;
+
+    if (hasCalling && hasTexting) {
+      updateBanner('calling', '检测到分心驾驶 · 打电话 / 玩手机', detail, '分心预警');
+    } else if (hasCalling) {
+      updateBanner('calling', '检测到分心驾驶 · 打电话', detail, '分心预警');
+    } else if (hasTexting) {
+      updateBanner('texting', '检测到分心驾驶 · 玩手机', detail, '分心预警');
+    } else {
+      updateBanner('texting', '检测到目标行为', detail, '已检出');
+    }
+  }
+
+  function syncMirrorControl() {
+    const isCamera = mode === 'camera';
+    const toggle = $('mirror-toggle');
+    const wrap = $('mirror-wrap');
+    toggle.disabled = !isCamera;
+    wrap.classList.toggle('is-disabled', !isCamera);
+    $('banner-mode').textContent = formatModeLabel(mode);
+  }
+
+  function updateSliderVisual() {
+    const slider = $('threshold');
+    const min = Number(slider.min);
+    const max = Number(slider.max);
+    const val = Number(slider.value);
+    const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    slider.style.setProperty('--pct', pct.toFixed(1) + '%');
+    const valStr = val.toFixed(2);
+    $('threshold-value').textContent = valStr;
+    $('reset-threshold').disabled = !ready || !defaultConfidenceStr || valStr === defaultConfidenceStr;
+  }
+
+  function updateStageTelemetry(result, totalMs) {
+    $('total-latency').textContent = Math.round(totalMs) + ' ms';
+    $('infer-latency').textContent = formatMs(result.inference_ms);
+
+    const d = Math.max(0, Number(result.decode_ms) || 0);
+    const pre = Math.max(0, Number(result.preprocess_ms) || 0);
+    const inf = Math.max(0, Number(result.inference_ms) || 0);
+    const post = Math.max(0, Number(result.postprocess_ms) || 0);
+
+    $('stage-decode').textContent = formatMs(result.decode_ms);
+    $('stage-preprocess').textContent = formatMs(result.preprocess_ms);
+    $('stage-infer').textContent = formatMs(result.inference_ms);
+    $('stage-postprocess').textContent = formatMs(result.postprocess_ms);
+
+    const sum = d + pre + inf + post;
+    if (sum > 0) {
+      $('seg-decode').style.width = (d / sum * 100).toFixed(1) + '%';
+      $('seg-preprocess').style.width = (pre / sum * 100).toFixed(1) + '%';
+      $('seg-infer').style.width = (inf / sum * 100).toFixed(1) + '%';
+      $('seg-postprocess').style.width = (post / sum * 100).toFixed(1) + '%';
+    } else {
+      $('seg-decode').style.width = '0%';
+      $('seg-preprocess').style.width = '0%';
+      $('seg-infer').style.width = '0%';
+      $('seg-postprocess').style.width = '0%';
+    }
+  }
+
+  function resetTelemetryNumbers() {
+    $('fps').textContent = '—';
+    $('total-latency').textContent = '—';
+    $('infer-latency').textContent = '—';
+    $('stage-decode').textContent = '—';
+    $('stage-preprocess').textContent = '—';
+    $('stage-infer').textContent = '—';
+    $('stage-postprocess').textContent = '—';
+    $('seg-decode').style.width = '0%';
+    $('seg-preprocess').style.width = '0%';
+    $('seg-infer').style.width = '0%';
+    $('seg-postprocess').style.width = '0%';
+  }
+
+  function renderSessionStats() {
+    $('stat-frames').textContent = String(sessionStats.frames);
+    $('stat-texting-frames').textContent = String(sessionStats.textingFrames);
+    $('stat-texting-boxes').textContent = sessionStats.textingBoxes + ' 框次';
+    $('stat-calling-frames').textContent = String(sessionStats.callingFrames);
+    $('stat-calling-boxes').textContent = sessionStats.callingBoxes + ' 框次';
+    $('reset-stats').disabled = sessionStats.frames === 0;
+  }
+
+  function renderEventLog() {
+    const container = $('event-log');
+    $('log-count').textContent = '(' + eventLog.length + '/' + MAX_EVENT_LOG + ')';
+    $('clear-log').disabled = eventLog.length === 0;
+
+    container.replaceChildren();
+    if (!eventLog.length) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.textContent = '尚无分心检出记录';
+      container.appendChild(note);
+      return;
+    }
+
+    for (const entry of eventLog) {
+      const row = document.createElement('div');
+      row.className = 'log-item';
+
+      const left = document.createElement('div');
+      left.className = 'log-left';
+
+      const timeEl = document.createElement('span');
+      timeEl.className = 'log-time mono';
+      timeEl.textContent = entry.time;
+
+      const tagEl = document.createElement('span');
+      tagEl.className = 'log-tag ' + entry.tagClass;
+      tagEl.textContent = entry.label;
+
+      left.append(timeEl, tagEl);
+
+      const confEl = document.createElement('span');
+      confEl.className = 'log-conf mono';
+      confEl.textContent = Math.round(entry.maxConf * 100) + '%';
+
+      row.append(left, confEl);
+      container.appendChild(row);
+    }
+  }
+
+  function recordInferenceAnalytics(result, currentMode, now) {
+    const dets = result.detections || [];
+    sessionStats.frames++;
+
+    let textingCount = 0;
+    let callingCount = 0;
+    let maxConf = 0;
+    for (const box of dets) {
+      if (box.class_id === 0) textingCount++;
+      else if (box.class_id === 1) callingCount++;
+      if (box.confidence > maxConf) maxConf = box.confidence;
+    }
+
+    if (textingCount > 0) {
+      sessionStats.textingFrames++;
+      sessionStats.textingBoxes += textingCount;
+    }
+    if (callingCount > 0) {
+      sessionStats.callingFrames++;
+      sessionStats.callingBoxes += callingCount;
+    }
+    renderSessionStats();
+
+    if (!dets.length) {
+      lastEventKey = '';
+      return;
+    }
+
+    let key = 'other';
+    let label = '目标检出';
+    let tagClass = 'is-texting';
+    if (callingCount > 0 && textingCount > 0) {
+      key = 'both';
+      label = '打电话 + 玩手机';
+      tagClass = 'is-both';
+    } else if (callingCount > 0) {
+      key = 'calling';
+      label = callingCount > 1 ? '打电话 ×' + callingCount : '打电话';
+      tagClass = 'is-calling';
+    } else if (textingCount > 0) {
+      key = 'texting';
+      label = textingCount > 1 ? '玩手机 ×' + textingCount : '玩手机';
+      tagClass = 'is-texting';
+    }
+
+    const shouldPush =
+      currentMode === 'image' ||
+      key !== lastEventKey ||
+      (now - lastEventLogAt) >= LIVE_LOG_THROTTLE_MS;
+
+    if (shouldPush) {
+      eventLog.unshift({
+        time: formatClock(),
+        key,
+        label,
+        tagClass,
+        maxConf
+      });
+      if (eventLog.length > MAX_EVENT_LOG) eventLog.length = MAX_EVENT_LOG;
+      lastEventLogAt = now;
+      lastEventKey = key;
+      renderEventLog();
+    } else if (eventLog.length > 0 && eventLog[0].key === key && maxConf > eventLog[0].maxConf) {
+      eventLog[0].maxConf = maxConf;
+      renderEventLog();
+    }
+  }
+
+  function showResults(result) {
+    const container = $('results');
+    const dets = [...(result.detections || [])].sort((a, b) => b.confidence - a.confidence);
+    $('frame-count').textContent = dets.length + ' 个目标';
+    container.replaceChildren();
+
+    if (!dets.length) {
+      const note = document.createElement('div');
+      note.className = 'empty-note';
+      note.textContent = '当前帧未检出分心目标';
+      container.appendChild(note);
+      return;
+    }
+
+    for (const box of dets) {
+      const meta = getClassMeta(box.class_id, box.label);
+      const pctNum = Math.max(0, Math.min(100, box.confidence * 100));
+
+      const item = document.createElement('div');
+      item.className = 'det-item';
+
+      const top = document.createElement('div');
+      top.className = 'det-top';
+
+      const labelWrap = document.createElement('span');
+      labelWrap.className = 'det-label-wrap';
+
+      const dot = document.createElement('i');
+      dot.className = 'dot';
+      dot.style.background = meta.color;
+
+      const zh = document.createElement('span');
+      zh.textContent = meta.zh;
+
+      const en = document.createElement('span');
+      en.className = 'det-en mono';
+      en.textContent = meta.en;
+
+      labelWrap.append(dot, zh, en);
+
+      const conf = document.createElement('span');
+      conf.className = 'det-conf mono';
+      conf.style.color = meta.color;
+      conf.textContent = pctNum.toFixed(1) + '%';
+
+      top.append(labelWrap, conf);
+
+      const bar = document.createElement('div');
+      bar.className = 'det-bar';
+      const fill = document.createElement('div');
+      fill.className = 'det-bar-fill';
+      fill.style.width = pctNum.toFixed(1) + '%';
+      fill.style.background = meta.color;
+      bar.appendChild(fill);
+
+      item.append(top, bar);
+      container.appendChild(item);
+    }
+  }
+
+  function stopSource() {
+    generation++;
+    clearTimeout(timer);
+    timer = null;
+
+    if (renderHandle !== null) {
+      if (renderIsVFC && video.cancelVideoFrameCallback) {
+        video.cancelVideoFrameCallback(renderHandle);
+      } else {
+        cancelAnimationFrame(renderHandle);
+      }
+      renderHandle = null;
+    }
+
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+
+    video.onloadeddata = null;
+    video.onerror = null;
+    video.pause();
+    video.srcObject = null;
+    video.removeAttribute('src');
+    video.load();
+    video.style.display = 'none';
+
+    if (objectURL) {
+      URL.revokeObjectURL(objectURL);
+      objectURL = null;
+    }
+
+    mode = null;
+    media = null;
+    lastResult = null;
+    resultAt = 0;
+    lastVideoTime = -1;
+    displayTimes = [];
+    detectionTimes = [];
+    lastStatsAt = 0;
+    lastEventLogAt = 0;
+    lastEventKey = '';
+
+    $('stop').disabled = true;
+    syncMirrorControl();
+  }
+
+  function setActiveControls(active) {
+    $('stop').disabled = !active;
+    if (active) {
+      setStatus('实时监测中', 'is-active');
+    } else if (ready) {
+      setStatus('模型就绪', 'is-ready');
+    }
+    syncMirrorControl();
+  }
+
+  function schedule(gen, delay = 0) {
+    clearTimeout(timer);
+    timer = setTimeout(() => tick(gen), delay);
+  }
+
+  function countFrame(times, now) {
+    times.push(now);
+    while (times.length > 2 && times[0] < now - 2000) {
+      times.shift();
+    }
+  }
+
+  function frameRate(times) {
+    if (times.length < 2) return '—';
+    const span = times[times.length - 1] - times[0];
+    if (span <= 0) return '—';
+    return ((times.length - 1) * 1000 / span).toFixed(1);
+  }
+
+  function updateRates(now, force = false) {
+    if (!force && now - lastStatsAt < 250) return;
+    lastStatsAt = now;
+    $('fps').textContent = frameRate(displayTimes) + ' / ' + frameRate(detectionTimes) + ' FPS';
+  }
+
+  function fillRoundedRect(context, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    context.beginPath();
+    context.moveTo(x + radius, y);
+    context.lineTo(x + w - radius, y);
+    context.quadraticCurveTo(x + w, y, x + w, y + radius);
+    context.lineTo(x + w, y + h - radius);
+    context.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    context.lineTo(x + radius, y + h);
+    context.quadraticCurveTo(x, y + h, x, y + h - radius);
+    context.lineTo(x, y + radius);
+    context.quadraticCurveTo(x, y, x + radius, y);
+    context.closePath();
+    context.fill();
+  }
+
+  function drawBoxes(result, w, h, mirrored = false) {
+    if (!result || !result.detections || !result.detections.length) return;
+    const sx = w / result.width;
+    const sy = h / result.height;
+    const fontSize = Math.max(13, Math.min(24, Math.round(Math.min(w, h) * 0.032)));
+    const baseLine = Math.max(1.5, Math.min(3, w / 460));
+    const cornerLine = Math.max(2.5, Math.min(4.5, w / 260));
+
+    ctx.save();
+    ctx.font = '600 ' + fontSize + 'px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.textBaseline = 'top';
+
+    for (const box of result.detections) {
+      const [ax, ay, bx, by] = box.xyxy;
+      let x1 = ax * sx;
+      let x2 = bx * sx;
+      if (mirrored) {
+        const mx1 = w - x2;
+        const mx2 = w - x1;
+        x1 = mx1;
+        x2 = mx2;
+      }
+      const y1 = ay * sy;
+      const y2 = by * sy;
+      const bw = Math.max(1, x2 - x1);
+      const bh = Math.max(1, y2 - y1);
+
+      const meta = getClassMeta(box.class_id, box.label);
+      const text = meta.zh + ' ' + Math.round(box.confidence * 100) + '%';
+
+      // Translucent interior tint
+      ctx.fillStyle = meta.fill;
+      ctx.fillRect(x1, y1, bw, bh);
+
+      // Clean thin outer frame
+      ctx.strokeStyle = meta.color;
+      ctx.globalAlpha = 0.72;
+      ctx.lineWidth = baseLine;
+      ctx.strokeRect(x1, y1, bw, bh);
+
+      // Reinforced HUD corner brackets
+      const cLen = Math.min(Math.max(8, Math.min(20, Math.min(bw, bh) * 0.24)), bw * 0.45, bh * 0.45);
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = cornerLine;
+      ctx.lineCap = 'square';
+      ctx.beginPath();
+      // Top-left
+      ctx.moveTo(x1, y1 + cLen); ctx.lineTo(x1, y1); ctx.lineTo(x1 + cLen, y1);
+      // Top-right
+      ctx.moveTo(x2 - cLen, y1); ctx.lineTo(x2, y1); ctx.lineTo(x2, y1 + cLen);
+      // Bottom-left
+      ctx.moveTo(x1, y2 - cLen); ctx.lineTo(x1, y2); ctx.lineTo(x1 + cLen, y2);
+      // Bottom-right
+      ctx.moveTo(x2 - cLen, y2); ctx.lineTo(x2, y2); ctx.lineTo(x2, y2 - cLen);
+      ctx.stroke();
+
+      // Label tag
+      const padX = Math.max(7, Math.round(fontSize * 0.48));
+      const padY = Math.max(3, Math.round(fontSize * 0.24));
+      const tw = ctx.measureText(text).width + padX * 2;
+      const th = fontSize + padY * 2;
+      const tx = Math.max(2, Math.min(x1, w - tw - 2));
+      const ty = y1 >= th + 3 ? y1 - th - 2 : Math.min(h - th - 2, y1 + 3);
+
+      ctx.fillStyle = meta.color;
+      fillRoundedRect(ctx, tx, ty, tw, th, 4);
+
+      ctx.fillStyle = meta.ink;
+      ctx.fillText(text, tx + padX, ty + padY);
+    }
+
+    ctx.restore();
+  }
+
+  function showCanvas(w, h) {
+    if (output.width !== w || output.height !== h) {
+      output.width = w;
+      output.height = h;
+    }
+    output.style.display = 'block';
+    $('placeholder').style.display = 'none';
+    viewer.classList.add('has-media');
+    $('download').disabled = false;
+  }
+
+  function renderPreview(gen, fromNewFrame = false) {
+    if (gen !== generation || !mode || mode === 'image' || video.readyState < 2) return;
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    if (!vw || !vh) return;
+
+    const ratio = Math.min(1, 1280 / Math.max(vw, vh));
+    const w = Math.round(vw * ratio);
+    const h = Math.round(vh * ratio);
+    const mirrored = mode === 'camera' && mirrorEnabled;
+
+    showCanvas(w, h);
+    ctx.save();
+    if (mirrored) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(video, 0, 0, w, h);
+    ctx.restore();
+
+    const now = performance.now();
+    const keepStaticBoxes = mode === 'video' && (video.paused || video.ended);
+    if (lastResult && (keepStaticBoxes || now - resultAt < 350)) {
+      drawBoxes(lastResult, w, h, mirrored);
+    }
+
+    if (fromNewFrame) {
+      countFrame(displayTimes, now);
+      updateRates(now);
+    }
+  }
+
+  function startPreview(gen) {
+    const callback = () => {
+      if (gen !== generation || !mode || mode === 'image') return;
+      renderPreview(gen, true);
+      if (video.requestVideoFrameCallback) {
+        renderIsVFC = true;
+        renderHandle = video.requestVideoFrameCallback(callback);
+      } else {
+        renderIsVFC = false;
+        renderHandle = requestAnimationFrame(callback);
+      }
+    };
+    renderPreview(gen, false);
+    if (video.requestVideoFrameCallback) {
+      renderIsVFC = true;
+      renderHandle = video.requestVideoFrameCallback(callback);
+    } else {
+      renderIsVFC = false;
+      renderHandle = requestAnimationFrame(callback);
+    }
+  }
+
+  async function tick(gen) {
+    if (gen !== generation || !mode) return;
+    if (busy) { schedule(gen, 8); return; }
+    if (mode === 'image' && !imageDirty) { schedule(gen, 100); return; }
+    if (mode !== 'image' && video.readyState < 2) { schedule(gen, 50); return; }
+    if (mode === 'video' && video.ended && !videoDirty) {
+      setStatus('视频结束', 'is-done');
+      setMessage('视频已播放完，可拖动进度条重测或保存结果图。');
+      schedule(gen, 150);
+      return;
+    }
+    if (mode === 'video' && video.paused && !videoDirty) { schedule(gen, 80); return; }
+    if (mode !== 'image' && video.currentTime === lastVideoTime && !videoDirty) { schedule(gen, 5); return; }
+
+    const currentMode = mode;
+    const source = currentMode === 'image' ? media : video;
+    const iw = currentMode === 'image' ? source.naturalWidth : source.videoWidth;
+    const ih = currentMode === 'image' ? source.naturalHeight : source.videoHeight;
+    if (!iw || !ih) { schedule(gen, 50); return; }
+
+    busy = true;
+    imageDirty = false;
+    videoDirty = false;
+    lastVideoTime = video.currentTime;
+    const started = performance.now();
+    const threshold = $('threshold').value;
+
+    // Only inference frames are downscaled (640 for video/camera, 1280 for single image).
+    const maxEdge = currentMode === 'image' ? 1280 : 640;
+    const scale = Math.min(1, maxEdge / Math.max(iw, ih));
+    const w = Math.round(iw * scale);
+    const h = Math.round(ih * scale);
+    const frame = document.createElement('canvas');
+    frame.width = w;
+    frame.height = h;
+    frame.getContext('2d').drawImage(source, 0, 0, w, h);
+
+    try {
+      const blob = await new Promise(resolve =>
+        frame.toBlob(resolve, 'image/jpeg', currentMode === 'image' ? 0.9 : 0.85)
+      );
+      if (!blob) throw new Error('无法读取当前画面');
+
+      const response = await fetch('/api/predict?confidence=' + encodeURIComponent(threshold), {
+        method: 'POST',
+        headers: { 'Content-Type': 'image/jpeg' },
+        body: blob
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || '检测失败');
+      if (gen !== generation) return;
+
+      if (threshold !== $('threshold').value) {
+        imageDirty = true;
+        videoDirty = true;
+        return;
+      }
+
+      const now = performance.now();
+      lastResult = result;
+      resultAt = now;
+
+      if (currentMode === 'image') {
+        showCanvas(w, h);
+        ctx.drawImage(frame, 0, 0);
+        drawBoxes(result, w, h, false);
+        $('fps').textContent = '单张图片';
+        setStatus('检测完成', 'is-done');
+      } else {
+        renderPreview(gen, false);
+        countFrame(detectionTimes, now);
+        updateRates(now, detectionTimes.length <= 2);
+        if (currentMode === 'video' && video.ended) {
+          setStatus('视频结束', 'is-done');
+        } else {
+          setStatus('实时监测中', 'is-active');
+        }
+      }
+
+      updateStageTelemetry(result, now - started);
+      updateBannerFromResult(result);
+      showResults(result);
+      recordInferenceAnalytics(result, currentMode, now);
+    } catch (error) {
+      if (gen === generation) {
+        const errMsg = error && error.message ? error.message : '无法连接本机推理服务';
+        setMessage(errMsg, true);
+        setStatus('检测异常', 'is-error');
+        updateBanner('error', '检测请求异常', errMsg, '异常');
+      }
+    } finally {
+      busy = false;
+      if (gen === generation) {
+        const nextDelay = currentMode === 'image' ? (imageDirty ? 0 : 100) : 0;
+        schedule(gen, nextDelay);
+      }
+    }
+  }
+
+  async function useFile(file) {
+    if (!ready || !file) return;
+    const isImage = file.type.startsWith('image/');
+    const isVideo = file.type.startsWith('video/') || /\.(mp4|mov|webm|m4v|avi)$/i.test(file.name);
+    if (!isImage && !isVideo) {
+      setMessage('请选择有效的图片或视频文件。', true);
+      return;
+    }
+
+    stopSource();
+    resetTelemetryNumbers();
+    objectURL = URL.createObjectURL(file);
+    const gen = generation;
+    const sourceEl = $('source-label');
+    sourceEl.textContent = file.name;
+    sourceEl.title = file.name;
+    setMessage('正在载入文件…');
+
+    if (isImage) {
+      const image = new Image();
+      media = image;
+      mode = 'image';
+      syncMirrorControl();
+      image.onload = () => {
+        if (gen !== generation) return;
+        imageDirty = true;
+        setActiveControls(true);
+        setMessage('图片已载入，调整置信度阈值将实时重新检测。');
+        schedule(gen, 0);
+      };
+      image.onerror = () => {
+        if (gen !== generation) return;
+        stopSource();
+        setStatus('模型就绪', 'is-ready');
+        setMessage('无法打开这张图片，请更换文件重试。', true);
+        updateBanner('error', '图片载入失败', '浏览器无法解码该图片文件', '读取失败');
+      };
+      image.src = objectURL;
+    } else {
+      mode = 'video';
+      media = video;
+      video.style.display = 'block';
+      video.controls = true;
+      video.src = objectURL;
+      videoDirty = true;
+      syncMirrorControl();
+
+      video.onloadeddata = async () => {
+        if (gen !== generation) return;
+        setActiveControls(true);
+        videoDirty = true;
+        startPreview(gen);
+        setMessage('视频已载入，画面与推理独立更新；支持暂停及拖动进度条单帧重检。');
+        schedule(gen, 0);
+        try {
+          await video.play();
+        } catch (_err) {
+          setMessage('请点击右侧播放器开始播放，或拖动进度条检测单帧。');
+        }
+      };
+      video.onerror = () => {
+        if (gen !== generation) return;
+        stopSource();
+        setStatus('模型就绪', 'is-ready');
+        setMessage('浏览器无法播放此视频，建议使用 MP4 (H.264)。', true);
+        updateBanner('error', '视频载入失败', '当前浏览器不支持该视频编码格式', '读取失败');
+      };
+    }
+  }
+
+  async function startCamera() {
+    if (!ready) return;
+    stopSource();
+    resetTelemetryNumbers();
+    const gen = generation;
+    setMessage('请在浏览器提示中允许访问摄像头。');
+    updateBanner('', '正在请求摄像头权限…', '仅申请视频流，不采集音频', '连接中');
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('当前浏览器环境不支持摄像头接口');
+      }
+      const camera = await navigator.mediaDevices.getUserMedia({
+        video: {
+          width: { ideal: 1280 },
+          height: { ideal: 720 },
+          frameRate: { ideal: 30, max: 30 }
+        },
+        audio: false
+      });
+
+      if (gen !== generation) {
+        camera.getTracks().forEach(track => track.stop());
+        return;
+      }
+
+      stream = camera;
+      mode = 'camera';
+      media = video;
+      video.srcObject = camera;
+      video.controls = false;
+      await video.play();
+
+      if (gen !== generation) {
+        camera.getTracks().forEach(track => track.stop());
+        return;
+      }
+
+      setActiveControls(true);
+      const sourceEl = $('source-label');
+      sourceEl.textContent = '摄像头实时画面';
+      sourceEl.title = '摄像头实时画面';
+      setMessage('画面与检测独立刷新；点击“停止检测”可立即关闭摄像头。');
+      startPreview(gen);
+      schedule(gen, 0);
+    } catch (error) {
+      if (gen !== generation) return;
+      stopSource();
+      setStatus('模型就绪', 'is-ready');
+      const errText = error && error.name === 'NotAllowedError'
+        ? '摄像头权限未允许，请在浏览器地址栏授权后重试。'
+        : (error && error.message ? '无法开启摄像头：' + error.message : '无法开启摄像头，请检查设备是否被占用。');
+      setMessage(errText, true);
+      updateBanner('error', '摄像头启动失败', errText, '未开启');
+    }
+  }
+
+  function chooseFile() {
+    if (ready) $('file').click();
+  }
+
+  function downloadSnapshot() {
+    if (!output.width || !output.height) return;
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp =
+      now.getFullYear() +
+      pad(now.getMonth() + 1) +
+      pad(now.getDate()) + '-' +
+      pad(now.getHours()) +
+      pad(now.getMinutes()) +
+      pad(now.getSeconds());
+    const link = document.createElement('a');
+    link.download = '驭安检测结果-' + stamp + '.png';
+    link.href = output.toDataURL('image/png');
+    link.click();
+    setMessage('已导出当前带框检测截图（PNG）。');
+  }
+
+  function handleThresholdChange() {
+    updateSliderVisual();
+    imageDirty = true;
+    videoDirty = true;
+    lastResult = null;
+    lastEventKey = '';
+    if (mode && !busy) {
+      schedule(generation, 0);
+    }
+  }
+
+  // Event Wiring
+  $('camera').onclick = startCamera;
+  $('camera-placeholder').onclick = startCamera;
+  $('choose').onclick = chooseFile;
+  $('choose-placeholder').onclick = chooseFile;
+
+  $('file').onchange = () => {
+    const file = $('file').files[0];
+    $('file').value = '';
+    useFile(file);
+  };
+
+  $('stop').onclick = () => {
+    stopSource();
+    setStatus('已停止', '');
+    setMessage('检测已停止，可保存当前定格截图或重新选择输入源。');
+    updateBanner('', '检测已停止', '摄像头与媒体会话已释放，可保存截图或重新启动监测', '已停止');
+  };
+
+  $('download').onclick = downloadSnapshot;
+
+  $('mirror-toggle').onchange = () => {
+    mirrorEnabled = $('mirror-toggle').checked;
+    $('banner-mode').textContent = formatModeLabel(mode);
+    if (mode === 'camera') {
+      renderPreview(generation, false);
+    }
+  };
+
+  $('threshold').oninput = handleThresholdChange;
+
+  $('reset-threshold').onclick = () => {
+    if (!defaultConfidenceStr) return;
+    $('threshold').value = defaultConfidenceStr;
+    handleThresholdChange();
+    setMessage('已恢复默认置信度阈值 ' + defaultConfidenceStr + '。');
+  };
+
+  $('reset-stats').onclick = () => {
+    sessionStats.frames = 0;
+    sessionStats.textingFrames = 0;
+    sessionStats.textingBoxes = 0;
+    sessionStats.callingFrames = 0;
+    sessionStats.callingBoxes = 0;
+    renderSessionStats();
+  };
+
+  $('clear-log').onclick = () => {
+    eventLog = [];
+    lastEventLogAt = 0;
+    lastEventKey = '';
+    renderEventLog();
+  };
+
+  video.onseeked = () => {
+    if (mode !== 'video') return;
+    videoDirty = true;
+    lastEventKey = '';
+    renderPreview(generation, false);
+    if (!busy) schedule(generation, 0);
+  };
+
+  video.onended = () => {
+    if (mode !== 'video') return;
+    videoDirty = true;
+    if (!busy) schedule(generation, 0);
+  };
+
+  // Drag & Drop without child flicker
+  viewer.addEventListener('dragenter', event => {
+    event.preventDefault();
+    dragDepth++;
+    viewer.classList.add('drag');
+  });
+
+  viewer.addEventListener('dragover', event => {
+    event.preventDefault();
+  });
+
+  viewer.addEventListener('dragleave', event => {
+    event.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) viewer.classList.remove('drag');
+  });
+
+  viewer.addEventListener('drop', event => {
+    event.preventDefault();
+    dragDepth = 0;
+    viewer.classList.remove('drag');
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (file) useFile(file);
+  });
+
+  window.addEventListener('pagehide', stopSource);
+
+  // Initialize from /health
+  async function initHealth() {
+    try {
+      const response = await fetch('/health', { cache: 'no-store' });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      const data = await response.json();
+
+      ready = Boolean(data.ready);
+      if (data.classes && typeof data.classes === 'object') {
+        serverClasses = data.classes;
+      }
+
+      const modelName = data.model ? String(data.model) : 'YOLO11n';
+      const imgsz = Number.isFinite(Number(data.imgsz)) ? Number(data.imgsz) : 640;
+      const shaFull = data.weights_sha256 ? String(data.weights_sha256) : '';
+      const shaShort = shaFull ? shaFull.slice(0, 8) : '—';
+      const deviceRaw = data.device ? String(data.device).toUpperCase() : '—';
+      const nmsIou = Number(data.nms_iou);
+
+      $('pill-model').textContent = modelName;
+      $('pill-imgsz').textContent = imgsz + '×' + imgsz;
+      $('pill-sha').textContent = shaShort;
+      $('pill-sha').title = shaFull ? '权重 SHA-256: ' + shaFull : '权重指纹未知';
+
+      const deviceEl = $('pill-device');
+      deviceEl.textContent = deviceRaw;
+      deviceEl.classList.toggle('device-mps', deviceRaw === 'MPS');
+
+      const confNum = Number(data.default_confidence);
+      if (Number.isFinite(confNum)) {
+        defaultConfidence = confNum;
+        defaultConfidenceStr = confNum.toFixed(2);
+        $('threshold').value = defaultConfidenceStr;
+        $('threshold-default').textContent = defaultConfidenceStr;
+        $('slider-default-mark').textContent = '默认 ' + defaultConfidenceStr;
+      }
+
+      if (Number.isFinite(nmsIou)) {
+        $('nms-iou-note').textContent = '，NMS IoU ' + nmsIou.toFixed(2);
+      }
+
+      $('threshold').disabled = !ready;
+      $('camera').disabled = !ready;
+      $('camera-placeholder').disabled = !ready;
+      $('choose').disabled = !ready;
+      $('choose-placeholder').disabled = !ready;
+      updateSliderVisual();
+
+      if (ready) {
+        setStatus('模型就绪', 'is-ready');
+        setMessage('模型已就绪，请开启摄像头或选择 / 拖入图片与视频。');
+        updateBanner(
+          '',
+          '待机就绪 · 模型已加载完成',
+          modelName + ' · 输入 ' + imgsz + '×' + imgsz + ' · 默认阈值 ' + (defaultConfidenceStr || '—'),
+          '待机就绪'
+        );
+      } else {
+        setStatus('未就绪', 'is-error');
+        setMessage('服务已连接，但模型尚未就绪。', true);
+        updateBanner('error', '模型未就绪', '请检查服务端启动日志', '未就绪');
+      }
+    } catch (_err) {
+      ready = false;
+      setStatus('服务未连接', 'is-error');
+      setMessage('无法连接本机推理服务，请确认 local_demo 服务已启动。', true);
+      updateBanner('error', '服务未连接', '请运行 local_demo/start.py 后刷新本页面', '离线');
+    }
+  }
+
+  renderSessionStats();
+  renderEventLog();
+  initHealth();
+})();
 </script>
 </body>
 </html>
