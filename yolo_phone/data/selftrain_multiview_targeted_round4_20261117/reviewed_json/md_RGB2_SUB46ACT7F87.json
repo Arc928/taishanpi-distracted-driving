@@ -1,0 +1,38 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "calling",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          339.4251708984375,
+          139.60330200195312
+        ],
+        [
+          515.9852294921875,
+          139.60330200195312
+        ],
+        [
+          515.9852294921875,
+          300.6997985839844
+        ],
+        [
+          339.4251708984375,
+          300.6997985839844
+        ]
+      ],
+      "group_id": null,
+      "flags": {},
+      "score": 0.35141658782958984,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust"
+    }
+  ],
+  "imagePath": "md_RGB2_SUB46ACT7F87.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 calling 0.35 (borderline)). Verify/adjust box; delete all boxes if phone is not visible."
+}

@@ -1,0 +1,38 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "calling",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          374.267822265625,
+          52.35692596435547
+        ],
+        [
+          527.3817749023438,
+          52.35692596435547
+        ],
+        [
+          527.3817749023438,
+          274.2037353515625
+        ],
+        [
+          374.267822265625,
+          274.2037353515625
+        ]
+      ],
+      "group_id": null,
+      "flags": {},
+      "score": 0.870945930480957,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust"
+    }
+  ],
+  "imagePath": "md_RGB2_SUB34ACT7F57.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 calling 0.87 (high_conf)). Verify/adjust box; delete all boxes if phone is not visible."
+}

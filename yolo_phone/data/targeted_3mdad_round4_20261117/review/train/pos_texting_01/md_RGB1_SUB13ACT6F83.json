@@ -1,0 +1,38 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          238.98805236816406,
+          243.8009033203125
+        ],
+        [
+          320.1807861328125,
+          243.8009033203125
+        ],
+        [
+          320.1807861328125,
+          297.8394775390625
+        ],
+        [
+          238.98805236816406,
+          297.8394775390625
+        ]
+      ],
+      "group_id": null,
+      "flags": {},
+      "score": 0.8408059477806091,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust"
+    }
+  ],
+  "imagePath": "md_RGB1_SUB13ACT6F83.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 texting 0.84 (high_conf)). Verify/adjust box; delete all boxes if phone is not visible."
+}

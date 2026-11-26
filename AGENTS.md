@@ -607,3 +607,38 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
     `@0.50`：texting `96/96`、calling `92/92`、背景误报 `0/264`；`@0.20`：texting `96/96`、calling `92/92`、背景误报 `1/264`。
 - **线上切换**：`config/current.yaml` 已更新为 `dataset: train_targeted_round3`、`e78 best.pt`（`b9a3dad9…`）与 `confidence: 0.20`；
   `config/datasets.yaml` 同步将 `train_targeted_round2` 与 `targeted_round3_review` 标为 `historical`。
+
+## 20. 2026-11-17 第 4 轮可见正样本补充候选（待人工审核）
+
+第 3 轮训练曲线中 `BoxR_curve.png` 在中高置信度段出现明显斜坡下滑（第 3 轮仅新增 5 张 `texting`，却新增 400 张困难背景，
+导致 3MDAD 训练集正负比失衡：`background 1398` vs `texting 515` / `calling 407`，模型整体打分偏保守）。
+
+用户选择按“补回可见正样本比例”推进，由新脚本 `yolo_phone/prepare_targeted_round4.py` 以当前网站权重 `e78`（`b9a3dad9…`）、
+阈值 `0.20` 生成 `data/targeted_3mdad_round4_20261117/`，已在 `config/datasets.yaml` 登记为 `targeted_round4_review`：
+- 只读 35 位 3MDAD `train` 司机（36297 帧未选过的 AC5/6/7/8 帧），`val`/`test` 未读取；已选 5003 帧排除，司机与 SHA-256 隔离检查通过。
+- 共选出 **524 张**正样本候选，分两批存放：
+  - `pos_texting_01`（245 张）：`front/AC5` 70、`side/AC5` 70、`side/AC6` 70、`front/AC6` 35；
+  - `pos_calling_01`（279 张）：`front/AC7` 70、`front/AC8` 70、`side/AC7` 70、`side/AC8` 69。
+- 选样策略：6 个高可见度组合每司机选 2 帧（间隔 ≥15 帧，优先 1 帧 `0.20–0.70` 边界帧 + 1 帧时间分布帧）；
+  高遮挡组合 `front/AC6`（最多 1 帧/人）与 `side/AC8`（最多 2 帧/人）仅从 `e78 ≥ 0.20` 帧中选取，避免再次选入大量无手机帧。
+- 全 524 张均带 `e78 conf≥0.20` 预填框，无自动接受标签，待用户在 X-AnyLabeling 逐张复核后导出训练。
+
+### 20.1 第 4 轮审核与导出（2026-11-17 完成，尚未训练）
+
+用户 2026-11-17 13:01–13:11 完成 524 张人工复核，随后确认 `md_RGB1_SUB10ACT7F11` 仅保留 `texting` 框并要求导出但不开启训练：
+- 审核结果：保留正样本 **469 张**、删空排除 **55 张**（不可见/虚警正样本，不作背景）；修改保存 71 个 JSON（含删除 55 张空框、修改保留 15 张，以及用户确认清理 `md_RGB1_SUB10ACT7F11` 重叠双框）。
+- 导出 `data/selftrain_multiview_targeted_round4_20261117/`：
+  - `train` **4323 张**（原 3854 + 新增 `222 texting` + `247 calling`）：全集 `background 1926 / texting 1244 / calling 1153`；其中 3MDAD 部分正面 `bg 736 / calling 345 / texting 391`、侧面 `bg 662 / calling 309 / texting 346`（正负比约 1:1）。
+  - `val` **212 张**：与第 2、3 轮逐字节相同。
+  - 司机及 SHA-256 隔离检查（含 3MDAD test）通过；回执写入 `human_review_receipt.json`。
+- 已在 `config/datasets.yaml` 登记 `train_targeted_round4`（status active）。`config/current.yaml` **未改**，仍指向第 3 轮 `e78`；未开启训练。
+
+### 20.2 第 4 轮 Windows / RTX 5080 训练包准备（2026-11-17 完成）
+
+用户要求到 RTX 5080 上训练，已更新 `transfer/yuAn-windows/` 并重建自包含训练包 `transfer/yuAn-windows.zip`（179.24 MB，9564 个条目）：
+- `make_package.py` 解引用软链接复制第 4 轮全部 `4535` 张图片与标签（`train 4323 / val 212`，打包体积 171 MB，SHA-256 全部一致）。
+- 权重：`weights/yolo11n_official.pt`（起点，`0ebbc80d…`）与 `weights/e78_best.pt`（第 3 轮对照权重，`b9a3dad9…`）。
+- 计划：`transfer/yuAn-windows/plan_round4.yaml` 与规范档案 `yolo_phone/experiments/official_targeted_round4_20261117/plan.yaml`
+  （超参与第 2、3 轮逐项一致：`epochs: 80`、`batch: 16`、`device: 0`、`workers: 4`、AdamW `lr0: 0.001667`、`close_mosaic: 10`）。
+- `verify_windows.py` 与 `setup_env.ps1` 已同步更新为第 4 轮 `manifest_sha256`（`e80d5915…`）、样本数（`4323 / 212`）与 `plan_round4.yaml`。
+- 核验：`verify_windows.py --allow-cpu` 0 失败（全部 9070 个图片/标签 SHA-256 与权重哈希通过）；`train_windows.py --plan plan_round4.yaml --dry-run` 与 `yolo_phone/train.py --plan ... --dry-run` 均解析出一致超参；`zipfile -t` 完整性校验通过。

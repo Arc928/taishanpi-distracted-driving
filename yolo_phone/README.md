@@ -49,7 +49,8 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 
 | 目录 | 用途 |
 |---|---|
-| `data/selftrain_multiview_targeted_round3_20261116/` | 最新训练集：第 2 轮 + 第 3 轮补充（`targeted_3mdad_round3_20261116/` 审核后导出） |
+| `data/selftrain_multiview_targeted_round3_20261116/` | 当前线上模型 `e78` 对应的训练集（第 2 轮 + 第 3 轮补充） |
+| `data/selftrain_multiview_targeted_round4_20261117/` | 第 4 轮已导出训练集（train 4323 / val 212，在第 3 轮基础上补回 222 texting + 247 calling；待训练） |
 | `data/selftrain_multiview_targeted_round2_20261021/` | 上一版训练集（`targeted_3mdad_round2_20261021/` 审核后导出） |
 | `data/selftrain_multiview_gemini_reviewed_20261010/` | 早先混合训练集（含导出确认记录，现行脚本仍引用） |
 | `data/gemini38flash_3mdad_v1/` | 3MDAD 审核目录 `review_dataset/`（train/val/test JSON）与训练时快照 |
@@ -57,6 +58,7 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `data/test_review_3mdad_20261021/` | 测试集审核前基线、`exclusions.csv` 与审核说明 |
 | `data/targeted_3mdad_round2_20261021/` | 针对性补充第 2 轮审核目录 |
 | `data/targeted_3mdad_round3_20261116/` | 针对性补充第 3 轮审核目录 |
+| `data/targeted_3mdad_round4_20261117/` | 针对性补充第 4 轮可见正样本审核目录（已审完并导出） |
 | `evals/` | 人工框测试评估 `test_reviewed_eval_*/`，以及外部数据推理 `external_checks/`（不参与训练） |
 | `runs/` | 各次训练的 best/last、results.csv、args.yaml（中间检查点已清理） |
 | `experiments/` | 官方起点各实验的计划、日志与说明 |
@@ -82,6 +84,7 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `check_validation.py` | State Farm 3 位独立司机的图像级评估 |
 | `prepare_targeted_round.py` | 第 2 轮挑选待审核的补充候选 |
 | `prepare_targeted_round3.py` | 第 3 轮挑选待审核的补充候选（正面 AC6 漏检 + 困难背景） |
+| `prepare_targeted_round4.py` | 第 4 轮挑选高可见度正样本候选（平衡困难背景比例） |
 | `export_targeted_round.py` | 审核完成后把补充数据合并进训练集 |
 | `relink_sources.py` | 原始数据或项目搬家后改写软链接 |
 | `builders/` | 已执行完毕的一次性数据集构建脚本，保留以说明来源（见其 README） |

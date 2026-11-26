@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "score": 0.5345273613929749,
+      "points": [
+        [
+          197.97076416015625,
+          242.56503295898438
+        ],
+        [
+          259.10687255859375,
+          242.56503295898438
+        ],
+        [
+          259.10687255859375,
+          341.8155822753906
+        ],
+        [
+          197.97076416015625,
+          341.8155822753906
+        ]
+      ],
+      "group_id": null,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB1_SUB40ACT7F112.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 calling 0.29 (borderline)). Verify/adjust box; delete all boxes if phone is not visible."
+}

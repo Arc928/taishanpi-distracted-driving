@@ -1,0 +1,38 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "calling",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          418.49371337890625,
+          69.4154052734375
+        ],
+        [
+          574.7345581054688,
+          69.4154052734375
+        ],
+        [
+          574.7345581054688,
+          273.6599426269531
+        ],
+        [
+          418.49371337890625,
+          273.6599426269531
+        ]
+      ],
+      "group_id": null,
+      "flags": {},
+      "score": 0.6904051899909973,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust"
+    }
+  ],
+  "imagePath": "md_RGB2_SUB27ACT7F90.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 calling 0.69 (borderline)). Verify/adjust box; delete all boxes if phone is not visible."
+}

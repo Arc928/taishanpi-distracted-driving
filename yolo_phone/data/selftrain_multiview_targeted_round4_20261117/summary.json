@@ -1,0 +1,19 @@
+{
+  "counts": {
+    "train/base/background": 1926,
+    "train/base/calling": 906,
+    "train/base/texting": 1022,
+    "train/targeted_round4/calling": 247,
+    "train/targeted_round4/texting": 222,
+    "val/base/background": 99,
+    "val/base/calling": 54,
+    "val/base/texting": 59
+  },
+  "totals": {
+    "train": 4323,
+    "val": 212
+  },
+  "rule": "box->positive; empty source phone action->excluded; empty hard negative->background",
+  "test_included": false,
+  "leakage_checks": "subject and SHA-256 disjoint incl. 3MDAD test"
+}

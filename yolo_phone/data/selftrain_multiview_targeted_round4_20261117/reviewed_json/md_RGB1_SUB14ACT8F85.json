@@ -1,0 +1,38 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "calling",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          286.55682373046875,
+          143.66827392578125
+        ],
+        [
+          403.72540283203125,
+          143.66827392578125
+        ],
+        [
+          403.72540283203125,
+          282.53515625
+        ],
+        [
+          286.55682373046875,
+          282.53515625
+        ]
+      ],
+      "group_id": null,
+      "flags": {},
+      "score": 0.7269274592399597,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust"
+    }
+  ],
+  "imagePath": "md_RGB1_SUB14ACT8F85.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 calling 0.73 (high_conf)). Verify/adjust box; delete all boxes if phone is not visible."
+}

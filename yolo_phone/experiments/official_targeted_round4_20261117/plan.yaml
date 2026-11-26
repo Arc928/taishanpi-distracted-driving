@@ -1,0 +1,26 @@
+# 第 4 轮可见正样本回补训练计划（实际在 Windows / RTX 5080 上运行，见 transfer/yuAn-windows/）
+# 超参与 official_targeted_round2_20261021 / round3 逐项一致，仅硬件为 CUDA (device: '0', workers: 4)。
+# 选模与阈值只看 val；test 只做最终回归对照。
+
+name: multiview_targeted_round4_20261117_yolo11n
+data: data/selftrain_multiview_targeted_round4_20261117/data.yaml
+model: ../yolo11n.pt
+model_sha256: 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1
+notes: 第 4 轮可见正样本回补，train 4323 / val 212（在第 3 轮基础上补回 222 texting + 247 calling；val 与第 2-3 轮一致）
+
+train:
+  epochs: 80
+  patience: 0
+  batch: 16
+  device: '0'
+  workers: 4
+  cache: false
+  pretrained: true
+  optimizer: AdamW
+  lr0: 0.001667
+  momentum: 0.9
+  warmup_bias_lr: 0.0
+  seed: 0
+  deterministic: true
+  close_mosaic: 10
+  save_period: 5

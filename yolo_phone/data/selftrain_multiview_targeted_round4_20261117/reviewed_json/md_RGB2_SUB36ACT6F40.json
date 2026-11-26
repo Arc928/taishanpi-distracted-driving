@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "texting",
+      "score": 0.6481267809867859,
+      "points": [
+        [
+          294.236328125,
+          263.22186279296875
+        ],
+        [
+          407.6011962890625,
+          263.22186279296875
+        ],
+        [
+          407.6011962890625,
+          339.87713623046875
+        ],
+        [
+          294.236328125,
+          339.87713623046875
+        ]
+      ],
+      "group_id": null,
+      "description": "MODEL PROPOSAL (e78, conf>=0.20) — verify or adjust",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB2_SUB36ACT6F40.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Visible positive rebalance (e78 texting 0.65 (borderline)). Verify/adjust box; delete all boxes if phone is not visible."
+}

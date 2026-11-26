@@ -90,6 +90,22 @@ datasets:
     created: 2026-11-16
     manifest_sha256: fd01bbb6ef395fd881c0bf2262049e9456c5fb611373dad9b1c89a9bd85ad633
     note: 当前训练集（第 3 轮）：train 3854 / val 212（val 与第 2 轮一致）；新增 400 困难背景 + 5 texting，e78 best.pt 由它训练
+  targeted_round4_review:
+    path: data/targeted_3mdad_round4_20261117
+    kind: review
+    status: active
+    parents: [mdad_selection_v1, train_targeted_round3]
+    created: 2026-11-17
+    manifest_sha256: 620d70e32e3b4d12fad67194a1b338c472d4dcd33b54b62bbf0ae67307baa37a
+    note: 针对性补充第 4 轮可见正样本审核目录（2026-11-17 已审完）：35 位 train 司机共 524 张（pos_texting_01 245 / pos_calling_01 279），留存 469 张、排除 55 张
+  train_targeted_round4:
+    path: data/selftrain_multiview_targeted_round4_20261117
+    kind: training_set
+    status: active
+    parents: [train_targeted_round3, targeted_round4_review]
+    created: 2026-11-17
+    manifest_sha256: e80d591544194daa9b185e0e9086e21e753c4781edc656b97d21387c86c103b0
+    note: 第 4 轮可见正样本回补后训练集（已导出，尚未训练）：train 4323 / val 212（val 与第 2-3 轮一致）；新增 222 texting + 247 calling
 
   # —— archive/data/ 下的 State Farm 阶段历史数据（细节见 archive/README.md 与 cleanup-*.json）
   archived_dataset:

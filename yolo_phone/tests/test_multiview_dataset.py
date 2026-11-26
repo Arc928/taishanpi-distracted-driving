@@ -8,6 +8,7 @@ from pathlib import Path
 from core.metrics import categorize, image_status
 from builders.export_multiview import review_label
 from prepare_targeted_round import pick_negatives
+from prepare_targeted_round4 import pick_group_frames
 from core.splits import check_disjoint, select_frames, split_subjects
 
 
@@ -85,6 +86,29 @@ class DatasetSafetyTests(unittest.TestCase):
         picks = pick_negatives(scores,2,4,15)
         self.assertEqual([p[3] for p in picks],['a1','b1','c1','a3'])
         self.assertEqual(len(pick_negatives(scores,2,2,15)),2)
+
+    def test_round4_positive_picker_prefers_borderline_respects_gap_and_strict_filter(self):
+        seq = [{'source_image': f'img{f}', 'frame': str(f)} for f in (1, 10, 20, 50, 100)]
+        scores = {
+            'img1': [{'class_id': 0, 'confidence': 0.90}],
+            'img10': [{'class_id': 0, 'confidence': 0.35}],
+            'img20': [{'class_id': 0, 'confidence': 0.85}],
+            'img50': [{'class_id': 0, 'confidence': 0.88}],
+            'img100': [{'class_id': 1, 'confidence': 0.95}],  # wrong class only
+        }
+        # High-visibility group: picks borderline img10, skips img1/img20 (<15 gap), picks img50
+        picks = pick_group_frames(seq, scores, expected_cls=0, count=2, min_conf=0.20, strict_visible=False, min_gap=15)
+        self.assertEqual([int(r['frame']) for r in picks], [10, 50])
+
+        # Strict-visible group: skips frames below fallback_conf (0.20) even if fewer than count
+        strict_seq = [{'source_image': f's{f}', 'frame': str(f)} for f in (1, 30, 60)]
+        strict_scores = {
+            's1': [{'class_id': 1, 'confidence': 0.12}],
+            's30': [{'class_id': 1, 'confidence': 0.28}],
+            's60': [{'class_id': 1, 'confidence': 0.10}],
+        }
+        strict_picks = pick_group_frames(strict_seq, strict_scores, expected_cls=1, count=2, min_conf=0.25, strict_visible=True, min_gap=15)
+        self.assertEqual([int(r['frame']) for r in strict_picks], [30])
 
 
 if __name__ == '__main__':

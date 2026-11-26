@@ -1,0 +1,96 @@
+{
+  "status": "awaiting_human_review_not_training_ready",
+  "created": "2026-11-17T12:48:21.714073+08:00",
+  "weights": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt",
+  "weights_sha256": "b9a3dad9b05203e59fa574d91b02af840fe7a5a31ead7d887672e04a9a632297",
+  "imgsz": 640,
+  "prefill_threshold": 0.2,
+  "pool_train_ac5_ac8": 36297,
+  "plan": [
+    {
+      "view": "front",
+      "action": "AC5",
+      "per_subject": 2,
+      "min_conf": 0.2,
+      "strict_visible": false
+    },
+    {
+      "view": "side",
+      "action": "AC5",
+      "per_subject": 2,
+      "min_conf": 0.2,
+      "strict_visible": false
+    },
+    {
+      "view": "side",
+      "action": "AC6",
+      "per_subject": 2,
+      "min_conf": 0.2,
+      "strict_visible": false
+    },
+    {
+      "view": "front",
+      "action": "AC6",
+      "per_subject": 1,
+      "min_conf": 0.25,
+      "strict_visible": true
+    },
+    {
+      "view": "front",
+      "action": "AC7",
+      "per_subject": 2,
+      "min_conf": 0.2,
+      "strict_visible": false
+    },
+    {
+      "view": "front",
+      "action": "AC8",
+      "per_subject": 2,
+      "min_conf": 0.2,
+      "strict_visible": false
+    },
+    {
+      "view": "side",
+      "action": "AC7",
+      "per_subject": 2,
+      "min_conf": 0.2,
+      "strict_visible": false
+    },
+    {
+      "view": "side",
+      "action": "AC8",
+      "per_subject": 2,
+      "min_conf": 0.25,
+      "strict_visible": true
+    }
+  ],
+  "min_frame_gap": 15,
+  "selected_total": 524,
+  "counts_by_batch": {
+    "pos_calling_01": 279,
+    "pos_texting_01": 245
+  },
+  "counts_by_action_view_band": {
+    "front/AC5/borderline": 31,
+    "front/AC5/high_conf": 39,
+    "front/AC6/borderline": 33,
+    "front/AC6/high_conf": 2,
+    "front/AC7/borderline": 25,
+    "front/AC7/high_conf": 45,
+    "front/AC8/borderline": 29,
+    "front/AC8/high_conf": 41,
+    "side/AC5/borderline": 31,
+    "side/AC5/high_conf": 39,
+    "side/AC6/borderline": 25,
+    "side/AC6/high_conf": 45,
+    "side/AC7/borderline": 23,
+    "side/AC7/high_conf": 47,
+    "side/AC8/borderline": 40,
+    "side/AC8/high_conf": 29
+  },
+  "prefilled_images": 524,
+  "excluded_already_selected_frames": 5003,
+  "subjects_read": "train only (val and test not read)",
+  "leakage_checks": "subject and SHA-256 disjoint vs current train/val and 3MDAD test",
+  "auto_accepted": 0
+}
