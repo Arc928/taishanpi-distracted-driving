@@ -642,3 +642,61 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
   （超参与第 2、3 轮逐项一致：`epochs: 80`、`batch: 16`、`device: 0`、`workers: 4`、AdamW `lr0: 0.001667`、`close_mosaic: 10`）。
 - `verify_windows.py` 与 `setup_env.ps1` 已同步更新为第 4 轮 `manifest_sha256`（`e80d5915…`）、样本数（`4323 / 212`）与 `plan_round4.yaml`。
 - 核验：`verify_windows.py --allow-cpu` 0 失败（全部 9070 个图片/标签 SHA-256 与权重哈希通过）；`train_windows.py --plan plan_round4.yaml --dry-run` 与 `yolo_phone/train.py --plan ... --dry-run` 均解析出一致超参；`zipfile -t` 完整性校验通过。
+
+## 21. 2026-11-19 ～ 2026-11-26 场景 C 原型验证与 Phase 1 `phone_det_v0` 构建
+
+针对现有双类端到端模型在跨场景（外部第 3 机位、手机实拍、前置摄像头）泛化偏弱的问题，开展**场景 C（通用单类 `phone` 检测器 + `yolo11n-pose` 几何规则）**验证与 Phase 1 重构，原有双类 `{0: texting, 1: calling}` 数据集与线上 `config/current.yaml`（第 3 轮 `e78`，`b9a3dad9…`）保持不变：
+
+1. **零微调原型验证（2026-11-19）**：脚本 `yolo_phone/experiments/prototype_scenario_c_20261119/verify_scenario_c.py`，结果见同目录 `results/report.json`。
+   - **关键结论**：`yolo11n-pose` 人体检出率 99.8%–100%，一旦检出手机，未调参的几何规则区分 `texting`/`calling` 准确率达 **98.3%–100%**（外部/State Farm）与 **85.4%–90.9%**（3MDAD）。
+   - **外部跨场景 647 张**（去重 State Farm 后，含 `texting` 56、`calling` 79、背景 512）：线上 `e78@0.20` 仅 `26/56 + 34/79`（误报 `7/512`），而零微调 COCO `yolo11s + pose @0.25` 达到 `45/56 + 65/79`（其中手机竖拍子集 `calling 49/55`、误报 `1/367`）。
+   - **零微调 COCO 短板**：`11n` 80 类容量摊薄、3MDAD 暗光斜持小手机漏检、外部 `other_activities` 拿深色水瓶误报，因此需要训练**单类 `phone` 检测器**。
+2. **Phase 1 `phone_det_v0` 零人工成本训练集与训练包（2026-11-26）**：
+   - `core/labels.py` 与 `train.py` 新增 `task: phone_det`（`PHONE_NAMES = {0: 'phone'}`），保留 `NAMES = {0: 'texting', 1: 'calling'}` 与 `task='behavior'` 默认行为；`tests/test_train_plan.py` 新增 3 项单测。
+   - `builders/fetch_coco_phone.py` 从 HTTP 按需拉取 COCO 2017 子集至 `/Users/arc928/Downloads/coco2017_phone_subset/`（6,642 张，946.83 MB；已登记于 `config/sources.yaml` 的 `coco_phone`）：`train2017` 正样本 4,253 张（5,478 框，排除 550 张仅含 crowd/极小框的图）+ 困难负样本 2,000 张（人持水瓶/杯子/遥控器等，严格排除所有含 `cell phone` 标注的图）；`val2017` 正样本 189 张（228 框）+ 困难负样本 200 张。
+   - `builders/build_phone_dataset.py` 组装 `yolo_phone/data/phone_det_v0_20261126/`（已登记为 `config/datasets.yaml` 的 `phone_det_v0`，`manifest_sha256` `22fc2c5a…`）：
+     - `train` **8,179 张**（COCO 正样本 4,253 + COCO 困难负样本 2,000 + 复用 `train_targeted_round4` 纯车内背景 1,926）；
+     - `val` **488 张**（COCO 正样本 189 + COCO 困难负样本 200 + 复用 3MDAD `val` 背景 99）；
+     - 司机与 SHA-256 防泄漏核验通过（与 3MDAD `test` 440 张、State Farm `eval` 452 张、外部测试集 647 张均 0 重合）。
+   - 训练计划 `yolo_phone/experiments/phone_det_v0_20261126/plan.yaml`（起点官方 `yolo11n.pt`，`epochs: 80`、`batch: 32`、`scale: 0.6`、`hsv_v: 0.5`）及 Windows / RTX 5080 自包含训练包 `transfer/yuAn-windows-phone/`、`transfer/yuAn-windows-phone-v0.zip` 已生成并校验通过，待 5080 训练后回传用 `verify_scenario_c.py --phone-model` 评估并指导 Phase 2 车内紧框补标。
+
+### 21.1 Phase 1 `phone_det_v0` 训练归档与三基准验收（2026-11-27 完成）
+
+- **训练与归档**：Windows / RTX 5080 跑完 80 轮（`batch 32`、耗时 1597.74 s ≈ 26.6 分钟），产物归位至 `yolo_phone/runs/phone_det_v0_20261126_yolo11n/`，档案见 `yolo_phone/experiments/phone_det_v0_20261126/`（`README.md`、`result.json`、`status.json`、`resolved_plan.json`）。`best.pt` 为第 **75 轮**（SHA-256 `0af9f03ad071b504…`，Ultralytics 矩形 val `mAP50 0.6324 / mAP50-95 0.4182`）。中间检查点 `epoch0`–`epoch70.pt` 及此前本地第 4 轮中断的 MPS 残留已移入废纸篓 `taishan-cleanup-2026-11-27-phone-v0`（可恢复）。
+- **同口径 `val`（488 张）**：方形 640 `predict` 下，`v0 e75` 相比官方 `yolo11n`：`mAP50 0.5036 → 0.5792`、`mAP50-95 0.3582 → 0.3972`、`maxF1 0.5056 → 0.6160`，`@0.25` 小目标召回 **`15/76 → 37/76`**（略超官方 `11s` 的 `34/76`），验证单类专精有效释放 11n 容量。
+- **三基准对比（`experiments/prototype_scenario_c_20261119/results_phone_v0/report.json`，搭配 `yolo11n-pose`）**：
+  - 外部跨场景 `external_non_sf`（647 张）：`v0 @0.25` 命中 `39/56 texting + 59/79 calling`（bg_FP `32/512`，`@0.50` 为 `33/56 + 43/79`、bg_FP `8/512`），明显超越线上 `e78 @0.20`（`26/56 + 34/79`、bg_FP `7/512`）与官方 `11n @0.25`（`25/56 + 34/79`、bg_FP `10/512`）；误报主要为黑色方形智能手表与手握水瓶。
+  - **车内域捷径塌陷**：`mdad_test`（192 可见正样本）`v0 @0.25` 仅 **`2/98 + 3/94`**（bg_FP `0/200`，远低于官方 `11n` 的 `16/98 + 25/94` 与 `e78` 的 `85/98 + 83/94`）；`statefarm_eval`（188 正样本）仅 **`13/96 + 0/92`**（bg_FP `0/264`）。
+- **根因与数据红线**：`phone_det_v0` 训练集中 3MDAD（1,398 张）与 State Farm（528 张）100% 为纯背景，正样本 100% 来自 COCO，导致网络学到“车内固定机位画风 => P(phone) ≈ 0”的域-标签捷径。3MDAD `val` 113 张正样本逐轮复测证实：第 1 轮（`epoch0`）`@0.10` 尚有 `60/113`（高于官方 `11n` `35/113`），到 `epoch10`/`epoch20` 暴跌至 `2/113`，侧面始终 `0/54`。
+- **线上配置**：`config/current.yaml` **未改动**，仍保持第 3 轮 `e78`（`b9a3dad9…`，`@0.20`）。后续 Phase 2 禁止混入无正样本配对的独立域背景，车内紧框预填亦不可用 `v0`（需改用 `COCO yolo11s`）。
+
+### 21.2 Phase 2 车内手机紧框审核包（2026-11-27，待人工审核）
+
+- **生成脚本与审核目录**：新增 `yolo_phone/core/labels.py` 的 `phone_json_to_yolo(path)` 与 `yolo_phone/prepare_phone_tight_review.py`，生成 `yolo_phone/data/phone_tight_review_20261127/`（已在 `config/datasets.yaml` 登记为 `phone_tight_review_v1`，`manifest_sha256` `53b4de01…`；**无 `data.yaml`**，待人工审核后才可导出）。新增 3 项单测于 `tests/test_multiview_dataset.py`。
+- **样本构成（共 527 张，来自 `train_targeted_round4` 已确认有框正样本）**：
+  - `train_3mdad_front_01`：**140 张**（3MDAD 正面 `AC5..AC8`，覆盖 35 位训练司机，`COCO yolo11s` `conf>=0.12` 全图 + ROI 预填命中 **118 张**）；
+  - `train_3mdad_side_01`：**134 张**（3MDAD 侧面 `AC5..AC8`，覆盖 35 位训练司机，预填命中 **65 张**）；
+  - `train_statefarm_01`：**182 张**（State Farm `c1..c4`，覆盖 23 位训练司机，预填命中 **127 张**）；
+  - `val_3mdad_01`：**71 张**（3MDAD 独立 5 位 `val` 司机 `front/side` `AC5..AC8`，**严格不读模型分数、全空 `shapes: []`**）。
+- **硬性约束与防泄漏**：预填强制使用 `COCO yolo11s`（SHA-256 `85a76fe8…`，仅 COCO 类 67 `cell phone`），禁止使用受域抑制的 `phone_v0`；不读取 3MDAD `test` 与 State Farm `eval`（`p016/p021/p026`），与 3MDAD `test` 440 张、State Farm `eval` 452 张及外部基准 647 张 SHA-256 重合为 `0`。审核规则：标签统一为 `phone`，四边紧贴可见手机本体（不含手掌/人脸）；完全遮挡不可见则删空全部框，导出时整张排除、绝不作背景。
+
+### 21.3 Phase 2 `phone_det_v1` 导出与 RTX 5080 训练包（2026-11-27 完成）
+
+- **审核完成与回执**：用户确认“审核完了”，核验 527 个 JSON 零格式错误（`phone_json_to_yolo` / `validate_phone_label` 全部通过），保留紧框正样本 `train 420`（3MDAD 正面 131 / 侧面 114、State Farm 175）与 `val 66`（3MDAD 独立 5 位 val 司机：正面 32 / 侧面 34），不可见删空排除 `36 + 5 = 41` 张（绝不作背景）。审核回执写入 `human_review_receipt.json`，[datasets.yaml](yolo_phone/config/datasets.yaml) 已将 `phone_tight_review_v1` 置为 `historical`。
+- **扩充 COCO 困难负样本**：扩展 `builders/fetch_coco_phone.py`（新增 `--clock-neg` / `--car-neg` / `--selection-name`，保持原 `selection.json` 不变），增量拉取生成 `selection_v1.json`：`train2017` 正样本 4,253 + 困难负样本 **6,000**（`3,000 person+primary` + `1,500 person+clock` + `1,500 person+car`，严格排除任何 `cell phone` 图），`val2017` 189 + 200（总计 10,642 张，0 失败）。
+- **均衡导出 `phone_det_v1_20261127`**：新增 `yolo_phone/export_phone_v1.py` 导出并登记为 `phone_det_v1`（`manifest_sha256` `611d7dad…`，`tests/test_multiview_dataset.py` 新增 2 项单测）：
+  - `train` **11,523 张**（正样本占比 40.6%）：COCO 4,253 正 / 6,000 负 + 3MDAD 245 紧框正（246 框）/ 500 均衡背景（正面 250 / 侧面 250，优先 AC12/14/15/16）+ State Farm 175 紧框正（188 框）/ 350 均衡背景；
+  - `val` **554 张**（正样本占比 46.0%）：COCO 189 正 / 200 负 + 3MDAD val 66 紧框正 / 99 背景；
+  - 司机、`statefarm_base_1of8` 快照及 SHA-256 防泄漏核验（含 3MDAD test 440、State Farm eval 452、外部基准 647）全通过（重合 `0`）。
+- **训练计划与 Windows 训练包**：新建规范计划 `yolo_phone/experiments/phone_det_v1_20261127/plan.yaml`（起点仍为**官方 `yolo11n.pt`** `0ebbc80d…`，禁止从 `phone_v0` 续训），构建自包含包 `transfer/yuAn-windows-phone-v1/` 与 `transfer/yuAn-windows-phone-v1.zip`（12,077 张实体图片与标签校验 0 不符，`verify_windows.py --allow-cpu` 与两套 `--dry-run` 一致）。线上 `config/current.yaml` 保持 `e78` 未改动。
+
+### 21.4 Phase 2 `phone_det_v1` 归档、三基准验收与 `local_demo` 双模式上线（2026-11-27 完成）
+
+- **训练归档**：Windows / RTX 5080 跑完 80 轮（`batch 32`、耗时 `2245.54 s` ≈ 37.4 分钟），产物移入 `yolo_phone/runs/phone_det_v1_20261127_yolo11n/`，实验档案在 `yolo_phone/experiments/phone_det_v1_20261127/`（`resolved_plan.json`、`result.json`、`status.json`、`val_eval.json`、`README.md`）。`best.pt` 为第 **74 轮**（SHA-256 `2a5f63b36535a7ea…`，Ultralytics 矩形 `val` `mAP50 0.65009 / mAP50-95 0.40831`；本地 MPS 复验 `0.65093 / 0.40967`），`last.pt` 为第 80 轮（`a31065e87e1b0093…`）。中间检查点 `epoch0`–`epoch70.pt` 移入废纸篓 `~/.Trash/taishan-cleanup-2026-11-27-phone-v1/`；[datasets.yaml](yolo_phone/config/datasets.yaml) 将 `phone_det_v0` 置为 `historical`。
+- **同口径 `val`（554 张）与阈值选定（`eval_val.py`）**：方形 640 `predict` 下，`phone_v1 e74` 全集 `mAP50 0.5798 / mAP50-95 0.3812`、`maxF1 0.6058`；COCO 子集小目标召回 `38/76`、困难负样本 FP 由 `v0` 的 `30/200` 降至 `23/200`；**3MDAD 车内子集 `mAP50` 从 `v0` 的 `0.1193` 跃升至 `0.6146`**（`@0.25` 正样本 `5/66 → 43/66`，侧面 `0/34 → 23/34`），证实车内域-标签捷径已消除。严格依据 `val` 在 `0.20..0.60` 选定默认阈值 **`0.40`**（`score=140`，`155/255` 命中、`15/299` 误报，其中 3MDAD 背景仅 `2/99`）。
+- **三基准一次性验收（`experiments/prototype_scenario_c_20261119/results_phone_v1/report.json`，锁死 `--eval-conf 0.40`）**：
+  - `external_non_sf`（647 张）：`phone_v1 @0.40` 命中 `43/56 texting + 57/79 calling = 100/135`（`bg_FP 15/512`，`rule_acc 99.0%`；其中 `smartphone_photo` `76/97`、`bg_FP 5/367`），显著超越 `e78 @0.20`（`60/135`）与 `phone_v0 @0.423`（`84/135`、`17/512`）；
+  - `mdad_test`（440 张）：从 `v0` 的 `5/192` 恢复至 `63/98 + 68/94 = 131/192`（原手机检出 `82 + 68 = 150/192`、`bg_FP 3/200` 低于 `e78` 的 `6/200`、`not_vis 2/48` 低于 `11/48`；剩余主要短板为双手高举打字时先验规则将 19 例 `texting` 判为 `calling`）；
+  - `statefarm_eval`（452 张）：从 `v0` 的 `13/188` 恢复至 `88/96 + 49/92 = 137/188`（`bg_FP 2/264`，开 `require_wrist` 降为 `1/264`；`e78 @0.20` 为 `188/188`）。
+- **模块化与 `local_demo` 双模式上线**：抽取 `yolo_phone/core/scenario_c.py`（补齐 `tests/test_scenario_c.py`）；`config/current.yaml` 保留 `e78` 顶层基线不变，新增 `default_engine: scenario_c` 与 `scenario_c` 配置块（`phone_v1` `e74` `@0.40` + 按需触发 `yolo11n-pose.pt` `869e83fc…`）。`local_demo/server.py` 与 `index.html` 支持 `场景 C · phone_v1`（默认）与 `端到端 · e78` 实时切换及“手持校验（防支架）”“姿态辅助线”开关，全部 47 项单测与本机 HTTP 冒烟验证通过，服务保持运行于 `http://127.0.0.1:8765`。
+- **方案 A 几何规则收紧（2026-11-27，基于 `val` 与实时画面反馈）**：针对近景前置摄像头举屏看手机及车内高举打字误判 `calling` 问题，收紧 `yolo_phone/core/scenario_c.py`（`head_box` 去虚胖外扩、改用手机中心/上部四分位点与头部距离判定 `calling`、增加近景大框透视否决 `oversized_close_to_camera`，并加入正脸眼鼻遮挡与脸部中线否决 `blocking_front_face`，仅在正脸双眼/双耳同时可见且非紧贴耳朵时生效，不伤及侧脸打电话）；`tests/test_scenario_c.py` 扩展至 8 项（全部 51 项单测通过）。`3MDAD val` 规则准确率由 `82.1%`（`29/40 texting, 26/27 calling`）→ `92.5%` → 进一步提升至 **`95.5%`**（`39/40 texting, 25/27 calling`），实测截图（`oversized_close_to_camera`）与正脸高举看手机（`md_RGB2_SUB48ACT5F23`，`blocking_front_face`）均纠正为 `texting`；`local_demo` 已重启上线（`PID 40627`），三基准留出集待实测确认后再决定是否重跑回归。

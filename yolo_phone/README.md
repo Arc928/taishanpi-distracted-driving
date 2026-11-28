@@ -3,22 +3,18 @@
 YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，训练与推理尺寸 640。
 数据为 State Farm（车内侧视）+ 3MDAD（侧面/正面）混合，按司机划分，详细约定与历史见根目录 `AGENTS.md`。
 
-## 当前状态（2026-11-16）
+## 当前状态（2026-11-27）
 
-- **当前训练集**：`selftrain_multiview_targeted_round3_20261116/`（train 3854 / val 212，登记 id `train_targeted_round3`）。
-  - 在第 2 轮 `selftrain_multiview_targeted_round2_20261021/`（train 3449 / val 212）基础上，
-    加入针对性补充的 400 张困难背景（AC12/14/15/16）与 5 张正面 AC6 texting（val 与第 2 轮逐字节一致）。
-- **网站权重**：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 val 选定）。
-  - 文件：`runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`
-  - SHA-256 前缀 `b9a3dad9`
-  - 上一版第 2 轮第 52 轮（`eb63ae94`，阈值 `0.35`）与官方起点 100 轮第 79 轮（`6607c22b`）仍保留。
-- **同 val 对比与阈值选择**（`experiments/official_targeted_round3_20261116/`）：
-  - 第 3 轮 `e78` vs 第 2 轮 `e52`：总 `mAP50` `0.913 → 0.952`（正面 `0.849 → 0.920`），`val` 全区间背景误报 `0/99`；选出阈值 `0.20`（得分 99 vs 第 2 轮 91）。
-- **测试集**：3MDAD test 440 张已人工审核，第 3 轮评估在 `evals/test_reviewed_eval_targeted_round3_20261116/`（State Farm 3 司机评估在 `evals/statefarm_eval_targeted_round3_20261116/`）。
-  - 3MDAD test：mAP50 `0.942`、mAP50-95 `0.583`（第 2 轮 `e52` 为 `0.937 / 0.569`）；`@0.20` 下 texting `84/98`、calling `83/94`、背景误报 `6/200`（`@0.50` 误报 `2/200`）。
-  - State Farm 3 司机：`@0.50` 下 texting `96/96`、calling `92/92`、背景误报 `0/264`（`@0.20` 误报 `1/264`）。
-  - 测试集不用于选模或调阈值。
-- **主要短板**：正面视角左手打字（AC6）仍有部分低可见度漏检；电脑前置摄像头与车内视角仍存在域差异。
+- **本机实测默认方案（场景 C：`phone_v1` + 按需触发 `yolo11n-pose`）**：
+  - 手机检测器：`runs/phone_det_v1_20261127_yolo11n/weights/best.pt`（第 74 轮，SHA-256 前缀 `2a5f63b3`，单类 `{0: phone}`），训练集 `data/phone_det_v1_20261127/`（登记 id `phone_det_v1`，`train 11,523 / val 554`）。
+  - 姿态与几何规则：`experiments/prototype_scenario_c_20261119/yolo11n-pose.pt`（仅在检出手机帧触发），由 `core/scenario_c.py` 结合驾驶员头部/手腕位置判定 `texting` / `calling`。
+  - 默认阈值 **`0.40`**（严格依据 `phone_det_v1` 554 张 `val` 选定，`score=140`、`3MDAD` 背景误报 `2/99`，见 `experiments/phone_det_v1_20261127/README.md`）。
+  - 三基准一次性验收：`external_non_sf` `100/135`（`bg_FP 15/512`，`rule_acc 99.0%`）、`mdad_test` `131/192`（原手机 `150/192`，`bg_FP 3/200`）、`statefarm_eval` `137/188`（`bg_FP 2/264`）。
+- **保留的双类端到端基线（`e78`）**：
+  - 当前训练集：`selftrain_multiview_targeted_round3_20261116/`（train 3854 / val 212，登记 id `train_targeted_round3`）。
+  - 网站端到端权重：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 `val` 选定），文件 `runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`（SHA-256 前缀 `b9a3dad9`）。
+  - 评估留存：3MDAD test `mAP50 0.942 / mAP50-95 0.583`（`@0.20` texting `84/98`、calling `83/94`、bg_FP `6/200`），State Farm `@0.50` `96/96 + 92/92`。
+- **`local_demo` 双模式切换**：网页控制面板支持在 **场景 C (`phone_v1`)**（默认）与 **端到端 (`e78`)** 之间实时切换，并在场景 C 下提供“手持校验（防支架）”与“姿态辅助线”开关。
 
 ## 数据集登记表
 
@@ -100,8 +96,9 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `core/labels.py` | 固定类别 id、3MDAD 动作映射、X-AnyLabeling→YOLO 转换与标签校验 |
 | `core/splits.py` | 司机划分、选帧、跨划分泄漏检查、State Farm eval 快照 |
 | `core/metrics.py` | 人工框评估的 IoU、逐图状态与汇总 |
-| `core/config.py` | 读取并校验 `config/current.yaml` |
+| `core/config.py` | 读取并校验 `config/current.yaml`（含 `e2e` 与 `scenario_c` 双引擎配置） |
 | `core/registry.py` | 按 id 查 `config/datasets.yaml` 中登记的数据集 |
+| `core/scenario_c.py` | 场景 C 几何判定引擎（`phone` 检测框 + 驾驶员头部/手腕规则与辅助线序列化） |
 
 训练统一用 `train.py --plan`：超参只写在计划文件里，结果（`resolved_plan.json` 含 git 提交、`status.json`、`result.json`）
 写在计划旁边，最佳轮次按 Ultralytics 实际保存 best.pt 的规则（val mAP50-95 最大）记录。

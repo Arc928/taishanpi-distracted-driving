@@ -12,6 +12,8 @@ from .paths import BASE
 
 CONFIG = BASE / 'config' / 'current.yaml'
 REQUIRED = ('imgsz', 'nms_iou', 'dataset', 'weights', 'confidence')
+ENGINES = ('e2e', 'scenario_c')
+SCENARIO_C_REQUIRED = ('dataset', 'phone_weights', 'pose_weights', 'confidence')
 
 
 def sha256(path):
@@ -34,7 +36,34 @@ def load(path=CONFIG):
         raise ValueError(f'{path}: confidence 须在 0.1 到 0.95 之间')
     if not {'path', 'sha256'} <= set(data['weights']):
         raise ValueError(f'{path}: weights 须包含 path 与 sha256')
+    if 'default_engine' in data:
+        engine = data['default_engine']
+        if engine not in ENGINES:
+            raise ValueError(f'{path}: default_engine 须为 {list(ENGINES)}')
+        if engine == 'scenario_c' and 'scenario_c' not in data:
+            raise ValueError(f'{path}: default_engine 为 scenario_c 时必须提供 scenario_c 配置')
+    if 'scenario_c' in data:
+        sc = data['scenario_c']
+        if not isinstance(sc, dict):
+            raise ValueError(f'{path}: scenario_c 须为映射')
+        sc_missing = [k for k in SCENARIO_C_REQUIRED if k not in sc]
+        if sc_missing:
+            raise ValueError(f'{path}: scenario_c 缺少配置项 {sc_missing}')
+        if not 0.1 <= float(sc['confidence']) <= 0.95:
+            raise ValueError(f'{path}: scenario_c.confidence 须在 0.1 到 0.95 之间')
+        for key in ('phone_weights', 'pose_weights'):
+            if not isinstance(sc[key], dict) or not {'path', 'sha256'} <= set(sc[key]):
+                raise ValueError(f'{path}: scenario_c.{key} 须包含 path 与 sha256')
     return data
+
+
+def _resolve_verified_weights(entry, label, verify=True):
+    path = BASE / entry['path']
+    if not path.is_file():
+        raise FileNotFoundError(f'{label}不存在: {path}')
+    if verify and sha256(path) != entry['sha256']:
+        raise ValueError(f'{label}哈希与 config/current.yaml 不一致: {path}')
+    return path
 
 
 def dataset_path():
@@ -48,13 +77,7 @@ def dataset_path():
 
 def weights_path(verify=True):
     """Return the active weights; with verify, refuse a file whose hash differs from the config."""
-    entry = load()['weights']
-    path = BASE / entry['path']
-    if not path.is_file():
-        raise FileNotFoundError(f'当前权重不存在: {path}')
-    if verify and sha256(path) != entry['sha256']:
-        raise ValueError(f'当前权重哈希与 config/current.yaml 不一致: {path}')
-    return path
+    return _resolve_verified_weights(load()['weights'], '当前权重', verify=verify)
 
 
 def confidence():
@@ -67,3 +90,39 @@ def imgsz():
 
 def nms_iou():
     return float(load()['nms_iou'])
+
+
+def default_engine(path=CONFIG):
+    return str(load(path).get('default_engine', 'e2e'))
+
+
+def scenario_c(path=CONFIG):
+    return load(path).get('scenario_c')
+
+
+def _require_scenario_c(path=CONFIG):
+    sc = scenario_c(path)
+    if sc is None:
+        raise ValueError(f'{path}: 未配置 scenario_c')
+    return sc
+
+
+def scenario_c_dataset_path(path=CONFIG):
+    """data.yaml of the Scenario C single-class phone training set."""
+    from . import registry
+    dataset_id = _require_scenario_c(path)['dataset']
+    if registry.entry(dataset_id)['kind'] != 'phone_training_set':
+        raise ValueError(f'场景 C 数据集 {dataset_id} 不是 phone_training_set')
+    return registry.path(dataset_id) / 'data.yaml'
+
+
+def scenario_c_phone_weights(verify=True, path=CONFIG):
+    return _resolve_verified_weights(_require_scenario_c(path)['phone_weights'], '场景 C 手机权重', verify=verify)
+
+
+def scenario_c_pose_weights(verify=True, path=CONFIG):
+    return _resolve_verified_weights(_require_scenario_c(path)['pose_weights'], '场景 C 姿态权重', verify=verify)
+
+
+def scenario_c_confidence(path=CONFIG):
+    return float(_require_scenario_c(path)['confidence'])

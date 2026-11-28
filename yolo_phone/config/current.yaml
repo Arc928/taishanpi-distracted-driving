@@ -14,3 +14,17 @@ weights:
   note: 第 3 轮针对性补充训练 best.pt（第 78 轮）；恢复为试用前网站模型
 
 confidence: 0.20      # 依据第 3 轮 val 选定，见 experiments/official_targeted_round3_20261116/threshold_select/
+
+default_engine: scenario_c   # local_demo 默认引擎：scenario_c（phone_v1 + pose）或 e2e（e78）
+
+scenario_c:
+  dataset: phone_det_v1      # config/datasets.yaml 中的单类手机训练集 id
+  phone_weights:
+    path: runs/phone_det_v1_20261127_yolo11n/weights/best.pt
+    sha256: 2a5f63b36535a7ea8d5b31010976eef31c29423d1e2d556088f02693a7dc3e51
+    note: 场景 C Phase 2 phone_det_v1 best.pt（第 74 轮，RTX 5080 80 轮训练）
+  pose_weights:
+    path: experiments/prototype_scenario_c_20261119/yolo11n-pose.pt
+    sha256: 869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0
+    note: 场景 C 按需触发姿态模型（仅检出手机帧运行）
+  confidence: 0.40           # 严格依据 phone_det_v1 val（554 张）选定，见 experiments/phone_det_v1_20261127/val_eval.json

@@ -1,0 +1,4834 @@
+{
+  "meta": {
+    "e78_weights": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt",
+    "e78_sha256": "b9a3dad9b05203e59fa574d91b02af840fe7a5a31ead7d887672e04a9a632297",
+    "e78_active_conf": 0.2,
+    "scenario_c_default_conf": 0.25,
+    "eval_conf": 0.4,
+    "custom_phone_models": [
+      {
+        "tag": "phone_v1",
+        "path": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/phone_det_v1_20261127_yolo11n/weights/best.pt",
+        "sha256": "2a5f63b36535a7ea8d5b31010976eef31c29423d1e2d556088f02693a7dc3e51"
+      }
+    ],
+    "note": "A-priori geometric rule; no tuning on test sets.",
+    "total_elapsed_sec": 209.72
+  },
+  "benchmarks": {
+    "external_non_sf": {
+      "total_images": 647,
+      "elapsed_sec": 151.07,
+      "e78_020": {
+        "overall": {
+          "texting": {
+            "total": 56,
+            "hit": 26,
+            "wrong_class_only": 0,
+            "missed": 30,
+            "any_phone": 26
+          },
+          "calling": {
+            "total": 79,
+            "hit": 34,
+            "wrong_class_only": 0,
+            "missed": 45,
+            "any_phone": 34
+          },
+          "background": {
+            "total": 512,
+            "fp": 7,
+            "fp_texting": 2,
+            "fp_calling": 5,
+            "raw_phone_any": 7
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          },
+          "rule_accuracy_given_det": 1.0
+        },
+        "by_subdomain": {
+          "dashcam_683x384": {
+            "texting": {
+              "total": 14,
+              "hit": 3,
+              "wrong_class_only": 0,
+              "missed": 11,
+              "any_phone": 3
+            },
+            "calling": {
+              "total": 24,
+              "hit": 15,
+              "wrong_class_only": 0,
+              "missed": 9,
+              "any_phone": 15
+            },
+            "background": {
+              "total": 145,
+              "fp": 1,
+              "fp_texting": 0,
+              "fp_calling": 1,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "smartphone_photo": {
+            "texting": {
+              "total": 42,
+              "hit": 23,
+              "wrong_class_only": 0,
+              "missed": 19,
+              "any_phone": 23
+            },
+            "calling": {
+              "total": 55,
+              "hit": 19,
+              "wrong_class_only": 0,
+              "missed": 36,
+              "any_phone": 19
+            },
+            "background": {
+              "total": 367,
+              "fp": 6,
+              "fp_texting": 2,
+              "fp_calling": 4,
+              "raw_phone_any": 6
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "e78_050": {
+        "overall": {
+          "texting": {
+            "total": 56,
+            "hit": 15,
+            "wrong_class_only": 0,
+            "missed": 41,
+            "any_phone": 15
+          },
+          "calling": {
+            "total": 79,
+            "hit": 29,
+            "wrong_class_only": 0,
+            "missed": 50,
+            "any_phone": 29
+          },
+          "background": {
+            "total": 512,
+            "fp": 1,
+            "fp_texting": 0,
+            "fp_calling": 1,
+            "raw_phone_any": 1
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          },
+          "rule_accuracy_given_det": 1.0
+        },
+        "by_subdomain": {
+          "dashcam_683x384": {
+            "texting": {
+              "total": 14,
+              "hit": 0,
+              "wrong_class_only": 0,
+              "missed": 14,
+              "any_phone": 0
+            },
+            "calling": {
+              "total": 24,
+              "hit": 12,
+              "wrong_class_only": 0,
+              "missed": 12,
+              "any_phone": 12
+            },
+            "background": {
+              "total": 145,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "smartphone_photo": {
+            "texting": {
+              "total": 42,
+              "hit": 15,
+              "wrong_class_only": 0,
+              "missed": 27,
+              "any_phone": 15
+            },
+            "calling": {
+              "total": 55,
+              "hit": 17,
+              "wrong_class_only": 0,
+              "missed": 38,
+              "any_phone": 17
+            },
+            "background": {
+              "total": 367,
+              "fp": 1,
+              "fp_texting": 0,
+              "fp_calling": 1,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "c_yolo11n_pose": {
+        "0.15": {
+          "overall": {
+            "texting": {
+              "total": 56,
+              "hit": 34,
+              "wrong_class_only": 1,
+              "missed": 21,
+              "any_phone": 35
+            },
+            "calling": {
+              "total": 79,
+              "hit": 42,
+              "wrong_class_only": 0,
+              "missed": 37,
+              "any_phone": 42
+            },
+            "background": {
+              "total": 512,
+              "fp": 17,
+              "fp_texting": 5,
+              "fp_calling": 12,
+              "raw_phone_any": 17
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.987,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "dashcam_683x384": {
+              "texting": {
+                "total": 14,
+                "hit": 5,
+                "wrong_class_only": 0,
+                "missed": 9,
+                "any_phone": 5
+              },
+              "calling": {
+                "total": 24,
+                "hit": 11,
+                "wrong_class_only": 0,
+                "missed": 13,
+                "any_phone": 11
+              },
+              "background": {
+                "total": 145,
+                "fp": 13,
+                "fp_texting": 2,
+                "fp_calling": 11,
+                "raw_phone_any": 13
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "smartphone_photo": {
+              "texting": {
+                "total": 42,
+                "hit": 29,
+                "wrong_class_only": 1,
+                "missed": 12,
+                "any_phone": 30
+              },
+              "calling": {
+                "total": 55,
+                "hit": 31,
+                "wrong_class_only": 0,
+                "missed": 24,
+                "any_phone": 31
+              },
+              "background": {
+                "total": 367,
+                "fp": 4,
+                "fp_texting": 3,
+                "fp_calling": 1,
+                "raw_phone_any": 4
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9836
+            }
+          }
+        },
+        "0.2": {
+          "overall": {
+            "texting": {
+              "total": 56,
+              "hit": 29,
+              "wrong_class_only": 1,
+              "missed": 26,
+              "any_phone": 30
+            },
+            "calling": {
+              "total": 79,
+              "hit": 39,
+              "wrong_class_only": 0,
+              "missed": 40,
+              "any_phone": 39
+            },
+            "background": {
+              "total": 512,
+              "fp": 10,
+              "fp_texting": 1,
+              "fp_calling": 9,
+              "raw_phone_any": 10
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.9855,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "dashcam_683x384": {
+              "texting": {
+                "total": 14,
+                "hit": 4,
+                "wrong_class_only": 0,
+                "missed": 10,
+                "any_phone": 4
+              },
+              "calling": {
+                "total": 24,
+                "hit": 11,
+                "wrong_class_only": 0,
+                "missed": 13,
+                "any_phone": 11
+              },
+              "background": {
+                "total": 145,
+                "fp": 8,
+                "fp_texting": 0,
+                "fp_calling": 8,
+                "raw_phone_any": 8
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "smartphone_photo": {
+              "texting": {
+                "total": 42,
+                "hit": 25,
+                "wrong_class_only": 1,
+                "missed": 16,
+                "any_phone": 26
+              },
+              "calling": {
+                "total": 55,
+                "hit": 28,
+                "wrong_class_only": 0,
+                "missed": 27,
+                "any_phone": 28
+              },
+              "background": {
+                "total": 367,
+                "fp": 2,
+                "fp_texting": 1,
+                "fp_calling": 1,
+                "raw_phone_any": 2
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9815
+            }
+          }
+        },
+        "0.25": {
+          "overall": {
+            "texting": {
+              "total": 56,
+              "hit": 25,
+              "wrong_class_only": 1,
+              "missed": 30,
+              "any_phone": 26
+            },
+            "calling": {
+              "total": 79,
+              "hit": 34,
+              "wrong_class_only": 0,
+              "missed": 45,
+              "any_phone": 34
+            },
+            "background": {
+              "total": 512,
+              "fp": 10,
+              "fp_texting": 1,
+              "fp_calling": 9,
+              "raw_phone_any": 10
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.9833,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "dashcam_683x384": {
+              "texting": {
+                "total": 14,
+                "hit": 4,
+                "wrong_class_only": 0,
+                "missed": 10,
+                "any_phone": 4
+              },
+              "calling": {
+                "total": 24,
+                "hit": 9,
+                "wrong_class_only": 0,
+                "missed": 15,
+                "any_phone": 9
+              },
+              "background": {
+                "total": 145,
+                "fp": 8,
+                "fp_texting": 0,
+                "fp_calling": 8,
+                "raw_phone_any": 8
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "smartphone_photo": {
+              "texting": {
+                "total": 42,
+                "hit": 21,
+                "wrong_class_only": 1,
+                "missed": 20,
+                "any_phone": 22
+              },
+              "calling": {
+                "total": 55,
+                "hit": 25,
+                "wrong_class_only": 0,
+                "missed": 30,
+                "any_phone": 25
+              },
+              "background": {
+                "total": 367,
+                "fp": 2,
+                "fp_texting": 1,
+                "fp_calling": 1,
+                "raw_phone_any": 2
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9787
+            }
+          }
+        },
+        "0.35": {
+          "overall": {
+            "texting": {
+              "total": 56,
+              "hit": 21,
+              "wrong_class_only": 1,
+              "missed": 34,
+              "any_phone": 22
+            },
+            "calling": {
+              "total": 79,
+              "hit": 24,
+              "wrong_class_only": 0,
+              "missed": 55,
+              "any_phone": 24
+            },
+            "background": {
+              "total": 512,
+              "fp": 6,
+              "fp_texting": 1,
+              "fp_calling": 5,
+              "raw_phone_any": 6
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.9783,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "dashcam_683x384": {
+              "texting": {
+                "total": 14,
+                "hit": 2,
+                "wrong_class_only": 0,
+                "missed": 12,
+                "any_phone": 2
+              },
+              "calling": {
+                "total": 24,
+                "hit": 6,
+                "wrong_class_only": 0,
+                "missed": 18,
+                "any_phone": 6
+              },
+              "background": {
+                "total": 145,
+                "fp": 5,
+                "fp_texting": 0,
+                "fp_calling": 5,
+                "raw_phone_any": 5
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "smartphone_photo": {
+              "texting": {
+                "total": 42,
+                "hit": 19,
+                "wrong_class_only": 1,
+                "missed": 22,
+                "any_phone": 20
+              },
+              "calling": {
+                "total": 55,
+                "hit": 18,
+                "wrong_class_only": 0,
+                "missed": 37,
+                "any_phone": 18
+              },
+              "background": {
+                "total": 367,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9737
+            }
+          }
+        },
+        "0.5": {
+          "overall": {
+            "texting": {
+              "total": 56,
+              "hit": 11,
+              "wrong_class_only": 1,
+              "missed": 44,
+              "any_phone": 12
+            },
+            "calling": {
+              "total": 79,
+              "hit": 17,
+              "wrong_class_only": 0,
+              "missed": 62,
+              "any_phone": 17
+            },
+            "background": {
+              "total": 512,
+              "fp": 3,
+              "fp_texting": 1,
+              "fp_calling": 2,
+              "raw_phone_any": 3
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.9655,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "dashcam_683x384": {
+              "texting": {
+                "total": 14,
+                "hit": 1,
+                "wrong_class_only": 0,
+                "missed": 13,
+                "any_phone": 1
+              },
+              "calling": {
+                "total": 24,
+                "hit": 3,
+                "wrong_class_only": 0,
+                "missed": 21,
+                "any_phone": 3
+              },
+              "background": {
+                "total": 145,
+                "fp": 2,
+                "fp_texting": 0,
+                "fp_calling": 2,
+                "raw_phone_any": 2
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "smartphone_photo": {
+              "texting": {
+                "total": 42,
+                "hit": 10,
+                "wrong_class_only": 1,
+                "missed": 31,
+                "any_phone": 11
+              },
+              "calling": {
+                "total": 55,
+                "hit": 14,
+                "wrong_class_only": 0,
+                "missed": 41,
+                "any_phone": 14
+              },
+              "background": {
+                "total": 367,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.96
+            }
+          }
+        }
+      },
+      "c_yolo11n_pose_wrist_025": {
+        "overall": {
+          "texting": {
+            "total": 56,
+            "hit": 25,
+            "wrong_class_only": 1,
+            "missed": 30,
+            "any_phone": 26
+          },
+          "calling": {
+            "total": 79,
+            "hit": 34,
+            "wrong_class_only": 0,
+            "missed": 45,
+            "any_phone": 34
+          },
+          "background": {
+            "total": 512,
+            "fp": 10,
+            "fp_texting": 1,
+            "fp_calling": 9,
+            "raw_phone_any": 10
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          },
+          "rule_accuracy_given_det": 0.9833,
+          "person_detected_rate": 1.0
+        },
+        "by_subdomain": {
+          "dashcam_683x384": {
+            "texting": {
+              "total": 14,
+              "hit": 4,
+              "wrong_class_only": 0,
+              "missed": 10,
+              "any_phone": 4
+            },
+            "calling": {
+              "total": 24,
+              "hit": 9,
+              "wrong_class_only": 0,
+              "missed": 15,
+              "any_phone": 9
+            },
+            "background": {
+              "total": 145,
+              "fp": 8,
+              "fp_texting": 0,
+              "fp_calling": 8,
+              "raw_phone_any": 8
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "smartphone_photo": {
+            "texting": {
+              "total": 42,
+              "hit": 21,
+              "wrong_class_only": 1,
+              "missed": 20,
+              "any_phone": 22
+            },
+            "calling": {
+              "total": 55,
+              "hit": 25,
+              "wrong_class_only": 0,
+              "missed": 30,
+              "any_phone": 25
+            },
+            "background": {
+              "total": 367,
+              "fp": 2,
+              "fp_texting": 1,
+              "fp_calling": 1,
+              "raw_phone_any": 2
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.9787
+          }
+        }
+      },
+      "c_yolo11s_pose_025": null,
+      "c_yolo11s_pose_015": null,
+      "custom_phone_models": {
+        "phone_v1": {
+          "grid": {
+            "0.15": {
+              "overall": {
+                "texting": {
+                  "total": 56,
+                  "hit": 49,
+                  "wrong_class_only": 1,
+                  "missed": 6,
+                  "any_phone": 50
+                },
+                "calling": {
+                  "total": 79,
+                  "hit": 71,
+                  "wrong_class_only": 0,
+                  "missed": 8,
+                  "any_phone": 72
+                },
+                "background": {
+                  "total": 512,
+                  "fp": 72,
+                  "fp_texting": 61,
+                  "fp_calling": 12,
+                  "raw_phone_any": 101
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9917,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "dashcam_683x384": {
+                  "texting": {
+                    "total": 14,
+                    "hit": 13,
+                    "wrong_class_only": 0,
+                    "missed": 1,
+                    "any_phone": 13
+                  },
+                  "calling": {
+                    "total": 24,
+                    "hit": 21,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 22
+                  },
+                  "background": {
+                    "total": 145,
+                    "fp": 48,
+                    "fp_texting": 39,
+                    "fp_calling": 10,
+                    "raw_phone_any": 77
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "smartphone_photo": {
+                  "texting": {
+                    "total": 42,
+                    "hit": 36,
+                    "wrong_class_only": 1,
+                    "missed": 5,
+                    "any_phone": 37
+                  },
+                  "calling": {
+                    "total": 55,
+                    "hit": 50,
+                    "wrong_class_only": 0,
+                    "missed": 5,
+                    "any_phone": 50
+                  },
+                  "background": {
+                    "total": 367,
+                    "fp": 24,
+                    "fp_texting": 22,
+                    "fp_calling": 2,
+                    "raw_phone_any": 24
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9885
+                }
+              }
+            },
+            "0.2": {
+              "overall": {
+                "texting": {
+                  "total": 56,
+                  "hit": 47,
+                  "wrong_class_only": 1,
+                  "missed": 8,
+                  "any_phone": 49
+                },
+                "calling": {
+                  "total": 79,
+                  "hit": 69,
+                  "wrong_class_only": 0,
+                  "missed": 10,
+                  "any_phone": 70
+                },
+                "background": {
+                  "total": 512,
+                  "fp": 56,
+                  "fp_texting": 47,
+                  "fp_calling": 9,
+                  "raw_phone_any": 76
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9915,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "dashcam_683x384": {
+                  "texting": {
+                    "total": 14,
+                    "hit": 12,
+                    "wrong_class_only": 0,
+                    "missed": 2,
+                    "any_phone": 13
+                  },
+                  "calling": {
+                    "total": 24,
+                    "hit": 20,
+                    "wrong_class_only": 0,
+                    "missed": 4,
+                    "any_phone": 21
+                  },
+                  "background": {
+                    "total": 145,
+                    "fp": 40,
+                    "fp_texting": 33,
+                    "fp_calling": 7,
+                    "raw_phone_any": 60
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "smartphone_photo": {
+                  "texting": {
+                    "total": 42,
+                    "hit": 35,
+                    "wrong_class_only": 1,
+                    "missed": 6,
+                    "any_phone": 36
+                  },
+                  "calling": {
+                    "total": 55,
+                    "hit": 49,
+                    "wrong_class_only": 0,
+                    "missed": 6,
+                    "any_phone": 49
+                  },
+                  "background": {
+                    "total": 367,
+                    "fp": 16,
+                    "fp_texting": 14,
+                    "fp_calling": 2,
+                    "raw_phone_any": 16
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9882
+                }
+              }
+            },
+            "0.25": {
+              "overall": {
+                "texting": {
+                  "total": 56,
+                  "hit": 46,
+                  "wrong_class_only": 1,
+                  "missed": 9,
+                  "any_phone": 47
+                },
+                "calling": {
+                  "total": 79,
+                  "hit": 63,
+                  "wrong_class_only": 0,
+                  "missed": 16,
+                  "any_phone": 64
+                },
+                "background": {
+                  "total": 512,
+                  "fp": 47,
+                  "fp_texting": 39,
+                  "fp_calling": 8,
+                  "raw_phone_any": 63
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9909,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "dashcam_683x384": {
+                  "texting": {
+                    "total": 14,
+                    "hit": 11,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 11
+                  },
+                  "calling": {
+                    "total": 24,
+                    "hit": 17,
+                    "wrong_class_only": 0,
+                    "missed": 7,
+                    "any_phone": 18
+                  },
+                  "background": {
+                    "total": 145,
+                    "fp": 34,
+                    "fp_texting": 28,
+                    "fp_calling": 6,
+                    "raw_phone_any": 50
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "smartphone_photo": {
+                  "texting": {
+                    "total": 42,
+                    "hit": 35,
+                    "wrong_class_only": 1,
+                    "missed": 6,
+                    "any_phone": 36
+                  },
+                  "calling": {
+                    "total": 55,
+                    "hit": 46,
+                    "wrong_class_only": 0,
+                    "missed": 9,
+                    "any_phone": 46
+                  },
+                  "background": {
+                    "total": 367,
+                    "fp": 13,
+                    "fp_texting": 11,
+                    "fp_calling": 2,
+                    "raw_phone_any": 13
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9878
+                }
+              }
+            },
+            "0.35": {
+              "overall": {
+                "texting": {
+                  "total": 56,
+                  "hit": 44,
+                  "wrong_class_only": 1,
+                  "missed": 11,
+                  "any_phone": 45
+                },
+                "calling": {
+                  "total": 79,
+                  "hit": 59,
+                  "wrong_class_only": 0,
+                  "missed": 20,
+                  "any_phone": 59
+                },
+                "background": {
+                  "total": 512,
+                  "fp": 24,
+                  "fp_texting": 19,
+                  "fp_calling": 5,
+                  "raw_phone_any": 28
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9904,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "dashcam_683x384": {
+                  "texting": {
+                    "total": 14,
+                    "hit": 11,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 11
+                  },
+                  "calling": {
+                    "total": 24,
+                    "hit": 14,
+                    "wrong_class_only": 0,
+                    "missed": 10,
+                    "any_phone": 14
+                  },
+                  "background": {
+                    "total": 145,
+                    "fp": 16,
+                    "fp_texting": 12,
+                    "fp_calling": 4,
+                    "raw_phone_any": 20
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "smartphone_photo": {
+                  "texting": {
+                    "total": 42,
+                    "hit": 33,
+                    "wrong_class_only": 1,
+                    "missed": 8,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 55,
+                    "hit": 45,
+                    "wrong_class_only": 0,
+                    "missed": 10,
+                    "any_phone": 45
+                  },
+                  "background": {
+                    "total": 367,
+                    "fp": 8,
+                    "fp_texting": 7,
+                    "fp_calling": 1,
+                    "raw_phone_any": 8
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9873
+                }
+              }
+            },
+            "0.4": {
+              "overall": {
+                "texting": {
+                  "total": 56,
+                  "hit": 43,
+                  "wrong_class_only": 1,
+                  "missed": 12,
+                  "any_phone": 44
+                },
+                "calling": {
+                  "total": 79,
+                  "hit": 57,
+                  "wrong_class_only": 0,
+                  "missed": 22,
+                  "any_phone": 57
+                },
+                "background": {
+                  "total": 512,
+                  "fp": 15,
+                  "fp_texting": 13,
+                  "fp_calling": 2,
+                  "raw_phone_any": 16
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9901,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "dashcam_683x384": {
+                  "texting": {
+                    "total": 14,
+                    "hit": 10,
+                    "wrong_class_only": 0,
+                    "missed": 4,
+                    "any_phone": 10
+                  },
+                  "calling": {
+                    "total": 24,
+                    "hit": 14,
+                    "wrong_class_only": 0,
+                    "missed": 10,
+                    "any_phone": 14
+                  },
+                  "background": {
+                    "total": 145,
+                    "fp": 10,
+                    "fp_texting": 8,
+                    "fp_calling": 2,
+                    "raw_phone_any": 11
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "smartphone_photo": {
+                  "texting": {
+                    "total": 42,
+                    "hit": 33,
+                    "wrong_class_only": 1,
+                    "missed": 8,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 55,
+                    "hit": 43,
+                    "wrong_class_only": 0,
+                    "missed": 12,
+                    "any_phone": 43
+                  },
+                  "background": {
+                    "total": 367,
+                    "fp": 5,
+                    "fp_texting": 5,
+                    "fp_calling": 0,
+                    "raw_phone_any": 5
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.987
+                }
+              }
+            },
+            "0.5": {
+              "overall": {
+                "texting": {
+                  "total": 56,
+                  "hit": 42,
+                  "wrong_class_only": 1,
+                  "missed": 13,
+                  "any_phone": 43
+                },
+                "calling": {
+                  "total": 79,
+                  "hit": 48,
+                  "wrong_class_only": 0,
+                  "missed": 31,
+                  "any_phone": 48
+                },
+                "background": {
+                  "total": 512,
+                  "fp": 4,
+                  "fp_texting": 3,
+                  "fp_calling": 1,
+                  "raw_phone_any": 4
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.989,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "dashcam_683x384": {
+                  "texting": {
+                    "total": 14,
+                    "hit": 10,
+                    "wrong_class_only": 0,
+                    "missed": 4,
+                    "any_phone": 10
+                  },
+                  "calling": {
+                    "total": 24,
+                    "hit": 13,
+                    "wrong_class_only": 0,
+                    "missed": 11,
+                    "any_phone": 13
+                  },
+                  "background": {
+                    "total": 145,
+                    "fp": 1,
+                    "fp_texting": 0,
+                    "fp_calling": 1,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "smartphone_photo": {
+                  "texting": {
+                    "total": 42,
+                    "hit": 32,
+                    "wrong_class_only": 1,
+                    "missed": 9,
+                    "any_phone": 33
+                  },
+                  "calling": {
+                    "total": 55,
+                    "hit": 35,
+                    "wrong_class_only": 0,
+                    "missed": 20,
+                    "any_phone": 35
+                  },
+                  "background": {
+                    "total": 367,
+                    "fp": 3,
+                    "fp_texting": 3,
+                    "fp_calling": 0,
+                    "raw_phone_any": 3
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9853
+                }
+              }
+            }
+          },
+          "wrist_025": {
+            "overall": {
+              "texting": {
+                "total": 56,
+                "hit": 46,
+                "wrong_class_only": 1,
+                "missed": 9,
+                "any_phone": 47
+              },
+              "calling": {
+                "total": 79,
+                "hit": 63,
+                "wrong_class_only": 0,
+                "missed": 16,
+                "any_phone": 64
+              },
+              "background": {
+                "total": 512,
+                "fp": 46,
+                "fp_texting": 38,
+                "fp_calling": 8,
+                "raw_phone_any": 63
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9909,
+              "person_detected_rate": 1.0
+            },
+            "by_subdomain": {
+              "dashcam_683x384": {
+                "texting": {
+                  "total": 14,
+                  "hit": 11,
+                  "wrong_class_only": 0,
+                  "missed": 3,
+                  "any_phone": 11
+                },
+                "calling": {
+                  "total": 24,
+                  "hit": 17,
+                  "wrong_class_only": 0,
+                  "missed": 7,
+                  "any_phone": 18
+                },
+                "background": {
+                  "total": 145,
+                  "fp": 33,
+                  "fp_texting": 27,
+                  "fp_calling": 6,
+                  "raw_phone_any": 50
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 1.0
+              },
+              "smartphone_photo": {
+                "texting": {
+                  "total": 42,
+                  "hit": 35,
+                  "wrong_class_only": 1,
+                  "missed": 6,
+                  "any_phone": 36
+                },
+                "calling": {
+                  "total": 55,
+                  "hit": 46,
+                  "wrong_class_only": 0,
+                  "missed": 9,
+                  "any_phone": 46
+                },
+                "background": {
+                  "total": 367,
+                  "fp": 13,
+                  "fp_texting": 11,
+                  "fp_calling": 2,
+                  "raw_phone_any": 13
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9878
+              }
+            }
+          },
+          "eval_conf": 0.4,
+          "wrist_at_eval_conf": {
+            "overall": {
+              "texting": {
+                "total": 56,
+                "hit": 43,
+                "wrong_class_only": 1,
+                "missed": 12,
+                "any_phone": 44
+              },
+              "calling": {
+                "total": 79,
+                "hit": 57,
+                "wrong_class_only": 0,
+                "missed": 22,
+                "any_phone": 57
+              },
+              "background": {
+                "total": 512,
+                "fp": 15,
+                "fp_texting": 13,
+                "fp_calling": 2,
+                "raw_phone_any": 16
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9901,
+              "person_detected_rate": 1.0
+            },
+            "by_subdomain": {
+              "dashcam_683x384": {
+                "texting": {
+                  "total": 14,
+                  "hit": 10,
+                  "wrong_class_only": 0,
+                  "missed": 4,
+                  "any_phone": 10
+                },
+                "calling": {
+                  "total": 24,
+                  "hit": 14,
+                  "wrong_class_only": 0,
+                  "missed": 10,
+                  "any_phone": 14
+                },
+                "background": {
+                  "total": 145,
+                  "fp": 10,
+                  "fp_texting": 8,
+                  "fp_calling": 2,
+                  "raw_phone_any": 11
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 1.0
+              },
+              "smartphone_photo": {
+                "texting": {
+                  "total": 42,
+                  "hit": 33,
+                  "wrong_class_only": 1,
+                  "missed": 8,
+                  "any_phone": 34
+                },
+                "calling": {
+                  "total": 55,
+                  "hit": 43,
+                  "wrong_class_only": 0,
+                  "missed": 12,
+                  "any_phone": 43
+                },
+                "background": {
+                  "total": 367,
+                  "fp": 5,
+                  "fp_texting": 5,
+                  "fp_calling": 0,
+                  "raw_phone_any": 5
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.987
+              }
+            }
+          },
+          "disagreement_counts": {
+            "phone_v1_wins_on_pos": 51,
+            "e78_wins_on_pos": 11,
+            "phone_v1_bg_fp": 15,
+            "misses": 35
+          }
+        }
+      },
+      "bg_by_folder": {
+        "safe_driving": {
+          "total": 148,
+          "e78_020_fp": 1,
+          "c11n_025_fp": 0,
+          "c11s_025_fp": null
+        },
+        "other_activities": {
+          "total": 212,
+          "e78_020_fp": 3,
+          "c11n_025_fp": 10,
+          "c11s_025_fp": null
+        },
+        "turning": {
+          "total": 152,
+          "e78_020_fp": 3,
+          "c11n_025_fp": 0,
+          "c11s_025_fp": null
+        }
+      },
+      "disagreement_counts": {
+        "c11n_wins_on_pos": 27,
+        "e78_wins_on_pos": 28,
+        "c11n_bg_fp": 10
+      }
+    },
+    "mdad_test": {
+      "total_images": 440,
+      "elapsed_sec": 14.41,
+      "e78_020": {
+        "overall": {
+          "texting": {
+            "total": 98,
+            "hit": 85,
+            "wrong_class_only": 0,
+            "missed": 13,
+            "any_phone": 85
+          },
+          "calling": {
+            "total": 94,
+            "hit": 83,
+            "wrong_class_only": 0,
+            "missed": 11,
+            "any_phone": 83
+          },
+          "background": {
+            "total": 200,
+            "fp": 6,
+            "fp_texting": 3,
+            "fp_calling": 4,
+            "raw_phone_any": 6
+          },
+          "not_visible": {
+            "total": 48,
+            "fired": 11
+          },
+          "rule_accuracy_given_det": 1.0
+        },
+        "by_subdomain": {
+          "front": {
+            "texting": {
+              "total": 39,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 6,
+              "any_phone": 33
+            },
+            "calling": {
+              "total": 54,
+              "hit": 46,
+              "wrong_class_only": 0,
+              "missed": 8,
+              "any_phone": 46
+            },
+            "background": {
+              "total": 100,
+              "fp": 3,
+              "fp_texting": 1,
+              "fp_calling": 3,
+              "raw_phone_any": 3
+            },
+            "not_visible": {
+              "total": 27,
+              "fired": 3
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "side": {
+            "texting": {
+              "total": 59,
+              "hit": 52,
+              "wrong_class_only": 0,
+              "missed": 7,
+              "any_phone": 52
+            },
+            "calling": {
+              "total": 40,
+              "hit": 37,
+              "wrong_class_only": 0,
+              "missed": 3,
+              "any_phone": 37
+            },
+            "background": {
+              "total": 100,
+              "fp": 3,
+              "fp_texting": 2,
+              "fp_calling": 1,
+              "raw_phone_any": 3
+            },
+            "not_visible": {
+              "total": 21,
+              "fired": 8
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "e78_050": {
+        "overall": {
+          "texting": {
+            "total": 98,
+            "hit": 82,
+            "wrong_class_only": 0,
+            "missed": 16,
+            "any_phone": 82
+          },
+          "calling": {
+            "total": 94,
+            "hit": 77,
+            "wrong_class_only": 0,
+            "missed": 17,
+            "any_phone": 77
+          },
+          "background": {
+            "total": 200,
+            "fp": 2,
+            "fp_texting": 1,
+            "fp_calling": 1,
+            "raw_phone_any": 2
+          },
+          "not_visible": {
+            "total": 48,
+            "fired": 9
+          },
+          "rule_accuracy_given_det": 1.0
+        },
+        "by_subdomain": {
+          "front": {
+            "texting": {
+              "total": 39,
+              "hit": 30,
+              "wrong_class_only": 0,
+              "missed": 9,
+              "any_phone": 30
+            },
+            "calling": {
+              "total": 54,
+              "hit": 43,
+              "wrong_class_only": 0,
+              "missed": 11,
+              "any_phone": 43
+            },
+            "background": {
+              "total": 100,
+              "fp": 1,
+              "fp_texting": 0,
+              "fp_calling": 1,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 27,
+              "fired": 3
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "side": {
+            "texting": {
+              "total": 59,
+              "hit": 52,
+              "wrong_class_only": 0,
+              "missed": 7,
+              "any_phone": 52
+            },
+            "calling": {
+              "total": 40,
+              "hit": 34,
+              "wrong_class_only": 0,
+              "missed": 6,
+              "any_phone": 34
+            },
+            "background": {
+              "total": 100,
+              "fp": 1,
+              "fp_texting": 1,
+              "fp_calling": 0,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 21,
+              "fired": 6
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "c_yolo11n_pose": {
+        "0.15": {
+          "overall": {
+            "texting": {
+              "total": 98,
+              "hit": 17,
+              "wrong_class_only": 9,
+              "missed": 72,
+              "any_phone": 26
+            },
+            "calling": {
+              "total": 94,
+              "hit": 37,
+              "wrong_class_only": 0,
+              "missed": 57,
+              "any_phone": 37
+            },
+            "background": {
+              "total": 200,
+              "fp": 8,
+              "fp_texting": 3,
+              "fp_calling": 5,
+              "raw_phone_any": 8
+            },
+            "not_visible": {
+              "total": 48,
+              "fired": 4
+            },
+            "rule_accuracy_given_det": 0.8571,
+            "person_detected_rate": 0.9977
+          },
+          "by_subdomain": {
+            "front": {
+              "texting": {
+                "total": 39,
+                "hit": 16,
+                "wrong_class_only": 5,
+                "missed": 18,
+                "any_phone": 21
+              },
+              "calling": {
+                "total": 54,
+                "hit": 18,
+                "wrong_class_only": 0,
+                "missed": 36,
+                "any_phone": 18
+              },
+              "background": {
+                "total": 100,
+                "fp": 5,
+                "fp_texting": 1,
+                "fp_calling": 4,
+                "raw_phone_any": 5
+              },
+              "not_visible": {
+                "total": 27,
+                "fired": 4
+              },
+              "rule_accuracy_given_det": 0.8718
+            },
+            "side": {
+              "texting": {
+                "total": 59,
+                "hit": 1,
+                "wrong_class_only": 4,
+                "missed": 54,
+                "any_phone": 5
+              },
+              "calling": {
+                "total": 40,
+                "hit": 19,
+                "wrong_class_only": 0,
+                "missed": 21,
+                "any_phone": 19
+              },
+              "background": {
+                "total": 100,
+                "fp": 3,
+                "fp_texting": 2,
+                "fp_calling": 1,
+                "raw_phone_any": 3
+              },
+              "not_visible": {
+                "total": 21,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.8333
+            }
+          }
+        },
+        "0.2": {
+          "overall": {
+            "texting": {
+              "total": 98,
+              "hit": 17,
+              "wrong_class_only": 8,
+              "missed": 73,
+              "any_phone": 25
+            },
+            "calling": {
+              "total": 94,
+              "hit": 30,
+              "wrong_class_only": 0,
+              "missed": 64,
+              "any_phone": 30
+            },
+            "background": {
+              "total": 200,
+              "fp": 6,
+              "fp_texting": 2,
+              "fp_calling": 4,
+              "raw_phone_any": 6
+            },
+            "not_visible": {
+              "total": 48,
+              "fired": 3
+            },
+            "rule_accuracy_given_det": 0.8545,
+            "person_detected_rate": 0.9977
+          },
+          "by_subdomain": {
+            "front": {
+              "texting": {
+                "total": 39,
+                "hit": 16,
+                "wrong_class_only": 5,
+                "missed": 18,
+                "any_phone": 21
+              },
+              "calling": {
+                "total": 54,
+                "hit": 13,
+                "wrong_class_only": 0,
+                "missed": 41,
+                "any_phone": 13
+              },
+              "background": {
+                "total": 100,
+                "fp": 5,
+                "fp_texting": 1,
+                "fp_calling": 4,
+                "raw_phone_any": 5
+              },
+              "not_visible": {
+                "total": 27,
+                "fired": 3
+              },
+              "rule_accuracy_given_det": 0.8529
+            },
+            "side": {
+              "texting": {
+                "total": 59,
+                "hit": 1,
+                "wrong_class_only": 3,
+                "missed": 55,
+                "any_phone": 4
+              },
+              "calling": {
+                "total": 40,
+                "hit": 17,
+                "wrong_class_only": 0,
+                "missed": 23,
+                "any_phone": 17
+              },
+              "background": {
+                "total": 100,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 21,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.8571
+            }
+          }
+        },
+        "0.25": {
+          "overall": {
+            "texting": {
+              "total": 98,
+              "hit": 16,
+              "wrong_class_only": 7,
+              "missed": 75,
+              "any_phone": 23
+            },
+            "calling": {
+              "total": 94,
+              "hit": 25,
+              "wrong_class_only": 0,
+              "missed": 69,
+              "any_phone": 25
+            },
+            "background": {
+              "total": 200,
+              "fp": 5,
+              "fp_texting": 2,
+              "fp_calling": 3,
+              "raw_phone_any": 5
+            },
+            "not_visible": {
+              "total": 48,
+              "fired": 3
+            },
+            "rule_accuracy_given_det": 0.8542,
+            "person_detected_rate": 0.9977
+          },
+          "by_subdomain": {
+            "front": {
+              "texting": {
+                "total": 39,
+                "hit": 15,
+                "wrong_class_only": 5,
+                "missed": 19,
+                "any_phone": 20
+              },
+              "calling": {
+                "total": 54,
+                "hit": 10,
+                "wrong_class_only": 0,
+                "missed": 44,
+                "any_phone": 10
+              },
+              "background": {
+                "total": 100,
+                "fp": 4,
+                "fp_texting": 1,
+                "fp_calling": 3,
+                "raw_phone_any": 4
+              },
+              "not_visible": {
+                "total": 27,
+                "fired": 3
+              },
+              "rule_accuracy_given_det": 0.8333
+            },
+            "side": {
+              "texting": {
+                "total": 59,
+                "hit": 1,
+                "wrong_class_only": 2,
+                "missed": 56,
+                "any_phone": 3
+              },
+              "calling": {
+                "total": 40,
+                "hit": 15,
+                "wrong_class_only": 0,
+                "missed": 25,
+                "any_phone": 15
+              },
+              "background": {
+                "total": 100,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 21,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.8889
+            }
+          }
+        },
+        "0.35": {
+          "overall": {
+            "texting": {
+              "total": 98,
+              "hit": 15,
+              "wrong_class_only": 4,
+              "missed": 79,
+              "any_phone": 19
+            },
+            "calling": {
+              "total": 94,
+              "hit": 22,
+              "wrong_class_only": 0,
+              "missed": 72,
+              "any_phone": 22
+            },
+            "background": {
+              "total": 200,
+              "fp": 2,
+              "fp_texting": 1,
+              "fp_calling": 1,
+              "raw_phone_any": 2
+            },
+            "not_visible": {
+              "total": 48,
+              "fired": 2
+            },
+            "rule_accuracy_given_det": 0.9024,
+            "person_detected_rate": 0.9977
+          },
+          "by_subdomain": {
+            "front": {
+              "texting": {
+                "total": 39,
+                "hit": 14,
+                "wrong_class_only": 3,
+                "missed": 22,
+                "any_phone": 17
+              },
+              "calling": {
+                "total": 54,
+                "hit": 8,
+                "wrong_class_only": 0,
+                "missed": 46,
+                "any_phone": 8
+              },
+              "background": {
+                "total": 100,
+                "fp": 2,
+                "fp_texting": 1,
+                "fp_calling": 1,
+                "raw_phone_any": 2
+              },
+              "not_visible": {
+                "total": 27,
+                "fired": 2
+              },
+              "rule_accuracy_given_det": 0.88
+            },
+            "side": {
+              "texting": {
+                "total": 59,
+                "hit": 1,
+                "wrong_class_only": 1,
+                "missed": 57,
+                "any_phone": 2
+              },
+              "calling": {
+                "total": 40,
+                "hit": 14,
+                "wrong_class_only": 0,
+                "missed": 26,
+                "any_phone": 14
+              },
+              "background": {
+                "total": 100,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 21,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9375
+            }
+          }
+        },
+        "0.5": {
+          "overall": {
+            "texting": {
+              "total": 98,
+              "hit": 13,
+              "wrong_class_only": 1,
+              "missed": 84,
+              "any_phone": 14
+            },
+            "calling": {
+              "total": 94,
+              "hit": 15,
+              "wrong_class_only": 0,
+              "missed": 79,
+              "any_phone": 15
+            },
+            "background": {
+              "total": 200,
+              "fp": 1,
+              "fp_texting": 1,
+              "fp_calling": 0,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 48,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.9655,
+            "person_detected_rate": 0.9977
+          },
+          "by_subdomain": {
+            "front": {
+              "texting": {
+                "total": 39,
+                "hit": 12,
+                "wrong_class_only": 1,
+                "missed": 26,
+                "any_phone": 13
+              },
+              "calling": {
+                "total": 54,
+                "hit": 4,
+                "wrong_class_only": 0,
+                "missed": 50,
+                "any_phone": 4
+              },
+              "background": {
+                "total": 100,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 27,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9412
+            },
+            "side": {
+              "texting": {
+                "total": 59,
+                "hit": 1,
+                "wrong_class_only": 0,
+                "missed": 58,
+                "any_phone": 1
+              },
+              "calling": {
+                "total": 40,
+                "hit": 11,
+                "wrong_class_only": 0,
+                "missed": 29,
+                "any_phone": 11
+              },
+              "background": {
+                "total": 100,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 21,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            }
+          }
+        }
+      },
+      "c_yolo11n_pose_wrist_025": {
+        "overall": {
+          "texting": {
+            "total": 98,
+            "hit": 16,
+            "wrong_class_only": 7,
+            "missed": 75,
+            "any_phone": 23
+          },
+          "calling": {
+            "total": 94,
+            "hit": 25,
+            "wrong_class_only": 0,
+            "missed": 69,
+            "any_phone": 25
+          },
+          "background": {
+            "total": 200,
+            "fp": 4,
+            "fp_texting": 1,
+            "fp_calling": 3,
+            "raw_phone_any": 5
+          },
+          "not_visible": {
+            "total": 48,
+            "fired": 3
+          },
+          "rule_accuracy_given_det": 0.8542,
+          "person_detected_rate": 0.9977
+        },
+        "by_subdomain": {
+          "front": {
+            "texting": {
+              "total": 39,
+              "hit": 15,
+              "wrong_class_only": 5,
+              "missed": 19,
+              "any_phone": 20
+            },
+            "calling": {
+              "total": 54,
+              "hit": 10,
+              "wrong_class_only": 0,
+              "missed": 44,
+              "any_phone": 10
+            },
+            "background": {
+              "total": 100,
+              "fp": 4,
+              "fp_texting": 1,
+              "fp_calling": 3,
+              "raw_phone_any": 4
+            },
+            "not_visible": {
+              "total": 27,
+              "fired": 3
+            },
+            "rule_accuracy_given_det": 0.8333
+          },
+          "side": {
+            "texting": {
+              "total": 59,
+              "hit": 1,
+              "wrong_class_only": 2,
+              "missed": 56,
+              "any_phone": 3
+            },
+            "calling": {
+              "total": 40,
+              "hit": 15,
+              "wrong_class_only": 0,
+              "missed": 25,
+              "any_phone": 15
+            },
+            "background": {
+              "total": 100,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 21,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 0.8889
+          }
+        }
+      },
+      "c_yolo11s_pose_025": null,
+      "c_yolo11s_pose_015": null,
+      "custom_phone_models": {
+        "phone_v1": {
+          "grid": {
+            "0.15": {
+              "overall": {
+                "texting": {
+                  "total": 98,
+                  "hit": 66,
+                  "wrong_class_only": 20,
+                  "missed": 12,
+                  "any_phone": 86
+                },
+                "calling": {
+                  "total": 94,
+                  "hit": 81,
+                  "wrong_class_only": 0,
+                  "missed": 13,
+                  "any_phone": 81
+                },
+                "background": {
+                  "total": 200,
+                  "fp": 12,
+                  "fp_texting": 5,
+                  "fp_calling": 7,
+                  "raw_phone_any": 13
+                },
+                "not_visible": {
+                  "total": 48,
+                  "fired": 6
+                },
+                "rule_accuracy_given_det": 0.8802,
+                "person_detected_rate": 0.9977
+              },
+              "by_subdomain": {
+                "front": {
+                  "texting": {
+                    "total": 39,
+                    "hit": 23,
+                    "wrong_class_only": 9,
+                    "missed": 7,
+                    "any_phone": 32
+                  },
+                  "calling": {
+                    "total": 54,
+                    "hit": 49,
+                    "wrong_class_only": 0,
+                    "missed": 5,
+                    "any_phone": 49
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 6,
+                    "fp_texting": 3,
+                    "fp_calling": 3,
+                    "raw_phone_any": 7
+                  },
+                  "not_visible": {
+                    "total": 27,
+                    "fired": 4
+                  },
+                  "rule_accuracy_given_det": 0.8889
+                },
+                "side": {
+                  "texting": {
+                    "total": 59,
+                    "hit": 43,
+                    "wrong_class_only": 11,
+                    "missed": 5,
+                    "any_phone": 54
+                  },
+                  "calling": {
+                    "total": 40,
+                    "hit": 32,
+                    "wrong_class_only": 0,
+                    "missed": 8,
+                    "any_phone": 32
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 6,
+                    "fp_texting": 2,
+                    "fp_calling": 4,
+                    "raw_phone_any": 6
+                  },
+                  "not_visible": {
+                    "total": 21,
+                    "fired": 2
+                  },
+                  "rule_accuracy_given_det": 0.8721
+                }
+              }
+            },
+            "0.2": {
+              "overall": {
+                "texting": {
+                  "total": 98,
+                  "hit": 66,
+                  "wrong_class_only": 20,
+                  "missed": 12,
+                  "any_phone": 86
+                },
+                "calling": {
+                  "total": 94,
+                  "hit": 80,
+                  "wrong_class_only": 0,
+                  "missed": 14,
+                  "any_phone": 80
+                },
+                "background": {
+                  "total": 200,
+                  "fp": 7,
+                  "fp_texting": 3,
+                  "fp_calling": 4,
+                  "raw_phone_any": 8
+                },
+                "not_visible": {
+                  "total": 48,
+                  "fired": 5
+                },
+                "rule_accuracy_given_det": 0.8795,
+                "person_detected_rate": 0.9977
+              },
+              "by_subdomain": {
+                "front": {
+                  "texting": {
+                    "total": 39,
+                    "hit": 23,
+                    "wrong_class_only": 9,
+                    "missed": 7,
+                    "any_phone": 32
+                  },
+                  "calling": {
+                    "total": 54,
+                    "hit": 48,
+                    "wrong_class_only": 0,
+                    "missed": 6,
+                    "any_phone": 48
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 3,
+                    "fp_texting": 1,
+                    "fp_calling": 2,
+                    "raw_phone_any": 4
+                  },
+                  "not_visible": {
+                    "total": 27,
+                    "fired": 4
+                  },
+                  "rule_accuracy_given_det": 0.8875
+                },
+                "side": {
+                  "texting": {
+                    "total": 59,
+                    "hit": 43,
+                    "wrong_class_only": 11,
+                    "missed": 5,
+                    "any_phone": 54
+                  },
+                  "calling": {
+                    "total": 40,
+                    "hit": 32,
+                    "wrong_class_only": 0,
+                    "missed": 8,
+                    "any_phone": 32
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 4,
+                    "fp_texting": 2,
+                    "fp_calling": 2,
+                    "raw_phone_any": 4
+                  },
+                  "not_visible": {
+                    "total": 21,
+                    "fired": 1
+                  },
+                  "rule_accuracy_given_det": 0.8721
+                }
+              }
+            },
+            "0.25": {
+              "overall": {
+                "texting": {
+                  "total": 98,
+                  "hit": 65,
+                  "wrong_class_only": 20,
+                  "missed": 13,
+                  "any_phone": 85
+                },
+                "calling": {
+                  "total": 94,
+                  "hit": 76,
+                  "wrong_class_only": 0,
+                  "missed": 18,
+                  "any_phone": 76
+                },
+                "background": {
+                  "total": 200,
+                  "fp": 5,
+                  "fp_texting": 3,
+                  "fp_calling": 2,
+                  "raw_phone_any": 5
+                },
+                "not_visible": {
+                  "total": 48,
+                  "fired": 4
+                },
+                "rule_accuracy_given_det": 0.8758,
+                "person_detected_rate": 0.9977
+              },
+              "by_subdomain": {
+                "front": {
+                  "texting": {
+                    "total": 39,
+                    "hit": 23,
+                    "wrong_class_only": 9,
+                    "missed": 7,
+                    "any_phone": 32
+                  },
+                  "calling": {
+                    "total": 54,
+                    "hit": 45,
+                    "wrong_class_only": 0,
+                    "missed": 9,
+                    "any_phone": 45
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 2,
+                    "fp_texting": 1,
+                    "fp_calling": 1,
+                    "raw_phone_any": 2
+                  },
+                  "not_visible": {
+                    "total": 27,
+                    "fired": 3
+                  },
+                  "rule_accuracy_given_det": 0.8831
+                },
+                "side": {
+                  "texting": {
+                    "total": 59,
+                    "hit": 42,
+                    "wrong_class_only": 11,
+                    "missed": 6,
+                    "any_phone": 53
+                  },
+                  "calling": {
+                    "total": 40,
+                    "hit": 31,
+                    "wrong_class_only": 0,
+                    "missed": 9,
+                    "any_phone": 31
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 3,
+                    "fp_texting": 2,
+                    "fp_calling": 1,
+                    "raw_phone_any": 3
+                  },
+                  "not_visible": {
+                    "total": 21,
+                    "fired": 1
+                  },
+                  "rule_accuracy_given_det": 0.869
+                }
+              }
+            },
+            "0.35": {
+              "overall": {
+                "texting": {
+                  "total": 98,
+                  "hit": 65,
+                  "wrong_class_only": 19,
+                  "missed": 14,
+                  "any_phone": 84
+                },
+                "calling": {
+                  "total": 94,
+                  "hit": 71,
+                  "wrong_class_only": 0,
+                  "missed": 23,
+                  "any_phone": 71
+                },
+                "background": {
+                  "total": 200,
+                  "fp": 3,
+                  "fp_texting": 2,
+                  "fp_calling": 1,
+                  "raw_phone_any": 3
+                },
+                "not_visible": {
+                  "total": 48,
+                  "fired": 2
+                },
+                "rule_accuracy_given_det": 0.8774,
+                "person_detected_rate": 0.9977
+              },
+              "by_subdomain": {
+                "front": {
+                  "texting": {
+                    "total": 39,
+                    "hit": 23,
+                    "wrong_class_only": 9,
+                    "missed": 7,
+                    "any_phone": 32
+                  },
+                  "calling": {
+                    "total": 54,
+                    "hit": 40,
+                    "wrong_class_only": 0,
+                    "missed": 14,
+                    "any_phone": 40
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 2,
+                    "fp_texting": 1,
+                    "fp_calling": 1,
+                    "raw_phone_any": 2
+                  },
+                  "not_visible": {
+                    "total": 27,
+                    "fired": 2
+                  },
+                  "rule_accuracy_given_det": 0.875
+                },
+                "side": {
+                  "texting": {
+                    "total": 59,
+                    "hit": 42,
+                    "wrong_class_only": 10,
+                    "missed": 7,
+                    "any_phone": 52
+                  },
+                  "calling": {
+                    "total": 40,
+                    "hit": 31,
+                    "wrong_class_only": 0,
+                    "missed": 9,
+                    "any_phone": 31
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 1,
+                    "fp_texting": 1,
+                    "fp_calling": 0,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 21,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.8795
+                }
+              }
+            },
+            "0.4": {
+              "overall": {
+                "texting": {
+                  "total": 98,
+                  "hit": 63,
+                  "wrong_class_only": 19,
+                  "missed": 16,
+                  "any_phone": 82
+                },
+                "calling": {
+                  "total": 94,
+                  "hit": 68,
+                  "wrong_class_only": 0,
+                  "missed": 26,
+                  "any_phone": 68
+                },
+                "background": {
+                  "total": 200,
+                  "fp": 3,
+                  "fp_texting": 2,
+                  "fp_calling": 1,
+                  "raw_phone_any": 3
+                },
+                "not_visible": {
+                  "total": 48,
+                  "fired": 2
+                },
+                "rule_accuracy_given_det": 0.8733,
+                "person_detected_rate": 0.9977
+              },
+              "by_subdomain": {
+                "front": {
+                  "texting": {
+                    "total": 39,
+                    "hit": 23,
+                    "wrong_class_only": 9,
+                    "missed": 7,
+                    "any_phone": 32
+                  },
+                  "calling": {
+                    "total": 54,
+                    "hit": 37,
+                    "wrong_class_only": 0,
+                    "missed": 17,
+                    "any_phone": 37
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 2,
+                    "fp_texting": 1,
+                    "fp_calling": 1,
+                    "raw_phone_any": 2
+                  },
+                  "not_visible": {
+                    "total": 27,
+                    "fired": 2
+                  },
+                  "rule_accuracy_given_det": 0.8696
+                },
+                "side": {
+                  "texting": {
+                    "total": 59,
+                    "hit": 40,
+                    "wrong_class_only": 10,
+                    "missed": 9,
+                    "any_phone": 50
+                  },
+                  "calling": {
+                    "total": 40,
+                    "hit": 31,
+                    "wrong_class_only": 0,
+                    "missed": 9,
+                    "any_phone": 31
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 1,
+                    "fp_texting": 1,
+                    "fp_calling": 0,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 21,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.8765
+                }
+              }
+            },
+            "0.5": {
+              "overall": {
+                "texting": {
+                  "total": 98,
+                  "hit": 60,
+                  "wrong_class_only": 18,
+                  "missed": 20,
+                  "any_phone": 78
+                },
+                "calling": {
+                  "total": 94,
+                  "hit": 62,
+                  "wrong_class_only": 0,
+                  "missed": 32,
+                  "any_phone": 62
+                },
+                "background": {
+                  "total": 200,
+                  "fp": 1,
+                  "fp_texting": 0,
+                  "fp_calling": 1,
+                  "raw_phone_any": 1
+                },
+                "not_visible": {
+                  "total": 48,
+                  "fired": 1
+                },
+                "rule_accuracy_given_det": 0.8714,
+                "person_detected_rate": 0.9977
+              },
+              "by_subdomain": {
+                "front": {
+                  "texting": {
+                    "total": 39,
+                    "hit": 21,
+                    "wrong_class_only": 9,
+                    "missed": 9,
+                    "any_phone": 30
+                  },
+                  "calling": {
+                    "total": 54,
+                    "hit": 33,
+                    "wrong_class_only": 0,
+                    "missed": 21,
+                    "any_phone": 33
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 1,
+                    "fp_texting": 0,
+                    "fp_calling": 1,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 27,
+                    "fired": 1
+                  },
+                  "rule_accuracy_given_det": 0.8571
+                },
+                "side": {
+                  "texting": {
+                    "total": 59,
+                    "hit": 39,
+                    "wrong_class_only": 9,
+                    "missed": 11,
+                    "any_phone": 48
+                  },
+                  "calling": {
+                    "total": 40,
+                    "hit": 29,
+                    "wrong_class_only": 0,
+                    "missed": 11,
+                    "any_phone": 29
+                  },
+                  "background": {
+                    "total": 100,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 21,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.8831
+                }
+              }
+            }
+          },
+          "wrist_025": {
+            "overall": {
+              "texting": {
+                "total": 98,
+                "hit": 65,
+                "wrong_class_only": 20,
+                "missed": 13,
+                "any_phone": 85
+              },
+              "calling": {
+                "total": 94,
+                "hit": 76,
+                "wrong_class_only": 0,
+                "missed": 18,
+                "any_phone": 76
+              },
+              "background": {
+                "total": 200,
+                "fp": 4,
+                "fp_texting": 2,
+                "fp_calling": 2,
+                "raw_phone_any": 5
+              },
+              "not_visible": {
+                "total": 48,
+                "fired": 4
+              },
+              "rule_accuracy_given_det": 0.8758,
+              "person_detected_rate": 0.9977
+            },
+            "by_subdomain": {
+              "front": {
+                "texting": {
+                  "total": 39,
+                  "hit": 23,
+                  "wrong_class_only": 9,
+                  "missed": 7,
+                  "any_phone": 32
+                },
+                "calling": {
+                  "total": 54,
+                  "hit": 45,
+                  "wrong_class_only": 0,
+                  "missed": 9,
+                  "any_phone": 45
+                },
+                "background": {
+                  "total": 100,
+                  "fp": 2,
+                  "fp_texting": 1,
+                  "fp_calling": 1,
+                  "raw_phone_any": 2
+                },
+                "not_visible": {
+                  "total": 27,
+                  "fired": 3
+                },
+                "rule_accuracy_given_det": 0.8831
+              },
+              "side": {
+                "texting": {
+                  "total": 59,
+                  "hit": 42,
+                  "wrong_class_only": 11,
+                  "missed": 6,
+                  "any_phone": 53
+                },
+                "calling": {
+                  "total": 40,
+                  "hit": 31,
+                  "wrong_class_only": 0,
+                  "missed": 9,
+                  "any_phone": 31
+                },
+                "background": {
+                  "total": 100,
+                  "fp": 2,
+                  "fp_texting": 1,
+                  "fp_calling": 1,
+                  "raw_phone_any": 3
+                },
+                "not_visible": {
+                  "total": 21,
+                  "fired": 1
+                },
+                "rule_accuracy_given_det": 0.869
+              }
+            }
+          },
+          "eval_conf": 0.4,
+          "wrist_at_eval_conf": {
+            "overall": {
+              "texting": {
+                "total": 98,
+                "hit": 63,
+                "wrong_class_only": 19,
+                "missed": 16,
+                "any_phone": 82
+              },
+              "calling": {
+                "total": 94,
+                "hit": 68,
+                "wrong_class_only": 0,
+                "missed": 26,
+                "any_phone": 68
+              },
+              "background": {
+                "total": 200,
+                "fp": 3,
+                "fp_texting": 2,
+                "fp_calling": 1,
+                "raw_phone_any": 3
+              },
+              "not_visible": {
+                "total": 48,
+                "fired": 2
+              },
+              "rule_accuracy_given_det": 0.8733,
+              "person_detected_rate": 0.9977
+            },
+            "by_subdomain": {
+              "front": {
+                "texting": {
+                  "total": 39,
+                  "hit": 23,
+                  "wrong_class_only": 9,
+                  "missed": 7,
+                  "any_phone": 32
+                },
+                "calling": {
+                  "total": 54,
+                  "hit": 37,
+                  "wrong_class_only": 0,
+                  "missed": 17,
+                  "any_phone": 37
+                },
+                "background": {
+                  "total": 100,
+                  "fp": 2,
+                  "fp_texting": 1,
+                  "fp_calling": 1,
+                  "raw_phone_any": 2
+                },
+                "not_visible": {
+                  "total": 27,
+                  "fired": 2
+                },
+                "rule_accuracy_given_det": 0.8696
+              },
+              "side": {
+                "texting": {
+                  "total": 59,
+                  "hit": 40,
+                  "wrong_class_only": 10,
+                  "missed": 9,
+                  "any_phone": 50
+                },
+                "calling": {
+                  "total": 40,
+                  "hit": 31,
+                  "wrong_class_only": 0,
+                  "missed": 9,
+                  "any_phone": 31
+                },
+                "background": {
+                  "total": 100,
+                  "fp": 1,
+                  "fp_texting": 1,
+                  "fp_calling": 0,
+                  "raw_phone_any": 1
+                },
+                "not_visible": {
+                  "total": 21,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.8765
+              }
+            }
+          },
+          "disagreement_counts": {
+            "phone_v1_wins_on_pos": 3,
+            "e78_wins_on_pos": 40,
+            "phone_v1_bg_fp": 3,
+            "misses": 61
+          }
+        }
+      },
+      "bg_by_folder": {},
+      "disagreement_counts": {
+        "c11n_wins_on_pos": 2,
+        "e78_wins_on_pos": 129,
+        "c11n_bg_fp": 5
+      }
+    },
+    "statefarm_eval": {
+      "total_images": 452,
+      "elapsed_sec": 14.34,
+      "e78_020": {
+        "overall": {
+          "texting": {
+            "total": 96,
+            "hit": 96,
+            "wrong_class_only": 0,
+            "missed": 0,
+            "any_phone": 96
+          },
+          "calling": {
+            "total": 92,
+            "hit": 92,
+            "wrong_class_only": 0,
+            "missed": 0,
+            "any_phone": 92
+          },
+          "background": {
+            "total": 264,
+            "fp": 1,
+            "fp_texting": 0,
+            "fp_calling": 1,
+            "raw_phone_any": 1
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          },
+          "rule_accuracy_given_det": 1.0
+        },
+        "by_subdomain": {
+          "p016": {
+            "texting": {
+              "total": 29,
+              "hit": 29,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 29
+            },
+            "calling": {
+              "total": 26,
+              "hit": 26,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 26
+            },
+            "background": {
+              "total": 82,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "p021": {
+            "texting": {
+              "total": 33,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 33
+            },
+            "calling": {
+              "total": 33,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 33
+            },
+            "background": {
+              "total": 93,
+              "fp": 1,
+              "fp_texting": 0,
+              "fp_calling": 1,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "p026": {
+            "texting": {
+              "total": 34,
+              "hit": 34,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 34
+            },
+            "calling": {
+              "total": 33,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 33
+            },
+            "background": {
+              "total": 89,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "e78_050": {
+        "overall": {
+          "texting": {
+            "total": 96,
+            "hit": 96,
+            "wrong_class_only": 0,
+            "missed": 0,
+            "any_phone": 96
+          },
+          "calling": {
+            "total": 92,
+            "hit": 92,
+            "wrong_class_only": 0,
+            "missed": 0,
+            "any_phone": 92
+          },
+          "background": {
+            "total": 264,
+            "fp": 0,
+            "fp_texting": 0,
+            "fp_calling": 0,
+            "raw_phone_any": 0
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          },
+          "rule_accuracy_given_det": 1.0
+        },
+        "by_subdomain": {
+          "p016": {
+            "texting": {
+              "total": 29,
+              "hit": 29,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 29
+            },
+            "calling": {
+              "total": 26,
+              "hit": 26,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 26
+            },
+            "background": {
+              "total": 82,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "p021": {
+            "texting": {
+              "total": 33,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 33
+            },
+            "calling": {
+              "total": 33,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 33
+            },
+            "background": {
+              "total": 93,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "p026": {
+            "texting": {
+              "total": 34,
+              "hit": 34,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 34
+            },
+            "calling": {
+              "total": 33,
+              "hit": 33,
+              "wrong_class_only": 0,
+              "missed": 0,
+              "any_phone": 33
+            },
+            "background": {
+              "total": 89,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "c_yolo11n_pose": {
+        "0.15": {
+          "overall": {
+            "texting": {
+              "total": 96,
+              "hit": 57,
+              "wrong_class_only": 0,
+              "missed": 39,
+              "any_phone": 57
+            },
+            "calling": {
+              "total": 92,
+              "hit": 23,
+              "wrong_class_only": 0,
+              "missed": 69,
+              "any_phone": 23
+            },
+            "background": {
+              "total": 264,
+              "fp": 12,
+              "fp_texting": 3,
+              "fp_calling": 9,
+              "raw_phone_any": 12
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "p016": {
+              "texting": {
+                "total": 29,
+                "hit": 16,
+                "wrong_class_only": 0,
+                "missed": 13,
+                "any_phone": 16
+              },
+              "calling": {
+                "total": 26,
+                "hit": 11,
+                "wrong_class_only": 0,
+                "missed": 15,
+                "any_phone": 11
+              },
+              "background": {
+                "total": 82,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p021": {
+              "texting": {
+                "total": 33,
+                "hit": 13,
+                "wrong_class_only": 0,
+                "missed": 20,
+                "any_phone": 13
+              },
+              "calling": {
+                "total": 33,
+                "hit": 6,
+                "wrong_class_only": 0,
+                "missed": 27,
+                "any_phone": 6
+              },
+              "background": {
+                "total": 93,
+                "fp": 11,
+                "fp_texting": 2,
+                "fp_calling": 9,
+                "raw_phone_any": 11
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p026": {
+              "texting": {
+                "total": 34,
+                "hit": 28,
+                "wrong_class_only": 0,
+                "missed": 6,
+                "any_phone": 28
+              },
+              "calling": {
+                "total": 33,
+                "hit": 6,
+                "wrong_class_only": 0,
+                "missed": 27,
+                "any_phone": 6
+              },
+              "background": {
+                "total": 89,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            }
+          }
+        },
+        "0.2": {
+          "overall": {
+            "texting": {
+              "total": 96,
+              "hit": 47,
+              "wrong_class_only": 0,
+              "missed": 49,
+              "any_phone": 47
+            },
+            "calling": {
+              "total": 92,
+              "hit": 19,
+              "wrong_class_only": 0,
+              "missed": 73,
+              "any_phone": 19
+            },
+            "background": {
+              "total": 264,
+              "fp": 11,
+              "fp_texting": 3,
+              "fp_calling": 8,
+              "raw_phone_any": 11
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "p016": {
+              "texting": {
+                "total": 29,
+                "hit": 13,
+                "wrong_class_only": 0,
+                "missed": 16,
+                "any_phone": 13
+              },
+              "calling": {
+                "total": 26,
+                "hit": 9,
+                "wrong_class_only": 0,
+                "missed": 17,
+                "any_phone": 9
+              },
+              "background": {
+                "total": 82,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p021": {
+              "texting": {
+                "total": 33,
+                "hit": 9,
+                "wrong_class_only": 0,
+                "missed": 24,
+                "any_phone": 9
+              },
+              "calling": {
+                "total": 33,
+                "hit": 4,
+                "wrong_class_only": 0,
+                "missed": 29,
+                "any_phone": 4
+              },
+              "background": {
+                "total": 93,
+                "fp": 10,
+                "fp_texting": 2,
+                "fp_calling": 8,
+                "raw_phone_any": 10
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p026": {
+              "texting": {
+                "total": 34,
+                "hit": 25,
+                "wrong_class_only": 0,
+                "missed": 9,
+                "any_phone": 25
+              },
+              "calling": {
+                "total": 33,
+                "hit": 6,
+                "wrong_class_only": 0,
+                "missed": 27,
+                "any_phone": 6
+              },
+              "background": {
+                "total": 89,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            }
+          }
+        },
+        "0.25": {
+          "overall": {
+            "texting": {
+              "total": 96,
+              "hit": 41,
+              "wrong_class_only": 0,
+              "missed": 55,
+              "any_phone": 41
+            },
+            "calling": {
+              "total": 92,
+              "hit": 14,
+              "wrong_class_only": 0,
+              "missed": 78,
+              "any_phone": 14
+            },
+            "background": {
+              "total": 264,
+              "fp": 10,
+              "fp_texting": 3,
+              "fp_calling": 7,
+              "raw_phone_any": 10
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "p016": {
+              "texting": {
+                "total": 29,
+                "hit": 11,
+                "wrong_class_only": 0,
+                "missed": 18,
+                "any_phone": 11
+              },
+              "calling": {
+                "total": 26,
+                "hit": 6,
+                "wrong_class_only": 0,
+                "missed": 20,
+                "any_phone": 6
+              },
+              "background": {
+                "total": 82,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p021": {
+              "texting": {
+                "total": 33,
+                "hit": 6,
+                "wrong_class_only": 0,
+                "missed": 27,
+                "any_phone": 6
+              },
+              "calling": {
+                "total": 33,
+                "hit": 4,
+                "wrong_class_only": 0,
+                "missed": 29,
+                "any_phone": 4
+              },
+              "background": {
+                "total": 93,
+                "fp": 9,
+                "fp_texting": 2,
+                "fp_calling": 7,
+                "raw_phone_any": 9
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p026": {
+              "texting": {
+                "total": 34,
+                "hit": 24,
+                "wrong_class_only": 0,
+                "missed": 10,
+                "any_phone": 24
+              },
+              "calling": {
+                "total": 33,
+                "hit": 4,
+                "wrong_class_only": 0,
+                "missed": 29,
+                "any_phone": 4
+              },
+              "background": {
+                "total": 89,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            }
+          }
+        },
+        "0.35": {
+          "overall": {
+            "texting": {
+              "total": 96,
+              "hit": 31,
+              "wrong_class_only": 0,
+              "missed": 65,
+              "any_phone": 31
+            },
+            "calling": {
+              "total": 92,
+              "hit": 5,
+              "wrong_class_only": 0,
+              "missed": 87,
+              "any_phone": 5
+            },
+            "background": {
+              "total": 264,
+              "fp": 9,
+              "fp_texting": 2,
+              "fp_calling": 7,
+              "raw_phone_any": 9
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "p016": {
+              "texting": {
+                "total": 29,
+                "hit": 10,
+                "wrong_class_only": 0,
+                "missed": 19,
+                "any_phone": 10
+              },
+              "calling": {
+                "total": 26,
+                "hit": 3,
+                "wrong_class_only": 0,
+                "missed": 23,
+                "any_phone": 3
+              },
+              "background": {
+                "total": 82,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p021": {
+              "texting": {
+                "total": 33,
+                "hit": 2,
+                "wrong_class_only": 0,
+                "missed": 31,
+                "any_phone": 2
+              },
+              "calling": {
+                "total": 33,
+                "hit": 0,
+                "wrong_class_only": 0,
+                "missed": 33,
+                "any_phone": 0
+              },
+              "background": {
+                "total": 93,
+                "fp": 8,
+                "fp_texting": 1,
+                "fp_calling": 7,
+                "raw_phone_any": 8
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p026": {
+              "texting": {
+                "total": 34,
+                "hit": 19,
+                "wrong_class_only": 0,
+                "missed": 15,
+                "any_phone": 19
+              },
+              "calling": {
+                "total": 33,
+                "hit": 2,
+                "wrong_class_only": 0,
+                "missed": 31,
+                "any_phone": 2
+              },
+              "background": {
+                "total": 89,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 1
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            }
+          }
+        },
+        "0.5": {
+          "overall": {
+            "texting": {
+              "total": 96,
+              "hit": 21,
+              "wrong_class_only": 0,
+              "missed": 75,
+              "any_phone": 21
+            },
+            "calling": {
+              "total": 92,
+              "hit": 0,
+              "wrong_class_only": 0,
+              "missed": 92,
+              "any_phone": 0
+            },
+            "background": {
+              "total": 264,
+              "fp": 6,
+              "fp_texting": 1,
+              "fp_calling": 5,
+              "raw_phone_any": 6
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0,
+            "person_detected_rate": 1.0
+          },
+          "by_subdomain": {
+            "p016": {
+              "texting": {
+                "total": 29,
+                "hit": 8,
+                "wrong_class_only": 0,
+                "missed": 21,
+                "any_phone": 8
+              },
+              "calling": {
+                "total": 26,
+                "hit": 0,
+                "wrong_class_only": 0,
+                "missed": 26,
+                "any_phone": 0
+              },
+              "background": {
+                "total": 82,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            },
+            "p021": {
+              "texting": {
+                "total": 33,
+                "hit": 0,
+                "wrong_class_only": 0,
+                "missed": 33,
+                "any_phone": 0
+              },
+              "calling": {
+                "total": 33,
+                "hit": 0,
+                "wrong_class_only": 0,
+                "missed": 33,
+                "any_phone": 0
+              },
+              "background": {
+                "total": 93,
+                "fp": 6,
+                "fp_texting": 1,
+                "fp_calling": 5,
+                "raw_phone_any": 6
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": null
+            },
+            "p026": {
+              "texting": {
+                "total": 34,
+                "hit": 13,
+                "wrong_class_only": 0,
+                "missed": 21,
+                "any_phone": 13
+              },
+              "calling": {
+                "total": 33,
+                "hit": 0,
+                "wrong_class_only": 0,
+                "missed": 33,
+                "any_phone": 0
+              },
+              "background": {
+                "total": 89,
+                "fp": 0,
+                "fp_texting": 0,
+                "fp_calling": 0,
+                "raw_phone_any": 0
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 1.0
+            }
+          }
+        }
+      },
+      "c_yolo11n_pose_wrist_025": {
+        "overall": {
+          "texting": {
+            "total": 96,
+            "hit": 41,
+            "wrong_class_only": 0,
+            "missed": 55,
+            "any_phone": 41
+          },
+          "calling": {
+            "total": 92,
+            "hit": 14,
+            "wrong_class_only": 0,
+            "missed": 78,
+            "any_phone": 14
+          },
+          "background": {
+            "total": 264,
+            "fp": 10,
+            "fp_texting": 3,
+            "fp_calling": 7,
+            "raw_phone_any": 10
+          },
+          "not_visible": {
+            "total": 0,
+            "fired": 0
+          },
+          "rule_accuracy_given_det": 1.0,
+          "person_detected_rate": 1.0
+        },
+        "by_subdomain": {
+          "p016": {
+            "texting": {
+              "total": 29,
+              "hit": 11,
+              "wrong_class_only": 0,
+              "missed": 18,
+              "any_phone": 11
+            },
+            "calling": {
+              "total": 26,
+              "hit": 6,
+              "wrong_class_only": 0,
+              "missed": 20,
+              "any_phone": 6
+            },
+            "background": {
+              "total": 82,
+              "fp": 0,
+              "fp_texting": 0,
+              "fp_calling": 0,
+              "raw_phone_any": 0
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "p021": {
+            "texting": {
+              "total": 33,
+              "hit": 6,
+              "wrong_class_only": 0,
+              "missed": 27,
+              "any_phone": 6
+            },
+            "calling": {
+              "total": 33,
+              "hit": 4,
+              "wrong_class_only": 0,
+              "missed": 29,
+              "any_phone": 4
+            },
+            "background": {
+              "total": 93,
+              "fp": 9,
+              "fp_texting": 2,
+              "fp_calling": 7,
+              "raw_phone_any": 9
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          },
+          "p026": {
+            "texting": {
+              "total": 34,
+              "hit": 24,
+              "wrong_class_only": 0,
+              "missed": 10,
+              "any_phone": 24
+            },
+            "calling": {
+              "total": 33,
+              "hit": 4,
+              "wrong_class_only": 0,
+              "missed": 29,
+              "any_phone": 4
+            },
+            "background": {
+              "total": 89,
+              "fp": 1,
+              "fp_texting": 1,
+              "fp_calling": 0,
+              "raw_phone_any": 1
+            },
+            "not_visible": {
+              "total": 0,
+              "fired": 0
+            },
+            "rule_accuracy_given_det": 1.0
+          }
+        }
+      },
+      "c_yolo11s_pose_025": null,
+      "c_yolo11s_pose_015": null,
+      "custom_phone_models": {
+        "phone_v1": {
+          "grid": {
+            "0.15": {
+              "overall": {
+                "texting": {
+                  "total": 96,
+                  "hit": 92,
+                  "wrong_class_only": 1,
+                  "missed": 3,
+                  "any_phone": 93
+                },
+                "calling": {
+                  "total": 92,
+                  "hit": 68,
+                  "wrong_class_only": 0,
+                  "missed": 24,
+                  "any_phone": 68
+                },
+                "background": {
+                  "total": 264,
+                  "fp": 7,
+                  "fp_texting": 4,
+                  "fp_calling": 3,
+                  "raw_phone_any": 12
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9938,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "p016": {
+                  "texting": {
+                    "total": 29,
+                    "hit": 28,
+                    "wrong_class_only": 1,
+                    "missed": 0,
+                    "any_phone": 29
+                  },
+                  "calling": {
+                    "total": 26,
+                    "hit": 24,
+                    "wrong_class_only": 0,
+                    "missed": 2,
+                    "any_phone": 24
+                  },
+                  "background": {
+                    "total": 82,
+                    "fp": 3,
+                    "fp_texting": 3,
+                    "fp_calling": 0,
+                    "raw_phone_any": 8
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9811
+                },
+                "p021": {
+                  "texting": {
+                    "total": 33,
+                    "hit": 30,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 30
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 21,
+                    "wrong_class_only": 0,
+                    "missed": 12,
+                    "any_phone": 21
+                  },
+                  "background": {
+                    "total": 93,
+                    "fp": 3,
+                    "fp_texting": 1,
+                    "fp_calling": 2,
+                    "raw_phone_any": 3
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "p026": {
+                  "texting": {
+                    "total": 34,
+                    "hit": 34,
+                    "wrong_class_only": 0,
+                    "missed": 0,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 10,
+                    "any_phone": 23
+                  },
+                  "background": {
+                    "total": 89,
+                    "fp": 1,
+                    "fp_texting": 0,
+                    "fp_calling": 1,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                }
+              }
+            },
+            "0.2": {
+              "overall": {
+                "texting": {
+                  "total": 96,
+                  "hit": 91,
+                  "wrong_class_only": 1,
+                  "missed": 4,
+                  "any_phone": 92
+                },
+                "calling": {
+                  "total": 92,
+                  "hit": 66,
+                  "wrong_class_only": 0,
+                  "missed": 26,
+                  "any_phone": 66
+                },
+                "background": {
+                  "total": 264,
+                  "fp": 4,
+                  "fp_texting": 3,
+                  "fp_calling": 1,
+                  "raw_phone_any": 8
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9937,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "p016": {
+                  "texting": {
+                    "total": 29,
+                    "hit": 28,
+                    "wrong_class_only": 1,
+                    "missed": 0,
+                    "any_phone": 29
+                  },
+                  "calling": {
+                    "total": 26,
+                    "hit": 24,
+                    "wrong_class_only": 0,
+                    "missed": 2,
+                    "any_phone": 24
+                  },
+                  "background": {
+                    "total": 82,
+                    "fp": 2,
+                    "fp_texting": 2,
+                    "fp_calling": 0,
+                    "raw_phone_any": 6
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9811
+                },
+                "p021": {
+                  "texting": {
+                    "total": 33,
+                    "hit": 29,
+                    "wrong_class_only": 0,
+                    "missed": 4,
+                    "any_phone": 29
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 19,
+                    "wrong_class_only": 0,
+                    "missed": 14,
+                    "any_phone": 19
+                  },
+                  "background": {
+                    "total": 93,
+                    "fp": 2,
+                    "fp_texting": 1,
+                    "fp_calling": 1,
+                    "raw_phone_any": 2
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "p026": {
+                  "texting": {
+                    "total": 34,
+                    "hit": 34,
+                    "wrong_class_only": 0,
+                    "missed": 0,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 10,
+                    "any_phone": 23
+                  },
+                  "background": {
+                    "total": 89,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                }
+              }
+            },
+            "0.25": {
+              "overall": {
+                "texting": {
+                  "total": 96,
+                  "hit": 90,
+                  "wrong_class_only": 1,
+                  "missed": 5,
+                  "any_phone": 91
+                },
+                "calling": {
+                  "total": 92,
+                  "hit": 62,
+                  "wrong_class_only": 0,
+                  "missed": 30,
+                  "any_phone": 62
+                },
+                "background": {
+                  "total": 264,
+                  "fp": 4,
+                  "fp_texting": 3,
+                  "fp_calling": 1,
+                  "raw_phone_any": 7
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9935,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "p016": {
+                  "texting": {
+                    "total": 29,
+                    "hit": 28,
+                    "wrong_class_only": 1,
+                    "missed": 0,
+                    "any_phone": 29
+                  },
+                  "calling": {
+                    "total": 26,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 23
+                  },
+                  "background": {
+                    "total": 82,
+                    "fp": 2,
+                    "fp_texting": 2,
+                    "fp_calling": 0,
+                    "raw_phone_any": 5
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9808
+                },
+                "p021": {
+                  "texting": {
+                    "total": 33,
+                    "hit": 28,
+                    "wrong_class_only": 0,
+                    "missed": 5,
+                    "any_phone": 28
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 17,
+                    "wrong_class_only": 0,
+                    "missed": 16,
+                    "any_phone": 17
+                  },
+                  "background": {
+                    "total": 93,
+                    "fp": 2,
+                    "fp_texting": 1,
+                    "fp_calling": 1,
+                    "raw_phone_any": 2
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "p026": {
+                  "texting": {
+                    "total": 34,
+                    "hit": 34,
+                    "wrong_class_only": 0,
+                    "missed": 0,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 22,
+                    "wrong_class_only": 0,
+                    "missed": 11,
+                    "any_phone": 22
+                  },
+                  "background": {
+                    "total": 89,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                }
+              }
+            },
+            "0.35": {
+              "overall": {
+                "texting": {
+                  "total": 96,
+                  "hit": 90,
+                  "wrong_class_only": 1,
+                  "missed": 5,
+                  "any_phone": 91
+                },
+                "calling": {
+                  "total": 92,
+                  "hit": 52,
+                  "wrong_class_only": 0,
+                  "missed": 40,
+                  "any_phone": 52
+                },
+                "background": {
+                  "total": 264,
+                  "fp": 3,
+                  "fp_texting": 2,
+                  "fp_calling": 1,
+                  "raw_phone_any": 5
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.993,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "p016": {
+                  "texting": {
+                    "total": 29,
+                    "hit": 28,
+                    "wrong_class_only": 1,
+                    "missed": 0,
+                    "any_phone": 29
+                  },
+                  "calling": {
+                    "total": 26,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 23
+                  },
+                  "background": {
+                    "total": 82,
+                    "fp": 1,
+                    "fp_texting": 1,
+                    "fp_calling": 0,
+                    "raw_phone_any": 3
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9808
+                },
+                "p021": {
+                  "texting": {
+                    "total": 33,
+                    "hit": 28,
+                    "wrong_class_only": 0,
+                    "missed": 5,
+                    "any_phone": 28
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 13,
+                    "wrong_class_only": 0,
+                    "missed": 20,
+                    "any_phone": 13
+                  },
+                  "background": {
+                    "total": 93,
+                    "fp": 2,
+                    "fp_texting": 1,
+                    "fp_calling": 1,
+                    "raw_phone_any": 2
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "p026": {
+                  "texting": {
+                    "total": 34,
+                    "hit": 34,
+                    "wrong_class_only": 0,
+                    "missed": 0,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 16,
+                    "wrong_class_only": 0,
+                    "missed": 17,
+                    "any_phone": 16
+                  },
+                  "background": {
+                    "total": 89,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                }
+              }
+            },
+            "0.4": {
+              "overall": {
+                "texting": {
+                  "total": 96,
+                  "hit": 88,
+                  "wrong_class_only": 1,
+                  "missed": 7,
+                  "any_phone": 89
+                },
+                "calling": {
+                  "total": 92,
+                  "hit": 49,
+                  "wrong_class_only": 0,
+                  "missed": 43,
+                  "any_phone": 49
+                },
+                "background": {
+                  "total": 264,
+                  "fp": 2,
+                  "fp_texting": 2,
+                  "fp_calling": 0,
+                  "raw_phone_any": 4
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9928,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "p016": {
+                  "texting": {
+                    "total": 29,
+                    "hit": 28,
+                    "wrong_class_only": 1,
+                    "missed": 0,
+                    "any_phone": 29
+                  },
+                  "calling": {
+                    "total": 26,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 23
+                  },
+                  "background": {
+                    "total": 82,
+                    "fp": 1,
+                    "fp_texting": 1,
+                    "fp_calling": 0,
+                    "raw_phone_any": 3
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9808
+                },
+                "p021": {
+                  "texting": {
+                    "total": 33,
+                    "hit": 26,
+                    "wrong_class_only": 0,
+                    "missed": 7,
+                    "any_phone": 26
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 12,
+                    "wrong_class_only": 0,
+                    "missed": 21,
+                    "any_phone": 12
+                  },
+                  "background": {
+                    "total": 93,
+                    "fp": 1,
+                    "fp_texting": 1,
+                    "fp_calling": 0,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "p026": {
+                  "texting": {
+                    "total": 34,
+                    "hit": 34,
+                    "wrong_class_only": 0,
+                    "missed": 0,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 14,
+                    "wrong_class_only": 0,
+                    "missed": 19,
+                    "any_phone": 14
+                  },
+                  "background": {
+                    "total": 89,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                }
+              }
+            },
+            "0.5": {
+              "overall": {
+                "texting": {
+                  "total": 96,
+                  "hit": 84,
+                  "wrong_class_only": 1,
+                  "missed": 11,
+                  "any_phone": 85
+                },
+                "calling": {
+                  "total": 92,
+                  "hit": 42,
+                  "wrong_class_only": 0,
+                  "missed": 50,
+                  "any_phone": 42
+                },
+                "background": {
+                  "total": 264,
+                  "fp": 1,
+                  "fp_texting": 1,
+                  "fp_calling": 0,
+                  "raw_phone_any": 1
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9921,
+                "person_detected_rate": 1.0
+              },
+              "by_subdomain": {
+                "p016": {
+                  "texting": {
+                    "total": 29,
+                    "hit": 27,
+                    "wrong_class_only": 1,
+                    "missed": 1,
+                    "any_phone": 28
+                  },
+                  "calling": {
+                    "total": 26,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 3,
+                    "any_phone": 23
+                  },
+                  "background": {
+                    "total": 82,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 0.9804
+                },
+                "p021": {
+                  "texting": {
+                    "total": 33,
+                    "hit": 23,
+                    "wrong_class_only": 0,
+                    "missed": 10,
+                    "any_phone": 23
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 8,
+                    "wrong_class_only": 0,
+                    "missed": 25,
+                    "any_phone": 8
+                  },
+                  "background": {
+                    "total": 93,
+                    "fp": 1,
+                    "fp_texting": 1,
+                    "fp_calling": 0,
+                    "raw_phone_any": 1
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                },
+                "p026": {
+                  "texting": {
+                    "total": 34,
+                    "hit": 34,
+                    "wrong_class_only": 0,
+                    "missed": 0,
+                    "any_phone": 34
+                  },
+                  "calling": {
+                    "total": 33,
+                    "hit": 11,
+                    "wrong_class_only": 0,
+                    "missed": 22,
+                    "any_phone": 11
+                  },
+                  "background": {
+                    "total": 89,
+                    "fp": 0,
+                    "fp_texting": 0,
+                    "fp_calling": 0,
+                    "raw_phone_any": 0
+                  },
+                  "not_visible": {
+                    "total": 0,
+                    "fired": 0
+                  },
+                  "rule_accuracy_given_det": 1.0
+                }
+              }
+            }
+          },
+          "wrist_025": {
+            "overall": {
+              "texting": {
+                "total": 96,
+                "hit": 90,
+                "wrong_class_only": 1,
+                "missed": 5,
+                "any_phone": 91
+              },
+              "calling": {
+                "total": 92,
+                "hit": 62,
+                "wrong_class_only": 0,
+                "missed": 30,
+                "any_phone": 62
+              },
+              "background": {
+                "total": 264,
+                "fp": 2,
+                "fp_texting": 1,
+                "fp_calling": 1,
+                "raw_phone_any": 7
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9935,
+              "person_detected_rate": 1.0
+            },
+            "by_subdomain": {
+              "p016": {
+                "texting": {
+                  "total": 29,
+                  "hit": 28,
+                  "wrong_class_only": 1,
+                  "missed": 0,
+                  "any_phone": 29
+                },
+                "calling": {
+                  "total": 26,
+                  "hit": 23,
+                  "wrong_class_only": 0,
+                  "missed": 3,
+                  "any_phone": 23
+                },
+                "background": {
+                  "total": 82,
+                  "fp": 0,
+                  "fp_texting": 0,
+                  "fp_calling": 0,
+                  "raw_phone_any": 5
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9808
+              },
+              "p021": {
+                "texting": {
+                  "total": 33,
+                  "hit": 28,
+                  "wrong_class_only": 0,
+                  "missed": 5,
+                  "any_phone": 28
+                },
+                "calling": {
+                  "total": 33,
+                  "hit": 17,
+                  "wrong_class_only": 0,
+                  "missed": 16,
+                  "any_phone": 17
+                },
+                "background": {
+                  "total": 93,
+                  "fp": 2,
+                  "fp_texting": 1,
+                  "fp_calling": 1,
+                  "raw_phone_any": 2
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 1.0
+              },
+              "p026": {
+                "texting": {
+                  "total": 34,
+                  "hit": 34,
+                  "wrong_class_only": 0,
+                  "missed": 0,
+                  "any_phone": 34
+                },
+                "calling": {
+                  "total": 33,
+                  "hit": 22,
+                  "wrong_class_only": 0,
+                  "missed": 11,
+                  "any_phone": 22
+                },
+                "background": {
+                  "total": 89,
+                  "fp": 0,
+                  "fp_texting": 0,
+                  "fp_calling": 0,
+                  "raw_phone_any": 0
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 1.0
+              }
+            }
+          },
+          "eval_conf": 0.4,
+          "wrist_at_eval_conf": {
+            "overall": {
+              "texting": {
+                "total": 96,
+                "hit": 88,
+                "wrong_class_only": 1,
+                "missed": 7,
+                "any_phone": 89
+              },
+              "calling": {
+                "total": 92,
+                "hit": 49,
+                "wrong_class_only": 0,
+                "missed": 43,
+                "any_phone": 49
+              },
+              "background": {
+                "total": 264,
+                "fp": 1,
+                "fp_texting": 1,
+                "fp_calling": 0,
+                "raw_phone_any": 4
+              },
+              "not_visible": {
+                "total": 0,
+                "fired": 0
+              },
+              "rule_accuracy_given_det": 0.9928,
+              "person_detected_rate": 1.0
+            },
+            "by_subdomain": {
+              "p016": {
+                "texting": {
+                  "total": 29,
+                  "hit": 28,
+                  "wrong_class_only": 1,
+                  "missed": 0,
+                  "any_phone": 29
+                },
+                "calling": {
+                  "total": 26,
+                  "hit": 23,
+                  "wrong_class_only": 0,
+                  "missed": 3,
+                  "any_phone": 23
+                },
+                "background": {
+                  "total": 82,
+                  "fp": 0,
+                  "fp_texting": 0,
+                  "fp_calling": 0,
+                  "raw_phone_any": 3
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 0.9808
+              },
+              "p021": {
+                "texting": {
+                  "total": 33,
+                  "hit": 26,
+                  "wrong_class_only": 0,
+                  "missed": 7,
+                  "any_phone": 26
+                },
+                "calling": {
+                  "total": 33,
+                  "hit": 12,
+                  "wrong_class_only": 0,
+                  "missed": 21,
+                  "any_phone": 12
+                },
+                "background": {
+                  "total": 93,
+                  "fp": 1,
+                  "fp_texting": 1,
+                  "fp_calling": 0,
+                  "raw_phone_any": 1
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 1.0
+              },
+              "p026": {
+                "texting": {
+                  "total": 34,
+                  "hit": 34,
+                  "wrong_class_only": 0,
+                  "missed": 0,
+                  "any_phone": 34
+                },
+                "calling": {
+                  "total": 33,
+                  "hit": 14,
+                  "wrong_class_only": 0,
+                  "missed": 19,
+                  "any_phone": 14
+                },
+                "background": {
+                  "total": 89,
+                  "fp": 0,
+                  "fp_texting": 0,
+                  "fp_calling": 0,
+                  "raw_phone_any": 0
+                },
+                "not_visible": {
+                  "total": 0,
+                  "fired": 0
+                },
+                "rule_accuracy_given_det": 1.0
+              }
+            }
+          },
+          "disagreement_counts": {
+            "phone_v1_wins_on_pos": 0,
+            "e78_wins_on_pos": 51,
+            "phone_v1_bg_fp": 2,
+            "misses": 51
+          }
+        }
+      },
+      "bg_by_folder": {},
+      "disagreement_counts": {
+        "c11n_wins_on_pos": 0,
+        "e78_wins_on_pos": 133,
+        "c11n_bg_fp": 10
+      }
+    }
+  }
+}
