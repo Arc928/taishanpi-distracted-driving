@@ -8,7 +8,7 @@ are sampled uniformly without reading any model scores and receive empty shapes 
 Read-only with respect to raw sources and existing datasets. Refuses to overwrite existing
 directories, enforces full anti-leakage checks before writing to disk, and never writes data.yaml.
 
-    ./.venv/bin/python -u yolo_phone/prepare_phone_tight_review.py \
+    ./.venv/bin/python -u yolo_phone/builders/prepare_phone_tight_review.py \
       --output yolo_phone/data/phone_tight_review_20261127
 """
 from __future__ import annotations
@@ -25,7 +25,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 

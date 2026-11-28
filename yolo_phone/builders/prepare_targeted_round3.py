@@ -11,9 +11,14 @@ and test subjects are never read. Frames selected in earlier rounds are excluded
 """
 import argparse
 import json
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from core import config
 from core.io import csv_rows, digest, write_csv, write_json
@@ -21,7 +26,7 @@ from core.labels import NAMES
 from core.registry import path as dataset
 from core.sources import localize
 from core.splits import check_disjoint
-from prepare_targeted_round import pick_negatives, proposals
+from builders.prepare_targeted_round import pick_negatives, proposals
 
 INVENTORY = dataset('mdad_selection_v1')/'source_inventory_3mdad.csv'
 EARLIER = [dataset('mdad_review_v1'), dataset('targeted_round2_review')]

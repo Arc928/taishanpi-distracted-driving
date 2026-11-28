@@ -7,9 +7,14 @@ Test subjects are never read. Output is review-only; empty JSON is not a label.
 """
 import argparse
 import json
+import sys
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from core.io import csv_rows, digest, write_csv, write_json
 from core.labels import BACKGROUND, NAMES

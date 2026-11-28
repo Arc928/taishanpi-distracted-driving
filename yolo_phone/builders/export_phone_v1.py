@@ -9,7 +9,7 @@ Combines:
 Enforces full anti-leakage checks (subject splits, State Farm eval snapshot, and SHA-256 checks against
 3MDAD test, State Farm eval, and external non-SF benchmark) before writing anything to disk.
 
-    ./.venv/bin/python -u yolo_phone/export_phone_v1.py \
+    ./.venv/bin/python -u yolo_phone/builders/export_phone_v1.py \
       --confirmation "审核完了" \
       --output yolo_phone/data/phone_det_v1_20261127
 """
@@ -28,7 +28,7 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 if str(BASE) not in sys.path:
     sys.path.insert(0, str(BASE))
 
