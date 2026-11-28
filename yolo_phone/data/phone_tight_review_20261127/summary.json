@@ -1,0 +1,57 @@
+{
+  "status": "awaiting_human_review_not_training_ready",
+  "created": "2026-11-27T09:47:37.902307+08:00",
+  "task": "phone_det",
+  "target_label": "phone",
+  "base_dataset": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/selftrain_multiview_targeted_round4_20261117",
+  "prefill_model": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/experiments/prototype_scenario_c_20261119/yolo11s.pt",
+  "prefill_model_sha256": "85a76fe86dd8afe384648546b56a7a78580c7cb7b404fc595f97969322d502d5",
+  "prefill_conf": 0.12,
+  "val_prefill": false,
+  "totals": {
+    "train": 456,
+    "val": 71,
+    "all": 527
+  },
+  "counts_by_batch": {
+    "train_3mdad_front_01": 140,
+    "train_3mdad_side_01": 134,
+    "train_statefarm_01": 182,
+    "val_3mdad_01": 71
+  },
+  "prefilled_images_by_batch": {
+    "train_3mdad_front_01": 118,
+    "train_3mdad_side_01": 65,
+    "train_statefarm_01": 127,
+    "val_3mdad_01": 0
+  },
+  "prefilled_train_total": 310,
+  "counts_by_source_view_action": {
+    "3mdad/front/AC5": 45,
+    "3mdad/front/AC6": 40,
+    "3mdad/front/AC7": 45,
+    "3mdad/front/AC8": 45,
+    "3mdad/side/AC5": 45,
+    "3mdad/side/AC6": 45,
+    "3mdad/side/AC7": 45,
+    "3mdad/side/AC8": 35,
+    "statefarm/source_camera/c1": 46,
+    "statefarm/source_camera/c2": 46,
+    "statefarm/source_camera/c3": 46,
+    "statefarm/source_camera/c4": 44
+  },
+  "anti_leakage": {
+    "train_val_disjoint_subjects_and_sha256": true,
+    "eval_drivers_excluded": [
+      "p016",
+      "p021",
+      "p026"
+    ],
+    "mdad_test_subjects_excluded": 10,
+    "mdad_test_images_checked": 440,
+    "statefarm_eval_images_checked": 452,
+    "external_benchmark_images_checked": 647,
+    "overlap_found": 0
+  },
+  "auto_accepted": 0
+}

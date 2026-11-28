@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "phone",
+      "score": null,
+      "points": [
+        [
+          466.8019153225806,
+          267.1320564516129
+        ],
+        [
+          564.8891129032257,
+          267.1320564516129
+        ],
+        [
+          564.8891129032257,
+          323.73487903225805
+        ],
+        [
+          466.8019153225806,
+          323.73487903225805
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "sf_p024_c1_img_99183.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Tight phone-body box ONLY (exclude hand/face). Delete all boxes if phone is not visible (excluded, not background)."
+}

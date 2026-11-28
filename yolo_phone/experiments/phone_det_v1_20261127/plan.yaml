@@ -1,0 +1,31 @@
+# 场景 C Phase 2（车内手机紧框 + 扩充 COCO 困难负样本）单类 phone 检测器训练计划
+# 起点仍为官方 yolo11n.pt（禁止从受域捷径抑制的 phone_v0 续训）
+# 数据集 phone_det_v1_20261127：COCO 正样本 4,253 + COCO 困难负样本 6,000 + 车内紧框 420 + 车内背景 850
+# best.pt 按 val mAP50-95 最大值选择；test 不参与任何选模或调参
+
+task: phone_det
+name: phone_det_v1_20261127_yolo11n
+data: data/phone_det_v1_20261127/data.yaml
+model: ../yolo11n.pt
+model_sha256: 0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1
+notes: "场景 C Phase 2（域比例均衡 + 车内紧框）：COCO 正样本 4253 + 困难负样本 6000 + 3MDAD 紧框 245/背景 500 + State Farm 紧框 175/背景 350；val 554（COCO 389 + 3MDAD 紧框 66/背景 99）；单类 {0: phone}"
+
+train:
+  epochs: 80
+  patience: 0
+  batch: 16
+  device: mps
+  workers: 2
+  cache: false
+  pretrained: true
+  optimizer: AdamW
+  lr0: 0.001667
+  momentum: 0.9
+  warmup_bias_lr: 0.0
+  scale: 0.6
+  hsv_v: 0.5
+  fliplr: 0.5
+  seed: 0
+  deterministic: true
+  close_mosaic: 10
+  save_period: 10

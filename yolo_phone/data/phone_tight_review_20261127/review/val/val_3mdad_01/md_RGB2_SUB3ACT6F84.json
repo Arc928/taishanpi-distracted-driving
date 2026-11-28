@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "phone",
+      "score": null,
+      "points": [
+        [
+          170.86441532258064,
+          297.47479838709677
+        ],
+        [
+          264.83366935483866,
+          297.47479838709677
+        ],
+        [
+          264.83366935483866,
+          388.37953629032256
+        ],
+        [
+          170.86441532258064,
+          388.37953629032256
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB2_SUB3ACT6F84.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Unbiased validation image (intentionally no model prefill). Box visible phone body tightly or leave empty to exclude."
+}

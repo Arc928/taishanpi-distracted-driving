@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "phone",
+      "score": null,
+      "points": [
+        [
+          188.9642137096774,
+          251.7767137096774
+        ],
+        [
+          231.64314516129033,
+          251.7767137096774
+        ],
+        [
+          231.64314516129033,
+          302.0186491935484
+        ],
+        [
+          188.9642137096774,
+          302.0186491935484
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB1_SUB3ACT5F125.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Unbiased validation image (intentionally no model prefill). Box visible phone body tightly or leave empty to exclude."
+}

@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "phone",
+      "score": null,
+      "points": [
+        [
+          212.7545362903226,
+          304.84375
+        ],
+        [
+          262.6814516129032,
+          304.84375
+        ],
+        [
+          262.6814516129032,
+          341.31048387096774
+        ],
+        [
+          212.7545362903226,
+          341.31048387096774
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB2_SUB48ACT6F44.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Unbiased validation image (intentionally no model prefill). Box visible phone body tightly or leave empty to exclude."
+}

@@ -1,0 +1,41 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "phone",
+      "score": null,
+      "points": [
+        [
+          219.53629032258064,
+          240.2696572580645
+        ],
+        [
+          280.11088709677415,
+          240.2696572580645
+        ],
+        [
+          280.11088709677415,
+          291.90272177419354
+        ],
+        [
+          219.53629032258064,
+          291.90272177419354
+        ]
+      ],
+      "group_id": null,
+      "description": "",
+      "difficult": false,
+      "shape_type": "rectangle",
+      "flags": {},
+      "attributes": {},
+      "kie_linking": []
+    }
+  ],
+  "imagePath": "md_RGB1_SUB50ACT6F118.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Unbiased validation image (intentionally no model prefill). Box visible phone body tightly or leave empty to exclude."
+}

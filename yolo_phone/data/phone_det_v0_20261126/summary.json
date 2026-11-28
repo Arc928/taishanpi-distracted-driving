@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-11-26T23:15:28.985379+08:00",
+  "task": "phone_det",
+  "names": {
+    "0": "phone"
+  },
+  "totals": {
+    "train": 8179,
+    "val": 488,
+    "all": 8667
+  },
+  "counts_by_split_source_role": {
+    "train/3mdad/incar_background": 1398,
+    "train/coco_phone/hard_negative": 2000,
+    "train/coco_phone/positive": 4253,
+    "train/statefarm/incar_background": 528,
+    "val/3mdad/incar_background": 99,
+    "val/coco_phone/hard_negative": 200,
+    "val/coco_phone/positive": 189
+  },
+  "box_counts": {
+    "train/positive": 5478,
+    "val/positive": 228
+  },
+  "anti_leakage": {
+    "train_val_disjoint_subjects_and_sha256": true,
+    "eval_drivers_excluded": [
+      "p016",
+      "p021",
+      "p026"
+    ],
+    "mdad_test_subjects_excluded": 10,
+    "mdad_test_images_checked": 440,
+    "statefarm_eval_images_checked": 452,
+    "external_benchmark_images_checked": 647,
+    "overlap_found": 0
+  },
+  "sources": {
+    "coco_phone": "/Users/arc928/Downloads/coco2017_phone_subset",
+    "incar_base": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/selftrain_multiview_targeted_round4_20261117"
+  }
+}

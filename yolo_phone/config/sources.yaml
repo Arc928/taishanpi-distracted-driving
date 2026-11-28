@@ -15,3 +15,8 @@ sources:
     root: ~/Downloads/3MDAD
     env: MDAD_ROOT
     note: 3MDAD 白天侧面/正面 RGB 各 111017 张、50 位参与者；CC BY-NC-ND 4.0，仅教育/研究、非商业
+  coco_phone:
+    recorded: /Users/arc928/Downloads/coco2017_phone_subset
+    root: ~/Downloads/coco2017_phone_subset
+    env: COCO_PHONE_ROOT
+    note: COCO 2017 按需筛选子集（cell phone 正样本 + 人持水瓶/杯子/遥控器等困难负样本），由 builders/fetch_coco_phone.py 生成

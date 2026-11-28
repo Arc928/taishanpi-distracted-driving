@@ -1,0 +1,38 @@
+{
+  "version": "4.1.0",
+  "flags": {},
+  "checked": false,
+  "shapes": [
+    {
+      "label": "phone",
+      "shape_type": "rectangle",
+      "points": [
+        [
+          89.44,
+          182.77
+        ],
+        [
+          179.88,
+          182.77
+        ],
+        [
+          179.88,
+          254.25
+        ],
+        [
+          89.44,
+          254.25
+        ]
+      ],
+      "group_id": null,
+      "flags": {},
+      "score": 0.6088,
+      "description": "COCO yolo11s (full, conf>=0.12) — verify tight phone box or delete"
+    }
+  ],
+  "imagePath": "sf_p042_c2_img_9418.jpg",
+  "imageData": null,
+  "imageHeight": 480,
+  "imageWidth": 640,
+  "description": "Tight phone-body box ONLY (exclude hand/face). Delete all boxes if phone is not visible (excluded, not background)."
+}

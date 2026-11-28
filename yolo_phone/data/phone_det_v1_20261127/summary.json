@@ -1,0 +1,59 @@
+{
+  "created_at": "2026-11-27T11:12:55.577440+08:00",
+  "task": "phone_det",
+  "names": {
+    "0": "phone"
+  },
+  "totals": {
+    "train": 11523,
+    "val": 554,
+    "all": 12077
+  },
+  "counts_by_split_source_role": {
+    "train/3mdad/incar_background": 500,
+    "train/3mdad/incar_positive": 245,
+    "train/coco_phone/hard_negative": 6000,
+    "train/coco_phone/positive": 4253,
+    "train/statefarm/incar_background": 350,
+    "train/statefarm/incar_positive": 175,
+    "val/3mdad/incar_background": 99,
+    "val/3mdad/incar_positive": 66,
+    "val/coco_phone/hard_negative": 200,
+    "val/coco_phone/positive": 189
+  },
+  "box_counts": {
+    "train/positive": 5478,
+    "train/incar_positive": 434,
+    "val/positive": 228,
+    "val/incar_positive": 66
+  },
+  "review_decisions": {
+    "train/train_3mdad_front_01/exclude": 9,
+    "train/train_3mdad_front_01/positive": 131,
+    "train/train_3mdad_side_01/exclude": 20,
+    "train/train_3mdad_side_01/positive": 114,
+    "train/train_statefarm_01/exclude": 7,
+    "train/train_statefarm_01/positive": 175,
+    "val/val_3mdad_01/exclude": 5,
+    "val/val_3mdad_01/positive": 66
+  },
+  "anti_leakage": {
+    "train_val_disjoint_subjects_and_sha256": true,
+    "statefarm_eval_snapshot_ok": true,
+    "eval_drivers_excluded": [
+      "p016",
+      "p021",
+      "p026"
+    ],
+    "mdad_test_subjects_excluded": 10,
+    "mdad_test_images_checked": 440,
+    "statefarm_eval_images_checked": 452,
+    "external_benchmark_images_checked": 647,
+    "overlap_found": 0
+  },
+  "sources": {
+    "coco_selection": "/Users/arc928/Downloads/coco2017_phone_subset/selection_v1.json",
+    "incar_base": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/selftrain_multiview_targeted_round4_20261117",
+    "phone_tight_review": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/phone_tight_review_20261127"
+  }
+}

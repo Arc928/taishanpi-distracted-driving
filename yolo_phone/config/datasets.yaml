@@ -106,6 +106,30 @@ datasets:
     created: 2026-11-17
     manifest_sha256: e80d591544194daa9b185e0e9086e21e753c4781edc656b97d21387c86c103b0
     note: 第 4 轮可见正样本回补后训练集（已导出，尚未训练）：train 4323 / val 212（val 与第 2-3 轮一致）；新增 222 texting + 247 calling
+  phone_det_v0:
+    path: data/phone_det_v0_20261126
+    kind: phone_training_set
+    status: historical
+    parents: [train_targeted_round4]
+    created: 2026-11-26
+    manifest_sha256: 22fc2c5aa48a19a4a05e1fddd8f82d77a0b523869ef6fb0a6109c6dfa184e96d
+    note: "场景 C Phase 1 单类 {0: phone} 训练集（0 人工成本）：train 8179 (COCO 正样本 4253 / 5478 框 + 困难负样本 2000 + 车内背景 1926) / val 488 (COCO 正样本 189 / 228 框 + 困难负样本 200 + 车内背景 99)；已被 phone_det_v1 取代"
+  phone_tight_review_v1:
+    path: data/phone_tight_review_20261127
+    kind: phone_review
+    status: historical
+    parents: [train_targeted_round4]
+    created: 2026-11-27
+    manifest_sha256: 53b4de018605c5ee69c2a6b5d79de095965da6771bd0bc53b582d92ee5d765d5
+    note: "场景 C Phase 2 车内手机紧框审核目录（2026-11-27 已审核完成）：保留 train 420 / val 66，排除 41 张不可见样本"
+  phone_det_v1:
+    path: data/phone_det_v1_20261127
+    kind: phone_training_set
+    status: active
+    parents: [phone_det_v0, phone_tight_review_v1, train_targeted_round4]
+    created: 2026-11-27
+    manifest_sha256: 611d7dad74b3394febfb5a5e85592657de4cf1424b8a8e0ed3abf8517957dacb
+    note: "场景 C Phase 2 单类 {0: phone} 均衡训练集：train 11523 (COCO 正样本 4253 / 困难负样本 6000 + 3MDAD 紧框 245 / 背景 500 + State Farm 紧框 175 / 背景 350) / val 554 (COCO 189+200 + 3MDAD 紧框 66 / 背景 99)"
 
   # —— archive/data/ 下的 State Farm 阶段历史数据（细节见 archive/README.md 与 cleanup-*.json）
   archived_dataset:

@@ -1,0 +1,5 @@
+path: /Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/phone_det_v1_20261127
+train: images/train
+val: images/val
+names:
+  0: phone

@@ -21,7 +21,7 @@ import yaml
 
 from core import config as current_config
 from core.io import digest, write_json
-from core.labels import NAMES
+from core.labels import TASK_NAMES
 from core.paths import BASE
 
 REQUIRED = ('name', 'data', 'model', 'model_sha256', 'train')
@@ -61,12 +61,15 @@ def load_plan(path):
     reserved = RESERVED & set(plan['train'])
     if reserved:
         raise ValueError(f'train 中不能出现 {sorted(reserved)}；它们由计划顶层字段或 config 决定')
+    task = plan.get('task', 'behavior')
+    if task not in TASK_NAMES:
+        raise ValueError(f'未知任务类型 {task!r}，可选 {sorted(TASK_NAMES)}')
     data, model = resolve(plan['data']), resolve(plan['model'])
     if not data.is_file():
         raise FileNotFoundError(f'训练集配置不存在: {data}')
     names = yaml.safe_load(data.read_text(encoding='utf-8')).get('names')
-    if names != NAMES:
-        raise ValueError(f'{data}: 类别映射 {names} 与固定 id {NAMES} 不符')
+    if names != TASK_NAMES[task]:
+        raise ValueError(f'{data}: 类别映射 {names} 与任务 {task} 约定 {TASK_NAMES[task]} 不符')
     if not model.is_file():
         raise FileNotFoundError(f'起点权重不存在: {model}')
     if digest(model) != plan['model_sha256']:
@@ -74,6 +77,7 @@ def load_plan(path):
     manifest = data.parent / 'manifest.csv'
     run_dir = BASE / 'runs' / name
     resolved = {
+        'task': task,
         'plan': str(Path(path).resolve()), 'run_dir': str(run_dir), 'data': str(data),
         'dataset_manifest_sha256': digest(manifest) if manifest.is_file() else None,
         'model': str(model), 'model_sha256': plan['model_sha256'],

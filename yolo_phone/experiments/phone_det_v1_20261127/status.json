@@ -1,0 +1,12 @@
+{
+  "status": "completed",
+  "completed_at": "2026-11-27T19:45:57.029830+08:00",
+  "hardware": "Windows RTX 5080 (device 0, batch 32, workers 4)",
+  "run_dir": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/phone_det_v1_20261127_yolo11n",
+  "best_epoch": 74,
+  "best_weights_sha256": "2a5f63b36535a7ea8d5b31010976eef31c29423d1e2d556088f02693a7dc3e51",
+  "val_selected_confidence": 0.4,
+  "test_used": false,
+  "service_model_changed": true,
+  "service_note": "Scenario C (phone_v1 + yolo11n-pose) enabled as default_engine in local_demo; e78 baseline retained in config/current.yaml."
+}

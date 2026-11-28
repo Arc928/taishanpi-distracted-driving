@@ -1,0 +1,38 @@
+{
+  "task": "phone_det",
+  "plan": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/experiments/phone_det_v0_20261126/plan.yaml",
+  "run_dir": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs/phone_det_v0_20261126_yolo11n",
+  "data": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/phone_det_v0_20261126/data.yaml",
+  "dataset_manifest_sha256": "22fc2c5aa48a19a4a05e1fddd8f82d77a0b523869ef6fb0a6109c6dfa184e96d",
+  "model": "/Users/arc928/Documents/ChatGPT/泰山派/yolo11n.pt",
+  "model_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+  "train_kwargs": {
+    "epochs": 80,
+    "patience": 0,
+    "batch": 32,
+    "device": "0",
+    "workers": 4,
+    "cache": false,
+    "pretrained": true,
+    "optimizer": "AdamW",
+    "lr0": 0.001667,
+    "momentum": 0.9,
+    "warmup_bias_lr": 0.0,
+    "scale": 0.6,
+    "hsv_v": 0.5,
+    "fliplr": 0.5,
+    "seed": 0,
+    "deterministic": true,
+    "close_mosaic": 10,
+    "save_period": 10,
+    "data": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/data/phone_det_v0_20261126/data.yaml",
+    "project": "/Users/arc928/Documents/ChatGPT/泰山派/yolo_phone/runs",
+    "name": "phone_det_v0_20261126_yolo11n",
+    "imgsz": 640
+  },
+  "git": {
+    "commit": "fb587f3f9fc0ca157523175ecda965004492bae7",
+    "dirty": true
+  },
+  "note": "本地 MPS 训练于第 4 轮中断后，改由 Windows RTX 5080（transfer/yuAn-windows-phone-v0.zip, plan_phone_v0.yaml）完整跑完 80 轮，产物已归档至 run_dir。"
+}

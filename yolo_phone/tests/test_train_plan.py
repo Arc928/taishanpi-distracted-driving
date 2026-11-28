@@ -54,6 +54,19 @@ class TrainPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '类别'):
             self.load()
 
+    def test_phone_det_task_accepts_single_phone_class(self):
+        self.data.write_text('train: images/train\nval: images/val\nnames:\n  0: phone\n')
+        _, resolved = self.load(task='phone_det')
+        self.assertEqual(resolved['task'], 'phone_det')
+
+    def test_phone_det_task_rejects_behavior_classes(self):
+        with self.assertRaisesRegex(ValueError, '类别'):
+            self.load(task='phone_det')
+
+    def test_unknown_task_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, '任务'):
+            self.load(task='bogus')
+
 
 if __name__ == '__main__':
     unittest.main()
