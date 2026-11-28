@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-28T21:21:12.092395+08:00",
+  "user_choice": "用户 2026-11-28 确认四项仓库整理：清理 transfer/ 打包大文件（保留轻量训练脚本模板）、空 runs/、Word 锁文件、.DS_Store、__pycache__ 与 .alma-snapshots/；归整 5 个一次性脚本至 builders/；同步文档与配置备注；按模块本地提交场景 C 改动。",
+  "trash_root": "/Users/arc928/.Trash/taishan-cleanup-2026-11-28-83f8ff3f",
+  "total_bytes": 5247096282,
+  "total_mib": 5004.02,
+  "moved_items": [
+    {
+      "path": "transfer/yuAn-windows-phone-v0.zip",
+      "kind": "file",
+      "bytes": 1074050308,
+      "files": 1,
+      "sha256": "9953c8ed2392b211b3bb2cba93c6d1500492a5e5ede411cb4c8cf9bf22e0beae"
+    },
+    {
+      "path": "transfer/yuAn-windows-phone-v1.zip",
+      "kind": "file",
+      "bytes": 1749194939,
+      "files": 1,
+      "sha256": "8a19f953b55dbaa66f894e72d333db685f436fa20321bf2db95d4665246a0872"
+    },
+    {
+      "path": "transfer/runs.7z",
+      "kind": "file",
+      "bytes": 162150367,
+      "files": 1,
+      "sha256": "5ddd2071b8b1ac723e68202a835a0aee01ac9afc1fcf85715205f7afe05ee6a5"
+    },
+    {
+      "path": "transfer/runs",
+      "kind": "dir",
+      "bytes": 6148,
+      "files": 1
+    },
+    {
+      "path": "transfer/yuAn-windows-phone-v1/dataset",
+      "kind": "dir",
+      "bytes": 1736922774,
+      "files": 24157
+    },
+    {
+      "path": "transfer/yuAn-windows-phone-v1/weights",
+      "kind": "dir",
+      "bytes": 5613764,
+      "files": 1
+    },
+    {
+      "path": "runs",
+      "kind": "dir",
+      "bytes": 0,
+      "files": 0
+    },
+    {
+      "path": "outputs/~$检查报告_驭安_已填写.docx",
+      "kind": "file",
+      "bytes": 162,
+      "files": 1,
+      "sha256": "574c4de10da52d6719d8b6b3bd63292001e399faff56a748e95ef819f92fb620"
+    },
+    {
+      "path": ".alma-snapshots",
+      "kind": "dir",
+      "bytes": 518586544,
+      "files": 25767
+    }
+  ],
+  "moved_junk": [
+    {
+      "path": ".DS_Store",
+      "kind": "file",
+      "bytes": 18436,
+      "files": 1
+    },
+    {
+      "path": "projects/.DS_Store",
+      "kind": "file",
+      "bytes": 6148,
+      "files": 1
+    },
+    {
+      "path": "projects/yolo_phone_midterm_20261113/.DS_Store",
+      "kind": "file",
+      "bytes": 8196,
+      "files": 1
+    },
+    {
+      "path": "projects/yolo_phone_midterm_20261113/exports/.DS_Store",
+      "kind": "file",
+      "bytes": 6148,
+      "files": 1
+    },
+    {
+      "path": "yolo_phone/__pycache__",
+      "kind": "dir",
+      "bytes": 148198,
+      "files": 8
+    },
+    {
+      "path": "yolo_phone/.DS_Store",
+      "kind": "file",
+      "bytes": 8196,
+      "files": 1
+    },
+    {
+      "path": "yolo_phone/local_demo/__pycache__",
+      "kind": "dir",
+      "bytes": 13507,
+      "files": 1
+    },
+    {
+      "path": "yolo_phone/core/__pycache__",
+      "kind": "dir",
+      "bytes": 68795,
+      "files": 17
+    },
+    {
+      "path": "yolo_phone/builders/__pycache__",
+      "kind": "dir",
+      "bytes": 134692,
+      "files": 7
+    },
+    {
+      "path": "yolo_phone/experiments/prototype_scenario_c_20261119/__pycache__",
+      "kind": "dir",
+      "bytes": 45995,
+      "files": 1
+    },
+    {
+      "path": "yolo_phone/tests/__pycache__",
+      "kind": "dir",
+      "bytes": 92065,
+      "files": 13
+    },
+    {
+      "path": "transfer/.DS_Store",
+      "kind": "file",
+      "bytes": 10244,
+      "files": 1
+    },
+    {
+      "path": "transfer/yuAn-windows-phone-v1/__pycache__",
+      "kind": "dir",
+      "bytes": 10656,
+      "files": 1
+    }
+  ],
+  "kept_transfer_template_scripts": [
+    "transfer/yuAn-windows-phone-v1/README.md",
+    "transfer/yuAn-windows-phone-v1/make_package.py",
+    "transfer/yuAn-windows-phone-v1/plan_phone_v1.yaml",
+    "transfer/yuAn-windows-phone-v1/setup_env.bat",
+    "transfer/yuAn-windows-phone-v1/setup_env.ps1",
+    "transfer/yuAn-windows-phone-v1/train_windows.py",
+    "transfer/yuAn-windows-phone-v1/verify_env.bat",
+    "transfer/yuAn-windows-phone-v1/verify_windows.py"
+  ]
+}

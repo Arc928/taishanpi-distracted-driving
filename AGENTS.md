@@ -700,3 +700,12 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
   - `statefarm_eval`（452 张）：从 `v0` 的 `13/188` 恢复至 `88/96 + 49/92 = 137/188`（`bg_FP 2/264`，开 `require_wrist` 降为 `1/264`；`e78 @0.20` 为 `188/188`）。
 - **模块化与 `local_demo` 双模式上线**：抽取 `yolo_phone/core/scenario_c.py`（补齐 `tests/test_scenario_c.py`）；`config/current.yaml` 保留 `e78` 顶层基线不变，新增 `default_engine: scenario_c` 与 `scenario_c` 配置块（`phone_v1` `e74` `@0.40` + 按需触发 `yolo11n-pose.pt` `869e83fc…`）。`local_demo/server.py` 与 `index.html` 支持 `场景 C · phone_v1`（默认）与 `端到端 · e78` 实时切换及“手持校验（防支架）”“姿态辅助线”开关，全部 47 项单测与本机 HTTP 冒烟验证通过，服务保持运行于 `http://127.0.0.1:8765`。
 - **方案 A 几何规则收紧（2026-11-27，基于 `val` 与实时画面反馈）**：针对近景前置摄像头举屏看手机及车内高举打字误判 `calling` 问题，收紧 `yolo_phone/core/scenario_c.py`（`head_box` 去虚胖外扩、改用手机中心/上部四分位点与头部距离判定 `calling`、增加近景大框透视否决 `oversized_close_to_camera`，并加入正脸眼鼻遮挡与脸部中线否决 `blocking_front_face`，仅在正脸双眼/双耳同时可见且非紧贴耳朵时生效，不伤及侧脸打电话）；`tests/test_scenario_c.py` 扩展至 8 项（全部 51 项单测通过）。`3MDAD val` 规则准确率由 `82.1%`（`29/40 texting, 26/27 calling`）→ `92.5%` → 进一步提升至 **`95.5%`**（`39/40 texting, 25/27 calling`），实测截图（`oversized_close_to_camera`）与正脸高举看手机（`md_RGB2_SUB48ACT5F23`，`blocking_front_face`）均纠正为 `texting`；`local_demo` 已重启上线（`PID 40627`），三基准留出集待实测确认后再决定是否重跑回归。
+
+## 22. 2026-11-28 仓库整理与场景 C 提交归档
+
+用户全选四项工作区整理并选择本地分模块提交（暂不 push），清理记录见 `yolo_phone/archive/cleanup-2026-11-28.json`：
+- **Git 模块化归档**：将场景 C 全部积压改动拆分为规范提交——单类手机检测数据集/构建脚本/Phase 1–2 训练归档（`cf4e2054`）、场景 C 几何规则/原型评估/`local_demo` 双模式上线（`af0fcdeb`）、脚本归整至 `builders/`（`ea8f9b23`）以及文档与清理记录同步。
+- **一次性脚本归整**：将已执行完毕的 5 个轮次/阶段脚本（`prepare_targeted_round.py`、`prepare_targeted_round3.py`、`prepare_targeted_round4.py`、`prepare_phone_tight_review.py`、`export_phone_v1.py`）统一移入 `yolo_phone/builders/`，同步修正 `BASE`/`sys.path`、内部导入与 `tests/test_multiview_dataset.py`；`yolo_phone/` 顶层仅保留 5 个日常通用入口（`train.py`、`evaluate_reviewed_holdout.py`、`check_validation.py`、`export_targeted_round.py`、`relink_sources.py`）。
+- **大体积临时产物清理（释放约 5,004 MiB，均移入 `~/.Trash/taishan-cleanup-2026-11-28-83f8ff3f` 可恢复）**：清理 `transfer/` 历史打包压缩包与图片/权重副本（保留 `transfer/yuAn-windows-phone-v1/` 下 8 个轻量脚本模板）、仓库根空 `runs/`（并在 `.gitignore` 追加 `/runs/`）、`outputs/~$检查报告_驭安_已填写.docx`、`.alma-snapshots/`（582 MiB）以及全部 `.DS_Store` / `__pycache__`。
+- **文档与配置备注同步**：更新 `yolo_phone/README.md`、`yolo_phone/local_demo/README.md`、`yolo_phone/builders/README.md`、`yolo_phone/SCENARIO_C_PLAN.md`、`yolo_phone/archive/README.md`，修正 `config/current.yaml` 过时注释及 `config/datasets.yaml` 第 4 轮状态/备注（未改任何 `path`、`manifest_sha256` 或模型参数）。
+- **核验**：全部 51 项单测通过，10 个 CLI 脚本 `--help` 通过，项目内软链接 0 失效，运行中的 `local_demo` 服务未受影响。

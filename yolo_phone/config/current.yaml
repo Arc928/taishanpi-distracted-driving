@@ -1,6 +1,6 @@
 # 当前生效配置：网站、训练默认值与 State Farm 独立评估都从这里读取。
 # 切换模型或阈值只改本文件（并提交 git）；路径相对 yolo_phone/。
-# 类别 id 顺序是固定约定，写在 annotation_io.NAMES，不在此处配置。
+# 类别 id 顺序是固定约定，写在 core/labels.py 的 NAMES / PHONE_NAMES，不在此处配置。
 # 阈值只能依据 val 选定，不能依据 test 调整。
 
 imgsz: 640            # 训练与推理尺寸固定

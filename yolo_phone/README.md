@@ -3,11 +3,11 @@
 YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，训练与推理尺寸 640。
 数据为 State Farm（车内侧视）+ 3MDAD（侧面/正面）混合，按司机划分，详细约定与历史见根目录 `AGENTS.md`。
 
-## 当前状态（2026-11-27）
+## 当前状态（2026-11-28）
 
 - **本机实测默认方案（场景 C：`phone_v1` + 按需触发 `yolo11n-pose`）**：
   - 手机检测器：`runs/phone_det_v1_20261127_yolo11n/weights/best.pt`（第 74 轮，SHA-256 前缀 `2a5f63b3`，单类 `{0: phone}`），训练集 `data/phone_det_v1_20261127/`（登记 id `phone_det_v1`，`train 11,523 / val 554`）。
-  - 姿态与几何规则：`experiments/prototype_scenario_c_20261119/yolo11n-pose.pt`（仅在检出手机帧触发），由 `core/scenario_c.py` 结合驾驶员头部/手腕位置判定 `texting` / `calling`。
+  - 姿态与几何规则：`experiments/prototype_scenario_c_20261119/yolo11n-pose.pt`（仅在检出手机帧触发），由 `core/scenario_c.py` 结合驾驶员头部/手腕位置判定 `texting` / `calling`；2026-11-27 方案 A 规则收紧（去头部框虚胖、增加近景大框与正脸中线/眼鼻遮挡否决）将 3MDAD `val` 规则准确率由 `82.1%` 提升至 `95.5%`。
   - 默认阈值 **`0.40`**（严格依据 `phone_det_v1` 554 张 `val` 选定，`score=140`、`3MDAD` 背景误报 `2/99`，见 `experiments/phone_det_v1_20261127/README.md`）。
   - 三基准一次性验收：`external_non_sf` `100/135`（`bg_FP 15/512`，`rule_acc 99.0%`）、`mdad_test` `131/192`（原手机 `150/192`，`bg_FP 3/200`）、`statefarm_eval` `137/188`（`bg_FP 2/264`）。
 - **保留的双类端到端基线（`e78`）**：
@@ -15,6 +15,7 @@ YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，�
   - 网站端到端权重：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 `val` 选定），文件 `runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`（SHA-256 前缀 `b9a3dad9`）。
   - 评估留存：3MDAD test `mAP50 0.942 / mAP50-95 0.583`（`@0.20` texting `84/98`、calling `83/94`、bg_FP `6/200`），State Farm `@0.50` `96/96 + 92/92`。
 - **`local_demo` 双模式切换**：网页控制面板支持在 **场景 C (`phone_v1`)**（默认）与 **端到端 (`e78`)** 之间实时切换，并在场景 C 下提供“手持校验（防支架）”与“姿态辅助线”开关。
+- **阶段计划与路线图**：详见 `SCENARIO_C_PLAN.md`（Phase 1/2 与 `local_demo` 接入已完成，下一阶段为泰山派 RK3566 ONNX→RKNN INT8 部署）。
 
 ## 数据集登记表
 
@@ -27,7 +28,7 @@ YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，�
 
 ## 原始数据位置
 
-`config/sources.yaml` 记录 State Farm 与 3MDAD 原始数据的位置（`root`，可用环境变量 `STATEFARM_ROOT`、`MDAD_ROOT` 覆盖），
+`config/sources.yaml` 记录 State Farm、3MDAD 与 COCO 2017 子集原始数据的位置（`root`，可用环境变量 `STATEFARM_ROOT`、`MDAD_ROOT`、`COCO_PHONE_ROOT` 覆盖），
 以及清单 `source_image` 列和软链接里写下的原前缀（`recorded`，历史记录，不改）。脚本读取原图时自动把 `recorded` 换算到当前位置。
 原始数据换位置后：改 `root` 或设环境变量，然后预览并改写项目内的软链接：
 
@@ -43,48 +44,49 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 
 现行数据集都在 `data/` 下（2026-11-14 移入），历史数据在 `archive/data/`；位置以 `config/datasets.yaml` 为准。
 
-| 目录 | 用途 |
+| 目录 / 文件 | 用途 |
 |---|---|
-| `data/selftrain_multiview_targeted_round3_20261116/` | 当前线上模型 `e78` 对应的训练集（第 2 轮 + 第 3 轮补充） |
-| `data/selftrain_multiview_targeted_round4_20261117/` | 第 4 轮已导出训练集（train 4323 / val 212，在第 3 轮基础上补回 222 texting + 247 calling；待训练） |
-| `data/selftrain_multiview_targeted_round2_20261021/` | 上一版训练集（`targeted_3mdad_round2_20261021/` 审核后导出） |
-| `data/selftrain_multiview_gemini_reviewed_20261010/` | 早先混合训练集（含导出确认记录，现行脚本仍引用） |
+| `SCENARIO_C_PLAN.md` | 场景 C（单类 `phone` + 姿态规则 + RKNN 部署）实施计划与进度清单 |
+| `data/phone_det_v1_20261127/` | 场景 C Phase 2 当前单类 `phone` 均衡训练集（train 11,523 / val 554） |
+| `data/phone_det_v0_20261126/` | 场景 C Phase 1 零人工成本单类 `phone` 基线训练集（历史，已被 `phone_det_v1` 取代） |
+| `data/phone_tight_review_20261127/` | 场景 C Phase 2 车内手机紧框审核目录（已审完并导出，历史） |
+| `data/selftrain_multiview_targeted_round3_20261116/` | 端到端基线 `e78` 对应的训练集（第 2 轮 + 第 3 轮补充） |
+| `data/selftrain_multiview_targeted_round4_20261117/` | 第 4 轮可见正样本回补训练集（train 4323 / val 212，已完成 80 轮训练与留出评估） |
+| `data/selftrain_multiview_targeted_round2_20261021/` | 第 2 轮训练集（`targeted_3mdad_round2_20261021/` 审核后导出） |
+| `data/selftrain_multiview_gemini_reviewed_20261010/` | 早先混合训练集（含导出确认记录，历史脚本仍引用） |
 | `data/gemini38flash_3mdad_v1/` | 3MDAD 审核目录 `review_dataset/`（train/val/test JSON）与训练时快照 |
 | `data/multiview_statefarm_3mdad_v1/` | 3MDAD 原始选样、司机划分与审计记录 |
 | `data/test_review_3mdad_20261021/` | 测试集审核前基线、`exclusions.csv` 与审核说明 |
 | `data/targeted_3mdad_round2_20261021/` | 针对性补充第 2 轮审核目录 |
 | `data/targeted_3mdad_round3_20261116/` | 针对性补充第 3 轮审核目录 |
 | `data/targeted_3mdad_round4_20261117/` | 针对性补充第 4 轮可见正样本审核目录（已审完并导出） |
-| `evals/` | 人工框测试评估 `test_reviewed_eval_*/`，以及外部数据推理 `external_checks/`（不参与训练） |
+| `evals/` | 人工框测试评估 `test_reviewed_eval_*/`、State Farm 评估，以及外部数据推理 `external_checks/`（不参与训练） |
 | `runs/` | 各次训练的 best/last、results.csv、args.yaml（中间检查点已清理） |
-| `experiments/` | 官方起点各实验的计划、日志与说明 |
+| `experiments/` | 官方起点各实验与场景 C 原型/训练的计划、日志、验证脚本与说明 |
 | `data/dataset_23train_3eval_1of8/` | State Farm 1/8 抽样基础集与 3 司机独立 eval 快照 |
-| `local_demo/` | 本机摄像头/图片/视频测试网页 |
+| `local_demo/` | 本机摄像头/图片/视频双模式测试网页 |
 | `archive/` | 历史数据（含 State Farm 阶段 seed/selftrain/review/remaining/validation）、旧报告与清理记录 |
 
 ## 当前配置（唯一来源）
 
-`config/current.yaml` 记录当前训练集、网站权重及其 SHA-256、默认阈值、imgsz 与 NMS IoU。
+`config/current.yaml` 记录当前端到端基线与场景 C 引擎的训练集、权重及其 SHA-256、默认阈值、imgsz 与 NMS IoU。
 网站服务和 `check_validation.py` 的默认值都从这里读取（`train.py` 只认训练计划）。
-- 切换网站模型：改 `weights.path` 与 `weights.sha256`；阈值只能按 val 选定后改 `confidence`。改完重启服务并提交 git。
+- 切换网站模型：改 `weights` / `scenario_c` 的 `path` 与 `sha256`；阈值只能按 val 选定后改 `confidence`。改完重启服务并提交 git。
 - 哈希不一致时服务拒绝启动；`server.py --weights <路径>` 可临时覆盖，不做哈希比对。
-- 类别 id 顺序固定在 `core/labels.py` 的 `NAMES`，不在配置中。
-- 各轮专用脚本（`prepare_targeted_round.py`、`evaluate_reviewed_holdout.py` 等）的默认值是那一轮的历史记录，不跟随当前配置。
+- 类别 id 顺序固定在 `core/labels.py` 的 `NAMES` / `PHONE_NAMES`，不在配置中。
+- 各轮专用脚本（`builders/prepare_targeted_round*.py`、`evaluate_reviewed_holdout.py` 等）的默认值是那一轮的历史记录，不跟随当前配置。
 
 ## 代码结构
 
 | 位置 | 内容 |
 |---|---|
-| `train.py` | 按训练计划训练（`experiments/<实验>/plan.yaml`） |
+| `train.py` | 按训练计划训练（`experiments/<实验>/plan.yaml`，支持 `behavior` 与 `phone_det` 任务） |
 | `evaluate_reviewed_holdout.py` | 人工框评估 3MDAD test/val（mAP 与图像级命中） |
 | `check_validation.py` | State Farm 3 位独立司机的图像级评估 |
-| `prepare_targeted_round.py` | 第 2 轮挑选待审核的补充候选 |
-| `prepare_targeted_round3.py` | 第 3 轮挑选待审核的补充候选（正面 AC6 漏检 + 困难背景） |
-| `prepare_targeted_round4.py` | 第 4 轮挑选高可见度正样本候选（平衡困难背景比例） |
-| `export_targeted_round.py` | 审核完成后把补充数据合并进训练集 |
+| `export_targeted_round.py` | 审核完成后把双类补充数据合并进训练集 |
 | `relink_sources.py` | 原始数据或项目搬家后改写软链接 |
-| `builders/` | 已执行完毕的一次性数据集构建脚本，保留以说明来源（见其 README） |
-| `tests/` | 单测：数据安全、配置、登记表、原始数据位置、训练计划 |
+| `builders/` | 已执行完毕的一次性数据集/审核包构建脚本，保留以说明来源（见 `builders/README.md`） |
+| `tests/` | 单测：数据安全、配置、登记表、原始数据位置、训练计划、场景 C 几何规则 |
 | `core/` | 公用逻辑，脚本只从这里导入 |
 
 `core/` 各模块：
@@ -93,11 +95,12 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 |---|---|
 | `core/paths.py` | 项目根 `BASE`、`artifact()` 定位活跃或归档数据 |
 | `core/io.py` | CSV/JSON 读写、SHA-256 |
-| `core/labels.py` | 固定类别 id、3MDAD 动作映射、X-AnyLabeling→YOLO 转换与标签校验 |
+| `core/labels.py` | 固定类别 id（`NAMES` / `PHONE_NAMES`）、3MDAD 动作映射、X-AnyLabeling→YOLO 转换与标签校验 |
 | `core/splits.py` | 司机划分、选帧、跨划分泄漏检查、State Farm eval 快照 |
 | `core/metrics.py` | 人工框评估的 IoU、逐图状态与汇总 |
 | `core/config.py` | 读取并校验 `config/current.yaml`（含 `e2e` 与 `scenario_c` 双引擎配置） |
 | `core/registry.py` | 按 id 查 `config/datasets.yaml` 中登记的数据集 |
+| `core/sources.py` | 读取 `config/sources.yaml`，按本机根目录或环境变量换算原始数据路径 |
 | `core/scenario_c.py` | 场景 C 几何判定引擎（`phone` 检测框 + 驾驶员头部/手腕规则与辅助线序列化） |
 
 训练统一用 `train.py --plan`：超参只写在计划文件里，结果（`resolved_plan.json` 含 git 提交、`status.json`、`result.json`）

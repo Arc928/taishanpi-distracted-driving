@@ -48,3 +48,10 @@
 2026-11-02 随后按用户选择删除（移入废纸篓 `taishan-delete-2026-11-02-57b5cd98`，记录 `cleanup-2026-11-02-delete.json`）：
 - 本目录 `scripts/` 全部 16 个旧脚本与空目录 `scratch/`；
 - 针对性训练 run 的 16 个中间检查点（324 MiB）。
+
+## 2026-11-28 第四次清理与仓库整理
+
+用户全选四项，清理清单与哈希记录见 `cleanup-2026-11-28.json`（移入专用废纸篓 `/Users/arc928/.Trash/taishan-cleanup-2026-11-28-83f8ff3f`，尚未清空，可恢复，共释放约 5,004 MiB）：
+- `transfer/` 历史打包大文件（`yuAn-windows-phone-v0.zip`、`yuAn-windows-phone-v1.zip`、`runs.7z`、空 `transfer/runs/`，以及 `yuAn-windows-phone-v1/` 下的 `dataset/` 与 `weights/`），保留 `transfer/yuAn-windows-phone-v1/` 下 8 个轻量训练脚本作模板；
+- 仓库根目录空 `runs/` 目录（并在 `.gitignore` 追加 `/runs/`）、`outputs/~$检查报告_驭安_已填写.docx`、`.alma-snapshots/`（582 MiB）以及全部 `.DS_Store` / `__pycache__`。
+- 同步将 5 个已执行完毕的一次性构建脚本（`prepare_targeted_round{,3,4}.py`、`prepare_phone_tight_review.py`、`export_phone_v1.py`）归整至 `yolo_phone/builders/`，保留全部数据集、评估与模型 `best.pt`/`last.pt` 不变。

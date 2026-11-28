@@ -36,3 +36,6 @@ yolo_phone/local_demo/runtime.json
 
 # 迁移到 Windows 训练机的整个目录（打包产物与本地脚本均不纳入版本控制）
 transfer/
+
+# 仓库根目录 Ultralytics 默认输出残留（不影响 yolo_phone/runs/）
+/runs/

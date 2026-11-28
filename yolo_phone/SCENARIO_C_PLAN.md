@@ -4,23 +4,21 @@
 
 ---
 
-## 1. 背景与当前进度（截至 2026-11-26）
+## 1. 背景与当前进度（截至 2026-11-28）
 
 ### 1.1 路线动机与原型验证结论
-- **原有端到端方案瓶颈**：现线上模型第 3 轮 `e78`（双类 `{0: texting, 1: calling}`）在 State Farm（`96/96` + `92/92`）和 3MDAD `test`（`mAP50 0.942`）表现稳定，但跨出这两套固定车内环境后泛化明显下降。
+- **原有端到端方案瓶颈**：现线上端到端基线第 3 轮 `e78`（双类 `{0: texting, 1: calling}`）在 State Farm（`96/96` + `92/92`）和 3MDAD `test`（`mAP50 0.942`）表现稳定，但跨出这两套固定车内环境后泛化明显下降。
 - **2026-11-19 零微调原型验证结论**（见 `experiments/prototype_scenario_c_20261119/results/report.json`）：
   - **姿态与几何规则过关**：`yolo11n-pose` 在 1,539 张评测图上人体检出率 **99.8%–100%**；只要检出手机，未调参的几何规则区分 `texting` / `calling` 准确率达 **98.3%–100%**（外部集、State Farm）和 **85.4%–90.9%**（3MDAD）。
-  - **跨场景显著占优**：在外部未见集（647 张非 State Farm 图片）上，现线上 `e78 @0.20` 仅命中 `26/56 texting + 34/79 calling`（误报 `7/512`），而零微调 COCO `yolo11s + pose @0.25` 达到 `45/56 + 65/79`（其中手机竖拍子集 `calling 49/55`，误报 `1/367`）。
+  - **跨场景显著占优**：在外部未见集（647 张非 State Farm 图片）上，端到端 `e78 @0.20` 仅命中 `26/56 texting + 34/79 calling`（误报 `7/512`），而零微调 COCO `yolo11s + pose @0.25` 达到 `45/56 + 65/79`（其中手机竖拍子集 `calling 49/55`，误报 `1/367`）。
   - **零微调 COCO 短板**：① 80 类 `yolo11n` 容量被无关类别摊薄；② 3MDAD 暗光斜持小手机（尤其侧面 `1/59`）漏检多；③ 外部 `other_activities` 中深色水瓶/食物凑近嘴边易误报为手机。
 
 ### 1.2 当前完成状态
-已完成 **Phase 1 数据构建、训练入口扩展与 Windows RTX 5080 打包**，目前等待 RTX 5080 跑完 `phone_v0` 后回传验收：
-- `core/labels.py` 与 `train.py` 已支持 `task: phone_det`（`{0: phone}`），`tests/test_train_plan.py` 已补齐 3 项单测（全部 36 项单测通过）。
-- COCO 2017 子集已拉取至 `/Users/arc928/Downloads/coco2017_phone_subset/`（6,642 张 / 946.83 MB），并在 `config/sources.yaml` 登记为 `coco_phone`。
-- 单类训练集 `data/phone_det_v0_20261126/`（登记 id `phone_det_v0`，`manifest_sha256` `22fc2c5a…`）已生成并通过防泄漏核验：
-  - **`train` 8,179 张**：COCO `cell phone` 正样本 4,253（5,478 框）+ COCO 困难负样本 2,000 + 复用 `train_targeted_round4` 纯车内背景 1,926（3MDAD 1,398 + State Farm 528）。
-  - **`val` 488 张**：COCO `cell phone` 正样本 189（228 框）+ COCO 困难负样本 200 + 复用 3MDAD `val` 5 位司机背景 99。
-- 训练计划 `experiments/phone_det_v0_20261126/plan.yaml` 与 Windows 自包含包 `transfer/yuAn-windows-phone/`、`transfer/yuAn-windows-phone-v0.zip`（1,024.29 MB）已校验就绪。
+已完成 **Phase 1（`phone_det_v0`）、Phase 2（`phone_det_v1` 训练与三基准验收）以及 Phase 3 的规则封装与 `local_demo` 双模式上线**，下一阶段进入泰山派 RK3566 端侧转换与板端联调：
+- **Phase 1（已完成）**：`core/labels.py` 与 `train.py` 支持 `task: phone_det`（`{0: phone}`）；拉取 `coco_phone` 并构建 `phone_det_v0`；RTX 5080 训练归档后发现并实证了无配对正样本的车内域-标签捷径陷阱（详见 `experiments/phone_det_v0_20261126/README.md`）。
+- **Phase 2（已完成）**：完成 527 张车内手机紧框审核（`phone_tight_review_v1`，留存 `train 420 / val 66`），扩充 COCO 困难负样本至 6,000 张并均衡导出 `phone_det_v1`（`train 11,523 / val 554`，防泄漏 0 重合）；RTX 5080 80 轮训练产出 `e74 best.pt`（SHA-256 `2a5f63b3…`，`val` 选定默认阈值 `0.40`），三基准一次性验收均彻底消除域捷径塌陷（详见 `experiments/phone_det_v1_20261127/README.md`）。
+- **Phase 3 前置工程化（已完成）**：抽取 `core/scenario_c.py` 并完成方案 A 几何规则收紧（`3MDAD val` 规则准确率 `82.1% → 95.5%`，51 项单测全通过）；`config/current.yaml` 保留 `e78` 基线并新增 `default_engine: scenario_c`；`local_demo` 已上线双模式实时切换。
+- **待推进**：`phone_v1` + 按需人脸/姿态模型的 ONNX→RKNN INT8 量化验证、视频流时序状态机防抖与泰山派 RK3566 板端联调。
 
 ### 1.3 工程红线（全程严格遵守）
 1. **双轨并行，不破坏基线**：保留原有 `{0: texting, 1: calling}` 数据集、`config/current.yaml`（线上 `e78`，`b9a3dad9…`）及既有行为模型评估脚本；场景 C 单独建数据集、实验与权重。
