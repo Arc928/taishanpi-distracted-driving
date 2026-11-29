@@ -41,40 +41,41 @@ def phone_class_id(model) -> int:
     raise ValueError(f'Unsupported phone model class mapping: {names}')
 
 
-def extract_primary_person(pose_result) -> dict | None:
-    """Pick the largest detected person (driver heuristic) and derive head geometry."""
-    if pose_result.boxes is None or len(pose_result.boxes) == 0:
+def extract_primary_person_from_arrays(
+    xyxys,
+    confs,
+    kps_xy=None,
+    kps_conf=None,
+    min_person_conf: float = 0.25,
+) -> dict | None:
+    """Pick the largest detected person (driver heuristic) from plain arrays/lists and derive head geometry."""
+    if xyxys is None or confs is None or len(xyxys) == 0 or len(confs) == 0:
         return None
-    xyxys = pose_result.boxes.xyxy.cpu().tolist()
-    confs = pose_result.boxes.conf.cpu().tolist()
-    kps_xy = pose_result.keypoints.xy.cpu().tolist() if pose_result.keypoints is not None else []
-    kps_conf = (
-        pose_result.keypoints.conf.cpu().tolist()
-        if (pose_result.keypoints is not None and pose_result.keypoints.conf is not None)
-        else []
-    )
+    kps_xy = [] if kps_xy is None else kps_xy
+    kps_conf = [] if kps_conf is None else kps_conf
     best_idx = None
     best_area = -1.0
     for i, (b, c) in enumerate(zip(xyxys, confs)):
-        if c < 0.25:
+        if float(c) < min_person_conf:
             continue
-        area = max(0.0, b[2] - b[0]) * max(0.0, b[3] - b[1])
+        area = max(0.0, float(b[2]) - float(b[0])) * max(0.0, float(b[3]) - float(b[1]))
         if area > best_area:
             best_area = area
             best_idx = i
     if best_idx is None:
         return None
 
-    box = xyxys[best_idx]
-    bw = max(1.0, box[2] - box[0])
-    bh = max(1.0, box[3] - box[1])
+    raw_box = xyxys[best_idx]
+    box = raw_box if isinstance(raw_box, list) else [float(v) for v in raw_box]
+    bw = max(1.0, float(box[2]) - float(box[0]))
+    bh = max(1.0, float(box[3]) - float(box[1]))
     kxy = kps_xy[best_idx] if best_idx < len(kps_xy) else []
     kc = kps_conf[best_idx] if best_idx < len(kps_conf) else []
 
     def valid_kp(idx: int, min_c: float = 0.30):
-        if idx < len(kxy) and idx < len(kc) and kc[idx] >= min_c:
+        if idx < len(kxy) and idx < len(kc) and float(kc[idx]) >= min_c:
             x, y = kxy[idx]
-            if x > 0 or y > 0:
+            if float(x) > 0 or float(y) > 0:
                 return (float(x), float(y), float(kc[idx]))
         return None
 
@@ -104,14 +105,14 @@ def extract_primary_person(pose_result) -> dict | None:
         ]
         head_max_y = max(ys)
     else:
-        hx = 0.5 * (box[0] + box[2])
+        hx = 0.5 * (float(box[0]) + float(box[2]))
         head_box = [
             hx - 0.60 * head_scale,
-            box[1],
+            float(box[1]),
             hx + 0.60 * head_scale,
-            box[1] + 1.25 * head_scale,
+            float(box[1]) + 1.25 * head_scale,
         ]
-        head_max_y = box[1] + 0.25 * bh
+        head_max_y = float(box[1]) + 0.25 * bh
 
     return {
         'box': box,
@@ -122,6 +123,21 @@ def extract_primary_person(pose_result) -> dict | None:
         'head_pts': head_pts,
         'wrist_pts': wrist_pts,
     }
+
+
+def extract_primary_person(pose_result) -> dict | None:
+    """Pick the largest detected person (driver heuristic) and derive head geometry."""
+    if pose_result.boxes is None or len(pose_result.boxes) == 0:
+        return None
+    xyxys = pose_result.boxes.xyxy.cpu().tolist()
+    confs = pose_result.boxes.conf.cpu().tolist()
+    kps_xy = pose_result.keypoints.xy.cpu().tolist() if pose_result.keypoints is not None else []
+    kps_conf = (
+        pose_result.keypoints.conf.cpu().tolist()
+        if (pose_result.keypoints is not None and pose_result.keypoints.conf is not None)
+        else []
+    )
+    return extract_primary_person_from_arrays(xyxys, confs, kps_xy, kps_conf)
 
 
 def classify_phones_with_pose(

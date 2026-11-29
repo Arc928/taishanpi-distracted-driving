@@ -1,0 +1,32 @@
+# 场景 C 泰山派 RK3566 部署工具链 (`deploy_rknn`)
+
+本目录把场景 C（`phone_v1` 单类手机检测 + 按需 `yolo11n-pose` 姿态判定 + [core/scenario_c.py](../core/scenario_c.py) 几何规则 + 时序防抖状态机）拆成三段式流水线：
+
+1. **本机 Mac（ONNX 导出 + 数值对齐 + 打包）**
+   - [export_rknn_onnx.py](export_rknn_onnx.py)：冻结 Conv+BN 并拆出 3 尺度检测/姿态分支头，导出静态 `640×640` 单文件 ONNX（`opset=12`），并用 `onnxruntime` 核对与原 PyTorch `.pt` 逐框/逐关键点一致。
+   - [prepare_convert_bundle.py](prepare_convert_bundle.py)：生成自包含的 `transfer/rknn_convert_bundle.zip`（含防泄漏校验过的 640×640 预 letterbox 校准图、20 张 `val_smoke` 基准图及 FP32 参考结果）。
+   - [prepare_pose_hybrid_bundle.py](prepare_pose_hybrid_bundle.py)：从 `rknn_convert_bundle` 提取姿态模型与校准/基准数据，生成轻量的 `transfer/rknn_pose_hybrid_bundle.zip` 用于姿态混合量化。
+2. **Grok Bot 云电脑（Linux x86_64 转 `.rknn` + PC 模拟器校验）**
+   - [setup_grok_env.sh](setup_grok_env.sh) 与 [convert_rknn.py](convert_rknn.py)：安装 `rknn-toolkit2==2.3.2`，编译 `phone_v1_rk3566_i8.rknn` 与 `yolo11n_pose_rk3566_{i8,fp16}.rknn`，并与 Mac FP32 参考结果对比掉点。
+   - [convert_pose_hybrid.py](convert_pose_hybrid.py)：对 `yolo11n-pose` 执行混合量化（主干与特征融合保持 INT8、关键点 `cv4` 分支保留 FP16），自动在 PC 模拟器对比 `kpt_out` / `cv4_head` / `auto_plus_kpt` 并产出推荐模型 `yolo11n_pose_rk3566_hybrid.rknn`（实测 `cv4_head` 最优）。
+3. **泰山派 RK3566 Armbian / Debian（板端 NPU 运行时）**
+   - [prepare_board_bundle.py](prepare_board_bundle.py)：打包自包含的 `transfer/taishanpi_board_app.zip`。
+   - [board/check_board.sh](board/check_board.sh) 与 [board/setup_debian13.sh](board/setup_debian13.sh)：核对 BSP `/dev/rknpu*` 或 6.1 内核 DRM 节点 `/dev/dri/renderD128`（`DRIVER=RKNPU`）与 `librknnrt.so`（`v2.3.2`），并用 `uv` 创建 Python 3.12 独立环境绕开系统默认 Python 3.13/3.14 与 `rknn-toolkit-lite2` 不兼容问题。
+   - [board/engine.py](board/engine.py) 与 [board/run_board.py](board/run_board.py)：默认加载 `phone_v1_rk3566_i8.rknn` + `yolo11n_pose_rk3566_hybrid.rknn`，支持 `rknn`（NPU）与 `onnx`（CPU 冒烟）双后端、摄像头（如 Astra Pro Plus `/dev/video0`）/视频/图片输入、时序防抖、姿态跳帧缓存（默认 `--pose-interval 3`）与局域网 MJPEG 网页预览。
+
+## 常用命令
+
+```bash
+# 1. 生成 Grok Bot 转换包（以及姿态混合量化补充包）
+./.venv/bin/python yolo_phone/deploy_rknn/prepare_convert_bundle.py
+./.venv/bin/python yolo_phone/deploy_rknn/prepare_pose_hybrid_bundle.py
+
+# 2. 生成泰山派板端运行包
+./.venv/bin/python yolo_phone/deploy_rknn/prepare_board_bundle.py
+
+# 3. 本机用 ONNX 后端直接冒烟验证板端应用
+./.venv/bin/python transfer/taishanpi_board_app/run_board.py \
+  --phone-model transfer/rknn_convert_bundle/models/phone_v1_rknn.onnx \
+  --pose-model transfer/rknn_convert_bundle/models/yolo11n_pose_rknn.onnx \
+  --backend onnx --source transfer/rknn_convert_bundle/val_smoke --web-port 0
+```
