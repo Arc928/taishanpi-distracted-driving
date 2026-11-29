@@ -55,3 +55,11 @@
 - `transfer/` 历史打包大文件（`yuAn-windows-phone-v0.zip`、`yuAn-windows-phone-v1.zip`、`runs.7z`、空 `transfer/runs/`，以及 `yuAn-windows-phone-v1/` 下的 `dataset/` 与 `weights/`），保留 `transfer/yuAn-windows-phone-v1/` 下 8 个轻量训练脚本作模板；
 - 仓库根目录空 `runs/` 目录（并在 `.gitignore` 追加 `/runs/`）、`outputs/~$检查报告_驭安_已填写.docx`、`.alma-snapshots/`（582 MiB）以及全部 `.DS_Store` / `__pycache__`。
 - 同步将 5 个已执行完毕的一次性构建脚本（`prepare_targeted_round{,3,4}.py`、`prepare_phone_tight_review.py`、`export_phone_v1.py`）归整至 `yolo_phone/builders/`，保留全部数据集、评估与模型 `best.pt`/`last.pt` 不变。
+
+## 2026-11-29 第五次清理与泰山派端侧部署归档
+
+用户确认全部整理项，清理清单与哈希记录见 `cleanup-2026-11-29.json`（移入专用废纸篓 `/Users/arc928/.Trash/taishan-cleanup-2026-11-29-b8e07e02`，尚未清空，可恢复，共释放约 **184.42 MiB**）：
+- `transfer/` 下 RKNN 临时打包产物（`rknn_convert_bundle` 及 `.zip`、`rknn_pose_hybrid_bundle` 及 `.zip`、`taishanpi_board_app` 及 `.zip`），保留 `transfer/yuAn-windows-phone-v1/` 下的 8 个轻量训练脚本模板；
+- `evals/statefarm_eval_targeted_round3_20261116/predictions/` 与 `evals/statefarm_eval_targeted_round4_20261118/predictions/` 渲染预测图（约 72 MiB，保留 `raw_predictions.json`、`summary.json`、`report.csv` 与 `val_files_sha256.json` 等全部评估记录）；
+- 仓库内剩余 `.DS_Store`（3 个）与 `__pycache__/`（6 个）。
+- 同步修复 `deploy_rknn/convert_rknn.py` 与 `deploy_rknn/convert_pose_hybrid.py` 仓库根目录运行的导入路径，更新 `deploy_rknn/README.md`、`BOARD_README.md`、`prepare_board_bundle.py`、`yolo_phone/README.md`、`SCENARIO_C_PLAN.md` 与 `AGENTS.md`，保留全部数据集、`runs/*/weights/` 与历史评估统计不变。

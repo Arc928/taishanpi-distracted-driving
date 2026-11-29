@@ -4,7 +4,7 @@
 
 ---
 
-## 1. 背景与当前进度（截至 2026-11-28）
+## 1. 背景与当前进度（截至 2026-11-29）
 
 ### 1.1 路线动机与原型验证结论
 - **原有端到端方案瓶颈**：现线上端到端基线第 3 轮 `e78`（双类 `{0: texting, 1: calling}`）在 State Farm（`96/96` + `92/92`）和 3MDAD `test`（`mAP50 0.942`）表现稳定，但跨出这两套固定车内环境后泛化明显下降。
@@ -14,11 +14,12 @@
   - **零微调 COCO 短板**：① 80 类 `yolo11n` 容量被无关类别摊薄；② 3MDAD 暗光斜持小手机（尤其侧面 `1/59`）漏检多；③ 外部 `other_activities` 中深色水瓶/食物凑近嘴边易误报为手机。
 
 ### 1.2 当前完成状态
-已完成 **Phase 1（`phone_det_v0`）、Phase 2（`phone_det_v1` 训练与三基准验收）以及 Phase 3 的规则封装与 `local_demo` 双模式上线**，下一阶段进入泰山派 RK3566 端侧转换与板端联调：
+已完成 **Phase 1（`phone_det_v0`）、Phase 2（`phone_det_v1` 训练与三基准验收）以及 Phase 3（规则封装、`local_demo` 双模式上线、ONNX/RKNN 混合量化转换与泰山派 RK3566 实体 NPU 联调验收）**：
 - **Phase 1（已完成）**：`core/labels.py` 与 `train.py` 支持 `task: phone_det`（`{0: phone}`）；拉取 `coco_phone` 并构建 `phone_det_v0`；RTX 5080 训练归档后发现并实证了无配对正样本的车内域-标签捷径陷阱（详见 `experiments/phone_det_v0_20261126/README.md`）。
 - **Phase 2（已完成）**：完成 527 张车内手机紧框审核（`phone_tight_review_v1`，留存 `train 420 / val 66`），扩充 COCO 困难负样本至 6,000 张并均衡导出 `phone_det_v1`（`train 11,523 / val 554`，防泄漏 0 重合）；RTX 5080 80 轮训练产出 `e74 best.pt`（SHA-256 `2a5f63b3…`，`val` 选定默认阈值 `0.40`），三基准一次性验收均彻底消除域捷径塌陷（详见 `experiments/phone_det_v1_20261127/README.md`）。
-- **Phase 3 前置工程化（已完成）**：抽取 `core/scenario_c.py` 并完成方案 A 几何规则收紧（`3MDAD val` 规则准确率 `82.1% → 95.5%`，51 项单测全通过）；`config/current.yaml` 保留 `e78` 基线并新增 `default_engine: scenario_c`；`local_demo` 已上线双模式实时切换。
-- **待推进**：`phone_v1` + 按需人脸/姿态模型的 ONNX→RKNN INT8 量化验证、视频流时序状态机防抖与泰山派 RK3566 板端联调。
+- **Phase 3（已完成）**：
+  - 抽取 `core/scenario_c.py`（含零 PyTorch 依赖 `extract_primary_person_from_arrays()`）并完成方案 A 几何规则收紧（`3MDAD val` 规则准确率 `82.1% → 95.5%`）；`config/current.yaml` 保留 `e78` 基线并新增 `default_engine: scenario_c`，`local_demo` 上线双模式实时切换。
+  - 新增 `deploy_rknn/` 工具链与 `tests/test_deploy_rknn.py`（全仓 58 项单测通过）：在 Linux `x86_64`（`rknn-toolkit2==2.3.2`）完成 `phone_v1_rk3566_i8.rknn`（INT8）与 `yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化）编译；配合 `deploy_rknn/temporal.py` 时序防抖与 `--pose-interval 3` 姿态跳帧缓存，在泰山派 RK3566（`librknnrt.so v2.3.2` + `/dev/dri/renderD128` + Astra Pro Plus `/dev/video0`）实测空载 `17.1 FPS`（`58.6 ms`）、持机 `11.8 FPS`（`84.8 ms`）、`val_smoke` 端到端一致 `19/20`（详见 `deploy_rknn/README.md` 与 `AGENTS.md` 第 23 节）。
 
 ### 1.3 工程红线（全程严格遵守）
 1. **双轨并行，不破坏基线**：保留原有 `{0: texting, 1: calling}` 数据集、`config/current.yaml`（线上 `e78`，`b9a3dad9…`）及既有行为模型评估脚本；场景 C 单独建数据集、实验与权重。
@@ -141,10 +142,10 @@
 - [x] 在 RTX 5080 上跑完 `phone_v1` 训练并完成三基准回归验收（`e74 best.pt`，`val` 选定阈值 `0.40`；`external_non_sf 100/135`、`mdad_test 131/192 (raw 150)`、`statefarm_eval 137/188`，见 `experiments/phone_det_v1_20261127/README.md`）
 
 ### Phase 3：工程化、演示与泰山派部署
-- [x] 封装 `core/scenario_c.py`（几何判定 + `require_wrist` 手持校验 + 辅助线输出）及单测（时序状态机防抖留待视频/板端阶段补齐）
+- [x] 封装 `core/scenario_c.py`（几何判定 + `require_wrist` 手持校验 + 辅助线输出）及 `deploy_rknn/temporal.py` 时序状态机防抖与单测
 - [x] `local_demo` 接入 `e78` / 场景 C 双模式实时对比（默认 `scenario_c`，支持实时切换与辅助线/防支架开关）
-- [ ] 完成 `phone_v1` + `RetinaFace` / `yolov8n-pose` ONNX→RKNN INT8 转换与量化精度验证
-- [ ] 泰山派 RK3566 板端实时摄像头推流联调与端到端帧率/准确率验收
+- [x] 完成 `phone_v1`（INT8）+ `yolo11n-pose`（`cv4_head` 混合量化）ONNX→RKNN 转换与 20 张 `val_smoke` 实体 NPU 精度验收（`phone` 10/10、`mean_iou 0.9732`、端到端一致 `19/20`）
+- [x] 泰山派 RK3566 板端实时摄像头（Astra Pro Plus `/dev/video0`）推流联调与帧率验收（空载 `17.1 FPS`、持机 `--pose-interval 3` `11.8 FPS`，`soc-thermal 36°C`）
 
 ---
 

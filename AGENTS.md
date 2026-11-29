@@ -709,3 +709,39 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
 - **大体积临时产物清理（释放约 5,004 MiB，均移入 `~/.Trash/taishan-cleanup-2026-11-28-83f8ff3f` 可恢复）**：清理 `transfer/` 历史打包压缩包与图片/权重副本（保留 `transfer/yuAn-windows-phone-v1/` 下 8 个轻量脚本模板）、仓库根空 `runs/`（并在 `.gitignore` 追加 `/runs/`）、`outputs/~$检查报告_驭安_已填写.docx`、`.alma-snapshots/`（582 MiB）以及全部 `.DS_Store` / `__pycache__`。
 - **文档与配置备注同步**：更新 `yolo_phone/README.md`、`yolo_phone/local_demo/README.md`、`yolo_phone/builders/README.md`、`yolo_phone/SCENARIO_C_PLAN.md`、`yolo_phone/archive/README.md`，修正 `config/current.yaml` 过时注释及 `config/datasets.yaml` 第 4 轮状态/备注（未改任何 `path`、`manifest_sha256` 或模型参数）。
 - **核验**：全部 51 项单测通过，10 个 CLI 脚本 `--help` 通过，项目内软链接 0 失效，运行中的 `local_demo` 服务未受影响。
+
+## 23. 2026-11-28 ～ 2026-11-29 泰山派 RK3566 开发板信息与场景 C 端侧部署
+
+已完成**场景 C（`phone_v1` INT8 + 按需 `yolo11n-pose` 混合量化 + 几何规则 + 时序防抖 + 姿态跳帧缓存）**在泰山派实体 NPU 上的部署与实测验收：
+
+1. **开发板硬件、系统与连接信息**：
+   - **设备与算力资源**：主机名 `lckfb-taishanpi`（立创泰山派 RK3566，`aarch64`，内存 `1.9 GiB` + Swap `983 MiB`，15 GiB eMMC 可用约 `7.7 GiB`）。
+   - **系统与内核**：`Armbian_community 26.11.0-trunk.120 resolute`（`ID=ubuntu`，系统默认 Python `3.14.4`），内核 `Linux 6.1.172-vendor-rk35xx`。
+   - **NPU 驱动与设备节点**：`RKNPU driver v0.9.8`，6.1 内核走 DRM 节点 `/dev/dri/renderD128`（非旧版 `/dev/rknpu`），NPU 最高主频 `900 MHz`（`rknpu_ondemand`）；用户 `arc928` 已在 `render` / `video` / `sudo` 组。
+   - **网口连接与 SSH**：经 Mac USB 网卡（`en7`）互联网共享 `bridge100`（`192.168.2.1`）直连 DHCP 分配 IP **`192.168.2.3`**，SSH 用户名 `arc928`，登录 / `sudo` 密码 **`0`**；2026-11-29 已将 Mac 公钥 `~/.ssh/id_ed25519.pub` 写入板端 `/home/arc928/.ssh/authorized_keys`，支持免密 SSH（`ssh arc928@192.168.2.3`）。注：板端经互联网共享直连 PyPI 拉取大包容易卡顿，后续扩展依赖 wheel 建议由 Mac 预下载后 `scp` 离线安装。
+2. **板端运行时与仓库工具链**：
+   - **NPU 运行时库**：`/usr/lib/librknnrt.so`（官方 `aarch64` `v2.3.2`，`429f97ae6b@2025-04-09T09:09:27`）。
+   - **板端运行环境**：部署目录 `~/taishanpi_board_app/`，通过 `uv` 创建独立 Python `3.12.16` 虚拟环境 `~/taishanpi_board_app/.venv_board`（避开系统 Python `3.14.4` 与 `rknn-toolkit-lite2` 不兼容），离线安装 `rknn-toolkit-lite2==2.3.2`、`numpy==1.26.4`、`opencv-python-headless==4.11.0.86`、`setuptools==81.0.0`。
+   - **仓库工具链**：新增 `yolo_phone/deploy_rknn/`（`export_rknn_onnx.py`、`rknn_postprocess.py`、`temporal.py`、`convert_rknn.py`、`convert_pose_hybrid.py`、`prepare_convert_bundle.py`、`prepare_pose_hybrid_bundle.py`、`prepare_board_bundle.py` 及 `board/`）；[core/scenario_c.py](yolo_phone/core/scenario_c.py) 抽出零 PyTorch 依赖的 `extract_primary_person_from_arrays()`；新增 [tests/test_deploy_rknn.py](yolo_phone/tests/test_deploy_rknn.py) 后全仓 **58 项单测** 通过。
+3. **当前已部署模型（`~/taishanpi_board_app/models/`）与实机 RK3566 NPU 验收**：
+   - **ONNX 与转换**：在 Linux `x86_64`（Grok Bot + `rknn-toolkit2==2.3.2`）完成编译；导出静态 `640×640` 拆分多尺度检测/姿态头单文件 ONNX（`opset=12`，本机 `onnxruntime` 与 `.pt` 最大误差 `phone_box <= 6e-05 px`、`kpt <= 0.00037 px`），量化校准集严格来自 `phone_det_v1` `train`（`calib_phone 160`、`calib_pose 120`，与 3MDAD `test` 440 及 State Farm `eval` 452 SHA-256 `0` 重合）。
+   - **常驻主模型**：`phone_v1_rk3566_i8.rknn`（INT8，`4.13 MiB`，SHA-256 `44451b6a5129c23aa560015dcdff42cd0646a081ee4d1bdd70e054f744d38272`）。
+   - **默认按需姿态模型**：`yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化：15 层 `cv4` 关键点分支 FP16、主干与特征融合 INT8，`4.97 MiB`，SHA-256 `4879c9768044978b9536d298b5d14de8ffa53c5edf68a084c19753af8addcd51`）；同时保留全 FP16 备份 `yolo11n_pose_rk3566_fp16.rknn`（`7.62 MiB`，SHA-256 `d535611b10bcb01a4757bc992570d5398fbda6001b28b8ec9c1d06ae6d21dc87`）。
+   - **20 张 `val_smoke` 实体 NPU 精度**：`phone_v1` INT8 命中 `10/10`（`mean_iou 0.9732`、`bg_fp 0/5`）；`hybrid_cv4_head` 头/腕关键点 L2 中位误差 `1.51 px`（均值 `3.15 px`）、配参考手机框规则一致 `20/20`、端到端一致 `19/20`（唯一差异 `md_RGB2_SUB3ACT8F139` 为 `AC8` 正样本在实机 INT8 上被正确检出并判为 `calling`）。
+   - **30 帧实体 NPU 稳态延迟**（默认 `--pose-interval 3` 姿态跳帧缓存，无手机或切换分辨率时自动清缓存，图片目录模式自动关闭缓存）：
+     - 无手机帧（`IDLE`）：`58.6 ms`（**`17.1 FPS`**，`phone 56.4 ms`）；
+     - 持机帧（`pose_interval=1`）：`136.1 ms`（`7.3 FPS`，`pose 73.0 ms`；对比全 FP16 姿态 `160.1 ms` / `4.6 FPS`）；
+     - 持机帧（`pose_interval=3`，默认）：`84.8 ms`（**`11.8 FPS`**，`pose_avg 23.8 ms`，30 帧实际触发姿态 10 次、复用 20 次）；整机占用内存约 `528 MiB`，压测 `soc-thermal 36°C`。
+4. **摄像头接入与板端常用启动命令**（2026-11-29 已接入奥比中光 `Astra Pro Plus`：RGB 端 `2bc5:0501` 走 Linux 6.1 内核原生 `uvcvideo` 免驱挂载至 `/dev/video0`，支持 `YUYV 640×480@30fps` 与 `MJPG 1280×720@30fps`，无需安装 OrbbecSDK / ROS 2；深度端 `2bc5:0403` 本项目不使用；`/dev/video1` 为元数据节点）：
+   ```bash
+   ~/taishanpi_board_app/.venv_board/bin/python ~/taishanpi_board_app/run_board.py --source /dev/video0 --width 640 --height 480 --fps 30 --web-port 8080 --show-pose
+   ```
+   实测接入 `/dev/video0` 后网页预览 `http://192.168.2.3:8080`、`/health`、`/status`、`/stream.mjpg` 均正常，空载约 `17.9–18.5 FPS`（单帧 `total_ms` 约 `53.9–55.4 ms`，触发 pose 帧约 `122.8–130.5 ms`）。
+
+## 24. 2026-11-29 仓库整理与泰山派 RK3566 部署代码归档
+
+用户确认全部 4 项仓库整理，按模块本地提交（暂不 push），清理清单见 [cleanup-2026-11-29.json](yolo_phone/archive/cleanup-2026-11-29.json)：
+- **导入路径与部署说明完善**：修复 [convert_rknn.py](yolo_phone/deploy_rknn/convert_rknn.py) 与 [convert_pose_hybrid.py](yolo_phone/deploy_rknn/convert_pose_hybrid.py) 在仓库根目录直接运行的 `core` 模块导入兜底，同步更新 [deploy_rknn/README.md](yolo_phone/deploy_rknn/README.md)、[BOARD_README.md](yolo_phone/deploy_rknn/board/BOARD_README.md) 与 [prepare_board_bundle.py](yolo_phone/deploy_rknn/prepare_board_bundle.py)（对齐 `cv4_head` 混合量化、`--pose-interval 3`、6.1 内核 `/dev/dri/renderD128` 与 Astra Pro Plus `/dev/video0`）。
+- **大体积临时产物清理（释放约 184.42 MiB，移入 `/Users/arc928/.Trash/taishan-cleanup-2026-11-29-b8e07e02` 可恢复）**：清理 `transfer/` 下 RKNN 打包物（`rknn_convert_bundle`、`rknn_pose_hybrid_bundle`、`taishanpi_board_app` 及对应 `.zip`，保留 `transfer/yuAn-windows-phone-v1/` 8 个脚本模板）、`evals/statefarm_eval_targeted_round{3,4}_*/predictions/`（保留 `raw_predictions.json`、`summary.json`、`report.csv` 与 `val_files_sha256.json`）以及全部 `.DS_Store` / `__pycache__`。
+- **文档与版本归档**：同步更新 [yolo_phone/README.md](yolo_phone/README.md)、[SCENARIO_C_PLAN.md](yolo_phone/SCENARIO_C_PLAN.md)、[archive/README.md](yolo_phone/archive/README.md) 与本节记录（按用户确认保留第 23 节板端运维信息原样）；本地分模块提交 `deploy_rknn` 功能与本次文档整理记录。
+- **核验**：全部 58 项单测通过、`deploy_rknn` 7 个 CLI 脚本 `--help` 通过、`yolo_phone/` 软链接 0 失效，清理后无残留 `.DS_Store` / `__pycache__`，运行中的 `local_demo` 服务（PID `40627`）未受影响。

@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-29T17:23:48.043602+08:00",
+  "user_choice": "用户 2026-11-29 确认四项仓库整理：清理 transfer/ 下 RKNN 打包产物、evals/ 下第 3/4 轮 State Farm 渲染预测图 predictions/、全部 .DS_Store 与 __pycache__；修复 convert_rknn.py / convert_pose_hybrid.py 仓库根目录运行导入路径；同步 deploy_rknn/README、BOARD_README、prepare_board_bundle、yolo_phone/README、SCENARIO_C_PLAN、archive/README 与 AGENTS.md；按模块本地提交 RK3566 部署代码与文档整理记录（暂不 push），并保持 AGENTS.md 第 23 节板端连接信息原样。",
+  "trash_root": "/Users/arc928/.Trash/taishan-cleanup-2026-11-29-b8e07e02",
+  "total_bytes": 193375604,
+  "total_mib": 184.42,
+  "moved_items": [
+    {
+      "path": "transfer/rknn_convert_bundle",
+      "kind": "dir",
+      "bytes": 41881972,
+      "files": 312
+    },
+    {
+      "path": "transfer/rknn_convert_bundle.zip",
+      "kind": "file",
+      "bytes": 38440280,
+      "files": 1,
+      "sha256": "a5752d7f5e51c08d2c55691e5af73227b7b7d2104e27466ed39e9449eb585e17"
+    },
+    {
+      "path": "transfer/rknn_pose_hybrid_bundle",
+      "kind": "dir",
+      "bytes": 20724345,
+      "files": 151
+    },
+    {
+      "path": "transfer/rknn_pose_hybrid_bundle.zip",
+      "kind": "file",
+      "bytes": 18900942,
+      "files": 1,
+      "sha256": "bce78531b28f731fef8643fabdeb9395ce08e6100ab9ed861d50f427810f3e92"
+    },
+    {
+      "path": "transfer/taishanpi_board_app",
+      "kind": "dir",
+      "bytes": 63881,
+      "files": 9
+    },
+    {
+      "path": "transfer/taishanpi_board_app.zip",
+      "kind": "file",
+      "bytes": 21541,
+      "files": 1,
+      "sha256": "44dcce7fb0d0295f980006daa89938c312f2ac83c7b415a3e37329374236af07"
+    },
+    {
+      "path": "yolo_phone/evals/statefarm_eval_targeted_round3_20261116/predictions",
+      "kind": "dir",
+      "bytes": 36426705,
+      "files": 452
+    },
+    {
+      "path": "yolo_phone/evals/statefarm_eval_targeted_round4_20261118/predictions",
+      "kind": "dir",
+      "bytes": 36447241,
+      "files": 452
+    }
+  ],
+  "moved_junk": [
+    {
+      "path": ".DS_Store",
+      "kind": "file",
+      "bytes": 18436,
+      "files": 1
+    },
+    {
+      "path": "transfer/.DS_Store",
+      "kind": "file",
+      "bytes": 10244,
+      "files": 1
+    },
+    {
+      "path": "yolo_phone/.DS_Store",
+      "kind": "file",
+      "bytes": 8196,
+      "files": 1
+    },
+    {
+      "path": "yolo_phone/__pycache__",
+      "kind": "dir",
+      "bytes": 17736,
+      "files": 2
+    },
+    {
+      "path": "yolo_phone/builders/__pycache__",
+      "kind": "dir",
+      "bytes": 122290,
+      "files": 6
+    },
+    {
+      "path": "yolo_phone/core/__pycache__",
+      "kind": "dir",
+      "bytes": 46964,
+      "files": 10
+    },
+    {
+      "path": "yolo_phone/deploy_rknn/__pycache__",
+      "kind": "dir",
+      "bytes": 121437,
+      "files": 9
+    },
+    {
+      "path": "yolo_phone/deploy_rknn/board/__pycache__",
+      "kind": "dir",
+      "bytes": 41748,
+      "files": 2
+    },
+    {
+      "path": "yolo_phone/tests/__pycache__",
+      "kind": "dir",
+      "bytes": 81646,
+      "files": 8
+    }
+  ],
+  "kept_transfer_template_scripts": [
+    "transfer/yuAn-windows-phone-v1/README.md",
+    "transfer/yuAn-windows-phone-v1/make_package.py",
+    "transfer/yuAn-windows-phone-v1/plan_phone_v1.yaml",
+    "transfer/yuAn-windows-phone-v1/setup_env.bat",
+    "transfer/yuAn-windows-phone-v1/setup_env.ps1",
+    "transfer/yuAn-windows-phone-v1/train_windows.py",
+    "transfer/yuAn-windows-phone-v1/verify_env.bat",
+    "transfer/yuAn-windows-phone-v1/verify_windows.py"
+  ],
+  "kept_eval_artifacts": {
+    "yolo_phone/evals/statefarm_eval_targeted_round3_20261116": [
+      "by_driver.csv",
+      "confusion_matrix.png",
+      "raw_predictions.json",
+      "report.csv",
+      "review",
+      "review_priority.csv",
+      "summary.json",
+      "threshold_diagnostics.csv",
+      "val_files_sha256.json",
+      "xlabel"
+    ],
+    "yolo_phone/evals/statefarm_eval_targeted_round4_20261118": [
+      "by_driver.csv",
+      "raw_predictions.json",
+      "report.csv",
+      "review",
+      "review_priority.csv",
+      "summary.json",
+      "threshold_diagnostics.csv",
+      "val_files_sha256.json",
+      "xlabel"
+    ]
+  }
+}

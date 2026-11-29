@@ -3,19 +3,22 @@
 YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，训练与推理尺寸 640。
 数据为 State Farm（车内侧视）+ 3MDAD（侧面/正面）混合，按司机划分，详细约定与历史见根目录 `AGENTS.md`。
 
-## 当前状态（2026-11-28）
+## 当前状态（2026-11-29）
 
 - **本机实测默认方案（场景 C：`phone_v1` + 按需触发 `yolo11n-pose`）**：
   - 手机检测器：`runs/phone_det_v1_20261127_yolo11n/weights/best.pt`（第 74 轮，SHA-256 前缀 `2a5f63b3`，单类 `{0: phone}`），训练集 `data/phone_det_v1_20261127/`（登记 id `phone_det_v1`，`train 11,523 / val 554`）。
   - 姿态与几何规则：`experiments/prototype_scenario_c_20261119/yolo11n-pose.pt`（仅在检出手机帧触发），由 `core/scenario_c.py` 结合驾驶员头部/手腕位置判定 `texting` / `calling`；2026-11-27 方案 A 规则收紧（去头部框虚胖、增加近景大框与正脸中线/眼鼻遮挡否决）将 3MDAD `val` 规则准确率由 `82.1%` 提升至 `95.5%`。
   - 默认阈值 **`0.40`**（严格依据 `phone_det_v1` 554 张 `val` 选定，`score=140`、`3MDAD` 背景误报 `2/99`，见 `experiments/phone_det_v1_20261127/README.md`）。
   - 三基准一次性验收：`external_non_sf` `100/135`（`bg_FP 15/512`，`rule_acc 99.0%`）、`mdad_test` `131/192`（原手机 `150/192`，`bg_FP 3/200`）、`statefarm_eval` `137/188`（`bg_FP 2/264`）。
+- **泰山派 RK3566 端侧实机部署（2026-11-29 完成验收）**：
+  - 工具链位于 `deploy_rknn/`：`phone_v1_rk3566_i8.rknn`（INT8，`4.13 MiB`）+ 按需 `yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化，`4.97 MiB`）+ 时序防抖（`deploy_rknn/temporal.py`）+ 姿态跳帧缓存（默认 `--pose-interval 3`）；
+  - 实机 RK3566 NPU（`librknnrt.so v2.3.2` + `/dev/dri/renderD128`）上 `val_smoke` 端到端一致率 `19/20`（`phone` 命中 `10/10`），30 帧稳态延迟空载 **`17.1 FPS`**（`58.6 ms`）、持机 **`11.8 FPS`**（`84.8 ms`）；接入奥比中光 `Astra Pro Plus` `/dev/video0` 网页预览正常工作（详见 `deploy_rknn/README.md` 与根 `AGENTS.md` 第 23 节）。
 - **保留的双类端到端基线（`e78`）**：
   - 当前训练集：`selftrain_multiview_targeted_round3_20261116/`（train 3854 / val 212，登记 id `train_targeted_round3`）。
   - 网站端到端权重：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 `val` 选定），文件 `runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`（SHA-256 前缀 `b9a3dad9`）。
   - 评估留存：3MDAD test `mAP50 0.942 / mAP50-95 0.583`（`@0.20` texting `84/98`、calling `83/94`、bg_FP `6/200`），State Farm `@0.50` `96/96 + 92/92`。
 - **`local_demo` 双模式切换**：网页控制面板支持在 **场景 C (`phone_v1`)**（默认）与 **端到端 (`e78`)** 之间实时切换，并在场景 C 下提供“手持校验（防支架）”与“姿态辅助线”开关。
-- **阶段计划与路线图**：详见 `SCENARIO_C_PLAN.md`（Phase 1/2 与 `local_demo` 接入已完成，下一阶段为泰山派 RK3566 ONNX→RKNN INT8 部署）。
+- **阶段计划与路线图**：详见 `SCENARIO_C_PLAN.md`（Phase 1/2、`local_demo` 双模式与泰山派 RK3566 端侧实机验收均已完成）。
 
 ## 数据集登记表
 
@@ -64,6 +67,7 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `runs/` | 各次训练的 best/last、results.csv、args.yaml（中间检查点已清理） |
 | `experiments/` | 官方起点各实验与场景 C 原型/训练的计划、日志、验证脚本与说明 |
 | `data/dataset_23train_3eval_1of8/` | State Farm 1/8 抽样基础集与 3 司机独立 eval 快照 |
+| `deploy_rknn/` | 泰山派 RK3566 端侧 ONNX 导出、RKNN 量化转换脚本与板端运行程序 |
 | `local_demo/` | 本机摄像头/图片/视频双模式测试网页 |
 | `archive/` | 历史数据（含 State Farm 阶段 seed/selftrain/review/remaining/validation）、旧报告与清理记录 |
 
@@ -86,7 +90,8 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `export_targeted_round.py` | 审核完成后把双类补充数据合并进训练集 |
 | `relink_sources.py` | 原始数据或项目搬家后改写软链接 |
 | `builders/` | 已执行完毕的一次性数据集/审核包构建脚本，保留以说明来源（见 `builders/README.md`） |
-| `tests/` | 单测：数据安全、配置、登记表、原始数据位置、训练计划、场景 C 几何规则 |
+| `deploy_rknn/` | 泰山派 RK3566 ONNX 导出、RKNN 转换（含姿态 `cv4_head` 混合量化）与板端运行套件（见 `deploy_rknn/README.md`） |
+| `tests/` | 单测：数据安全、配置、登记表、原始数据位置、训练计划、场景 C 几何规则与 RKNN 部署模块 |
 | `core/` | 公用逻辑，脚本只从这里导入 |
 
 `core/` 各模块：
