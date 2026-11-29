@@ -1,9 +1,10 @@
 """Dual-backend (RKNNLite / ONNXRuntime) Scenario C inference engine for TaishanPi."""
 from __future__ import annotations
 
+import math
+import sys
 import threading
 import time
-import sys
 from pathlib import Path
 
 import cv2
@@ -14,11 +15,11 @@ if (_HERE / 'rknn_postprocess.py').is_file():
     if str(_HERE) not in sys.path:
         sys.path.insert(0, str(_HERE))
     from rknn_postprocess import (  # type: ignore[import-not-found]
+        LetterboxPreprocessor,
         decode_phone_outputs,
         decode_pose_outputs,
-        prepare_onnx_input,
-        prepare_rknn_input,
     )
+    from rknn_zc import RknnZeroCopyPair, is_rknn_zc_available  # type: ignore[import-not-found]
     from scenario_c import (  # type: ignore[import-not-found]
         classify_phones_with_pose,
         extract_primary_person_from_arrays,
@@ -34,11 +35,11 @@ else:
         extract_primary_person_from_arrays,
         person_overlay,
     )
+    from deploy_rknn.board.rknn_zc import RknnZeroCopyPair, is_rknn_zc_available
     from deploy_rknn.rknn_postprocess import (
+        LetterboxPreprocessor,
         decode_phone_outputs,
         decode_pose_outputs,
-        prepare_onnx_input,
-        prepare_rknn_input,
     )
     from deploy_rknn.temporal import TemporalAlertTracker
 
@@ -63,14 +64,14 @@ def _load_onnx(model_path: Path):
 
 
 def resolve_backend(phone_model_path: Path, pose_model_path: Path, backend: str = 'auto') -> str:
-    """Resolve inference backend ('rknn' or 'onnx') from explicit choice or model suffixes."""
-    if backend in ('rknn', 'onnx'):
+    """Resolve inference backend ('rknn_zc', 'rknn', or 'onnx') from explicit choice or model suffixes."""
+    if backend in ('rknn_zc', 'rknn', 'onnx'):
         return backend
     if backend != 'auto':
         raise ValueError(f'Unsupported backend: {backend}')
     suffixes = {phone_model_path.suffix.lower(), pose_model_path.suffix.lower()}
     if suffixes == {'.rknn'}:
-        return 'rknn'
+        return 'rknn_zc' if is_rknn_zc_available() else 'rknn'
     if suffixes == {'.onnx'}:
         return 'onnx'
     raise ValueError(f'Cannot auto-detect single backend for suffixes {sorted(suffixes)}; pass --backend')
@@ -90,14 +91,18 @@ class ScenarioCBoardEngine:
         require_wrist: bool = False,
         imgsz: int = 640,
         pose_interval: int = 1,
+        pose_refresh_dist_ratio: float = 0.75,
         window_size: int = 8,
         trigger_ratio: float = 0.5,
         release_ratio: float = 0.25,
         min_hits: int = 3,
         _runners: tuple | None = None,
+        _zc_pair=None,
     ) -> None:
         if pose_interval < 1:
             raise ValueError(f'pose_interval must be >= 1, got {pose_interval}')
+        if pose_refresh_dist_ratio < 0.0:
+            raise ValueError(f'pose_refresh_dist_ratio must be >= 0, got {pose_refresh_dist_ratio}')
         self.phone_model_path = Path(phone_model_path)
         self.pose_model_path = Path(pose_model_path)
         self.backend = resolve_backend(self.phone_model_path, self.pose_model_path, backend)
@@ -107,9 +112,11 @@ class ScenarioCBoardEngine:
         self.require_wrist = bool(require_wrist)
         self.imgsz = int(imgsz)
         self.pose_interval = int(pose_interval)
+        self.pose_refresh_dist_ratio = float(pose_refresh_dist_ratio)
         self._lock = threading.Lock()
         self._cached_person: dict | None = None
         self._cached_person_shape: tuple[int, int] | None = None
+        self._cached_phone_center: tuple[float, float] | None = None
         self._pose_cache_age: int = 0
         self.tracker = TemporalAlertTracker(
             window_size=window_size,
@@ -118,7 +125,16 @@ class ScenarioCBoardEngine:
             min_hits=min_hits,
         )
 
-        if _runners is not None:
+        self._phone_runner = None
+        self._pose_runner = None
+        self._zc_pair = None
+        external_rknn_buf = None
+        if self.backend == 'rknn_zc':
+            self._zc_pair = _zc_pair if _zc_pair is not None else RknnZeroCopyPair(
+                self.phone_model_path, self.pose_model_path
+            )
+            external_rknn_buf = self._zc_pair.phone_input_buffer()
+        elif _runners is not None:
             self._phone_runner, self._pose_runner = _runners
         elif self.backend == 'rknn':
             self._phone_runner = _load_rknnlite(self.phone_model_path)
@@ -126,6 +142,9 @@ class ScenarioCBoardEngine:
         else:
             self._phone_runner = _load_onnx(self.phone_model_path)
             self._pose_runner = _load_onnx(self.pose_model_path)
+        self._preprocessor = LetterboxPreprocessor(
+            imgsz=self.imgsz, external_rknn_buf=external_rknn_buf
+        )
 
     def _run_model(self, runner, tensor: np.ndarray) -> list[np.ndarray]:
         if self.backend == 'rknn':
@@ -141,6 +160,7 @@ class ScenarioCBoardEngine:
     def _clear_pose_cache_unlocked(self) -> None:
         self._cached_person = None
         self._cached_person_shape = None
+        self._cached_phone_center = None
         self._pose_cache_age = 0
 
     def infer_frame(
@@ -160,57 +180,112 @@ class ScenarioCBoardEngine:
             raise ValueError(f'pose_interval must be >= 1, got {active_interval}')
 
         t0 = time.perf_counter()
-        if self.backend == 'rknn':
-            tensor, meta = prepare_rknn_input(bgr, imgsz=self.imgsz)
-        else:
-            tensor, meta = prepare_onnx_input(bgr, imgsz=self.imgsz)
         frame_shape = (int(bgr.shape[0]), int(bgr.shape[1]))
 
         with self._lock:
-            t_ph0 = time.perf_counter()
-            phone_outputs = self._run_model(self._phone_runner, tensor)
-            phone_ms = (time.perf_counter() - t_ph0) * 1000.0
-            phone_boxes = decode_phone_outputs(
-                phone_outputs, meta, conf_thr=active_conf, nms_iou=self.nms_iou
-            )
+            t_prep0 = time.perf_counter()
+            if self.backend in ('rknn', 'rknn_zc'):
+                tensor, meta = self._preprocessor.prepare_rknn(bgr)
+            else:
+                tensor, meta = self._preprocessor.prepare_onnx(bgr)
+            prep_ms = (time.perf_counter() - t_prep0) * 1000.0
+
+            if self.backend == 'rknn_zc':
+                phone_boxes, phone_ms, phone_post_ms = self._zc_pair.infer_phone(
+                    meta, active_conf, self.nms_iou
+                )
+            else:
+                t_ph0 = time.perf_counter()
+                phone_outputs = self._run_model(self._phone_runner, tensor)
+                phone_ms = (time.perf_counter() - t_ph0) * 1000.0
+
+                t_ph_post0 = time.perf_counter()
+                phone_boxes = decode_phone_outputs(
+                    phone_outputs, meta, conf_thr=active_conf, nms_iou=self.nms_iou
+                )
+                phone_post_ms = (time.perf_counter() - t_ph_post0) * 1000.0
 
             pose_triggered = False
             pose_reused = False
+            pose_refresh_reason = 'idle'
             person = None
             pose_ms = 0.0
+            pose_post_ms = 0.0
             if not phone_boxes:
                 self._clear_pose_cache_unlocked()
             else:
+                p0 = phone_boxes[0]['xyxy']
+                cur_center = (
+                    0.5 * (float(p0[0]) + float(p0[2])),
+                    0.5 * (float(p0[1]) + float(p0[3])),
+                )
+                had_cache = (
+                    self._cached_person is not None
+                    and self._cached_person_shape == frame_shape
+                )
+                phone_moved = False
+                if had_cache and self.pose_refresh_dist_ratio > 0.0 and self._cached_phone_center is not None:
+                    dist = math.hypot(
+                        cur_center[0] - self._cached_phone_center[0],
+                        cur_center[1] - self._cached_phone_center[1],
+                    )
+                    phone_moved = dist > (
+                        self.pose_refresh_dist_ratio * float(self._cached_person['head_scale'])
+                    )
+
                 can_reuse = (
                     use_pose_cache
                     and active_interval > 1
-                    and self._cached_person is not None
-                    and self._cached_person_shape == frame_shape
+                    and had_cache
                     and self._pose_cache_age < active_interval
+                    and not phone_moved
                 )
                 if can_reuse:
                     person = self._cached_person
                     self._pose_cache_age += 1
                     pose_reused = True
+                    pose_refresh_reason = 'cache'
                 else:
+                    if not had_cache or not use_pose_cache or active_interval <= 1:
+                        pose_refresh_reason = 'cold'
+                    elif phone_moved:
+                        pose_refresh_reason = 'phone_moved'
+                    else:
+                        pose_refresh_reason = 'interval'
                     pose_triggered = True
-                    t_ps0 = time.perf_counter()
-                    pose_outputs = self._run_model(self._pose_runner, tensor)
-                    pose_ms = (time.perf_counter() - t_ps0) * 1000.0
-                    p_boxes, p_confs, p_kxy, p_kcf = decode_pose_outputs(
-                        pose_outputs, meta, conf_thr=self.pose_conf_thr, nms_iou=self.nms_iou
-                    )
-                    person = extract_primary_person_from_arrays(
-                        p_boxes, p_confs, p_kxy, p_kcf, min_person_conf=self.pose_conf_thr
-                    )
+                    if self.backend == 'rknn_zc':
+                        p_boxes, p_confs, p_kxy, p_kcf, pose_ms, c_post_ms = (
+                            self._zc_pair.infer_pose_from_phone_input(
+                                meta, self.pose_conf_thr, self.nms_iou
+                            )
+                        )
+                        t_ex0 = time.perf_counter()
+                        person = extract_primary_person_from_arrays(
+                            p_boxes, p_confs, p_kxy, p_kcf, min_person_conf=self.pose_conf_thr
+                        )
+                        pose_post_ms = c_post_ms + (time.perf_counter() - t_ex0) * 1000.0
+                    else:
+                        t_ps0 = time.perf_counter()
+                        pose_outputs = self._run_model(self._pose_runner, tensor)
+                        pose_ms = (time.perf_counter() - t_ps0) * 1000.0
+
+                        t_ps_post0 = time.perf_counter()
+                        p_boxes, p_confs, p_kxy, p_kcf = decode_pose_outputs(
+                            pose_outputs, meta, conf_thr=self.pose_conf_thr, nms_iou=self.nms_iou
+                        )
+                        person = extract_primary_person_from_arrays(
+                            p_boxes, p_confs, p_kxy, p_kcf, min_person_conf=self.pose_conf_thr
+                        )
+                        pose_post_ms = (time.perf_counter() - t_ps_post0) * 1000.0
                     if person is not None:
                         self._cached_person = person
                         self._cached_person_shape = frame_shape
                         self._pose_cache_age = 1
+                        self._cached_phone_center = cur_center
                     else:
                         self._clear_pose_cache_unlocked()
 
-            t_post0 = time.perf_counter()
+            t_logic0 = time.perf_counter()
             sc_out = classify_phones_with_pose(
                 phone_boxes, person, conf_thr=active_conf, require_wrist=active_wrist
             )
@@ -229,8 +304,9 @@ class ScenarioCBoardEngine:
                     'texting_hits': 0,
                 }
             )
-            post_ms = (time.perf_counter() - t_post0) * 1000.0
+            logic_ms = (time.perf_counter() - t_logic0) * 1000.0
 
+        post_ms = phone_post_ms + pose_post_ms + logic_ms
         total_ms = (time.perf_counter() - t0) * 1000.0
         return {
             'width': int(bgr.shape[1]),
@@ -241,19 +317,27 @@ class ScenarioCBoardEngine:
             'person_detected': sc_out['person_detected'],
             'pose_triggered': pose_triggered,
             'pose_reused': pose_reused,
+            'pose_refresh_reason': pose_refresh_reason,
             'detections': sc_out['detections'],
             'pose_overlay': person_overlay(person),
             'temporal': temporal,
             'timing_ms': {
-                'phone_ms': round(phone_ms, 1),
-                'pose_ms': round(pose_ms, 1),
-                'post_ms': round(post_ms, 1),
-                'total_ms': round(total_ms, 1),
+                'prep_ms': round(prep_ms, 2),
+                'phone_ms': round(phone_ms, 2),
+                'phone_post_ms': round(phone_post_ms, 2),
+                'pose_ms': round(pose_ms, 2),
+                'pose_post_ms': round(pose_post_ms, 2),
+                'logic_ms': round(logic_ms, 2),
+                'post_ms': round(post_ms, 2),
+                'total_ms': round(total_ms, 2),
             },
         }
 
     def close(self) -> None:
-        """Release underlying RKNNLite NPU resources."""
+        """Release underlying RKNNLite or zero-copy NPU resources."""
+        if self._zc_pair is not None:
+            self._zc_pair.close()
+            self._zc_pair = None
         if self.backend == 'rknn':
             for runner in (self._phone_runner, self._pose_runner):
                 if hasattr(runner, 'release'):

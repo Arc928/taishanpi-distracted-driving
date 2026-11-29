@@ -46,20 +46,139 @@ def letterbox_bgr(
     return padded, meta
 
 
-def prepare_rknn_input(bgr: np.ndarray, imgsz: int = 640) -> tuple[np.ndarray, dict]:
+def prepare_rknn_input(
+    bgr: np.ndarray,
+    imgsz: int = 640,
+    color: tuple[int, int, int] = (114, 114, 114),
+) -> tuple[np.ndarray, dict]:
     """Prepare uint8 NHWC RGB tensor (1, imgsz, imgsz, 3) for RKNN/RKNNLite models."""
-    padded_bgr, meta = letterbox_bgr(bgr, imgsz=imgsz)
+    padded_bgr, meta = letterbox_bgr(bgr, imgsz=imgsz, color=color)
     rgb = cv2.cvtColor(padded_bgr, cv2.COLOR_BGR2RGB)
     tensor = np.ascontiguousarray(rgb[None], dtype=np.uint8)
     return tensor, meta
 
 
-def prepare_onnx_input(bgr: np.ndarray, imgsz: int = 640) -> tuple[np.ndarray, dict]:
+def prepare_onnx_input(
+    bgr: np.ndarray,
+    imgsz: int = 640,
+    color: tuple[int, int, int] = (114, 114, 114),
+) -> tuple[np.ndarray, dict]:
     """Prepare float32 NCHW RGB tensor (1, 3, imgsz, imgsz) normalized to [0, 1] for ONNXRuntime."""
-    padded_bgr, meta = letterbox_bgr(bgr, imgsz=imgsz)
+    padded_bgr, meta = letterbox_bgr(bgr, imgsz=imgsz, color=color)
     rgb = cv2.cvtColor(padded_bgr, cv2.COLOR_BGR2RGB).astype(np.float32) / 255.0
     tensor = np.ascontiguousarray(np.transpose(rgb, (2, 0, 1))[None], dtype=np.float32)
     return tensor, meta
+
+
+class LetterboxPreprocessor:
+    """Reusable preallocated letterbox + RGB preprocessor avoiding per-frame buffer allocations."""
+
+    def __init__(
+        self,
+        imgsz: int = 640,
+        color: tuple[int, int, int] = (114, 114, 114),
+        external_rknn_buf: np.ndarray | None = None,
+    ) -> None:
+        self.imgsz = int(imgsz)
+        self.color = (int(color[0]), int(color[1]), int(color[2]))
+        self._rgb_color = np.array((self.color[2], self.color[1], self.color[0]), dtype=np.uint8)
+        if external_rknn_buf is not None:
+            expected_shape = (1, self.imgsz, self.imgsz, 3)
+            if (
+                external_rknn_buf.shape != expected_shape
+                or external_rknn_buf.dtype != np.uint8
+                or not external_rknn_buf.flags.c_contiguous
+            ):
+                raise ValueError(
+                    f'external_rknn_buf must be C-contiguous uint8 {expected_shape}, '
+                    f'got {external_rknn_buf.shape} {external_rknn_buf.dtype} '
+                    f'(c_contiguous={external_rknn_buf.flags.c_contiguous})'
+                )
+            self._rknn_buf = external_rknn_buf
+        else:
+            self._rknn_buf = np.empty((1, self.imgsz, self.imgsz, 3), dtype=np.uint8)
+        self._onnx_buf: np.ndarray | None = None
+        self._resize_buf: np.ndarray | None = None
+        self._cached_shape: tuple[int, int] | None = None
+        self._geom: dict | None = None
+
+    def _ensure_shape(self, orig_h: int, orig_w: int) -> dict:
+        key = (int(orig_h), int(orig_w))
+        if self._cached_shape == key and self._geom is not None:
+            return self._geom
+        imgsz = self.imgsz
+        ratio = min(imgsz / orig_h, imgsz / orig_w)
+        new_w = int(round(orig_w * ratio))
+        new_h = int(round(orig_h * ratio))
+        dw = (imgsz - new_w) / 2.0
+        dh = (imgsz - new_h) / 2.0
+        top = int(round(dh - 0.1))
+        bottom = int(round(dh + 0.1))
+        left = int(round(dw - 0.1))
+        right = int(round(dw + 0.1))
+        exact_fit = (
+            top >= 0
+            and bottom >= 0
+            and left >= 0
+            and right >= 0
+            and (top + new_h + bottom == imgsz)
+            and (left + new_w + right == imgsz)
+        )
+        # Refill border color whenever input resolution changes so old pixels cannot leak.
+        self._rknn_buf[...] = self._rgb_color
+        if exact_fit and (orig_w, orig_h) != (new_w, new_h):
+            self._resize_buf = np.empty((new_h, new_w, 3), dtype=np.uint8)
+        else:
+            self._resize_buf = None
+        self._cached_shape = key
+        self._geom = {
+            'new_w': new_w,
+            'new_h': new_h,
+            'top': top,
+            'left': left,
+            'exact_fit': exact_fit,
+            'meta': {
+                'orig_h': int(orig_h),
+                'orig_w': int(orig_w),
+                'ratio': float(ratio),
+                'pad_x': int(left),
+                'pad_y': int(top),
+                'imgsz': int(imgsz),
+            },
+        }
+        return self._geom
+
+    def prepare_rknn(self, bgr: np.ndarray) -> tuple[np.ndarray, dict]:
+        """Write resized RGB image directly into the preallocated uint8 NHWC RKNN buffer."""
+        if bgr is None or bgr.ndim != 3 or bgr.shape[2] != 3:
+            raise ValueError(f'Expected HxWx3 BGR image, got shape {None if bgr is None else bgr.shape}')
+        orig_h, orig_w = int(bgr.shape[0]), int(bgr.shape[1])
+        geom = self._ensure_shape(orig_h, orig_w)
+        if not geom['exact_fit']:
+            fallback, meta = prepare_rknn_input(bgr, imgsz=self.imgsz, color=self.color)
+            self._rknn_buf[...] = fallback
+            return self._rknn_buf, meta
+        new_w, new_h = geom['new_w'], geom['new_h']
+        if (orig_w, orig_h) == (new_w, new_h):
+            src = bgr
+        else:
+            cv2.resize(bgr, (new_w, new_h), dst=self._resize_buf, interpolation=cv2.INTER_LINEAR)
+            src = self._resize_buf
+        top, left = geom['top'], geom['left']
+        roi = self._rknn_buf[0, top : top + new_h, left : left + new_w]
+        out = cv2.cvtColor(src, cv2.COLOR_BGR2RGB, dst=roi)
+        if out is not roi and not np.shares_memory(out, roi):
+            roi[...] = out
+        return self._rknn_buf, dict(geom['meta'])
+
+    def prepare_onnx(self, bgr: np.ndarray) -> tuple[np.ndarray, dict]:
+        """Write normalized float32 NCHW RGB tensor into a preallocated ONNX buffer."""
+        rgb_u8, meta = self.prepare_rknn(bgr)
+        if self._onnx_buf is None:
+            self._onnx_buf = np.empty((1, 3, self.imgsz, self.imgsz), dtype=np.float32)
+        self._onnx_buf[0] = np.transpose(rgb_u8[0], (2, 0, 1))
+        np.divide(self._onnx_buf, np.float32(255.0), out=self._onnx_buf)
+        return self._onnx_buf, meta
 
 
 def scale_boxes(boxes_xyxy: np.ndarray, meta: dict) -> np.ndarray:
@@ -101,7 +220,7 @@ def nms_xyxy(boxes: np.ndarray, scores: np.ndarray, iou_thr: float) -> list[int]
     x2 = boxes[:, 2]
     y2 = boxes[:, 3]
     areas = np.maximum(0.0, x2 - x1) * np.maximum(0.0, y2 - y1)
-    order = scores.argsort()[::-1]
+    order = scores.argsort(kind='stable')[::-1]
     keep: list[int] = []
     while order.size > 0:
         i = int(order[0])
@@ -156,21 +275,28 @@ def decode_phone_outputs(
     if len(outputs) != 6:
         raise ValueError(f'Expected 6 split-head phone outputs, got {len(outputs)}')
     imgsz = int(meta['imgsz'])
-    boxes_parts: list[np.ndarray] = []
-    scores_parts: list[np.ndarray] = []
-
+    validated: list[tuple[int, np.ndarray, np.ndarray]] = []
     for i, stride in enumerate(STRIDES):
         hw = imgsz // stride
-        box_map = np.asarray(outputs[2 * i], dtype=np.float32)
-        cls_map = np.asarray(outputs[2 * i + 1], dtype=np.float32)
-        if box_map.shape != (1, 4 * REG_MAX, hw, hw):
-            raise ValueError(f'Phone box output[{2 * i}] shape {box_map.shape} != (1, 64, {hw}, {hw})')
-        if cls_map.shape != (1, 1, hw, hw):
-            raise ValueError(f'Phone cls output[{2 * i + 1}] shape {cls_map.shape} != (1, 1, {hw}, {hw})')
+        box_raw = np.asarray(outputs[2 * i])
+        cls_raw = np.asarray(outputs[2 * i + 1])
+        if box_raw.shape != (1, 4 * REG_MAX, hw, hw):
+            raise ValueError(f'Phone box output[{2 * i}] shape {box_raw.shape} != (1, 64, {hw}, {hw})')
+        if cls_raw.shape != (1, 1, hw, hw):
+            raise ValueError(f'Phone cls output[{2 * i + 1}] shape {cls_raw.shape} != (1, 1, {hw}, {hw})')
+        validated.append((stride, box_raw, cls_raw))
+
+    boxes_parts: list[np.ndarray] = []
+    scores_parts: list[np.ndarray] = []
+    for stride, box_raw, cls_raw in validated:
+        cls_map = cls_raw if cls_raw.dtype == np.float32 else cls_raw.astype(np.float32)
         scores_grid = cls_map[0, 0]
+        if float(scores_grid.max()) < conf_thr:
+            continue
         ys, xs = np.where(scores_grid >= conf_thr)
         if len(xs) == 0:
             continue
+        box_map = box_raw if box_raw.dtype == np.float32 else box_raw.astype(np.float32)
         boxes_parts.append(_decode_scale_boxes(box_map, xs, ys, stride))
         scores_parts.append(scores_grid[ys, xs].astype(np.float32))
 
@@ -199,6 +325,20 @@ def decode_pose_outputs(
     if len(outputs) != 9:
         raise ValueError(f'Expected 9 split-head pose outputs, got {len(outputs)}')
     imgsz = int(meta['imgsz'])
+    validated: list[tuple[int, np.ndarray, np.ndarray, np.ndarray]] = []
+    for i, stride in enumerate(STRIDES):
+        hw = imgsz // stride
+        box_raw = np.asarray(outputs[3 * i])
+        cls_raw = np.asarray(outputs[3 * i + 1])
+        kpt_raw = np.asarray(outputs[3 * i + 2])
+        if box_raw.shape != (1, 4 * REG_MAX, hw, hw):
+            raise ValueError(f'Pose box output[{3 * i}] shape {box_raw.shape} != (1, 64, {hw}, {hw})')
+        if cls_raw.shape != (1, 1, hw, hw):
+            raise ValueError(f'Pose cls output[{3 * i + 1}] shape {cls_raw.shape} != (1, 1, {hw}, {hw})')
+        if kpt_raw.shape != (1, 51, hw, hw):
+            raise ValueError(f'Pose kpt output[{3 * i + 2}] shape {kpt_raw.shape} != (1, 51, {hw}, {hw})')
+        validated.append((stride, box_raw, cls_raw, kpt_raw))
+
     boxes_parts: list[np.ndarray] = []
     scores_parts: list[np.ndarray] = []
     kpts_parts: list[np.ndarray] = []
@@ -206,21 +346,16 @@ def decode_pose_outputs(
     ys_parts: list[np.ndarray] = []
     strides_parts: list[np.ndarray] = []
 
-    for i, stride in enumerate(STRIDES):
-        hw = imgsz // stride
-        box_map = np.asarray(outputs[3 * i], dtype=np.float32)
-        cls_map = np.asarray(outputs[3 * i + 1], dtype=np.float32)
-        kpt_map = np.asarray(outputs[3 * i + 2], dtype=np.float32)
-        if box_map.shape != (1, 4 * REG_MAX, hw, hw):
-            raise ValueError(f'Pose box output[{3 * i}] shape {box_map.shape} != (1, 64, {hw}, {hw})')
-        if cls_map.shape != (1, 1, hw, hw):
-            raise ValueError(f'Pose cls output[{3 * i + 1}] shape {cls_map.shape} != (1, 1, {hw}, {hw})')
-        if kpt_map.shape != (1, 51, hw, hw):
-            raise ValueError(f'Pose kpt output[{3 * i + 2}] shape {kpt_map.shape} != (1, 51, {hw}, {hw})')
+    for stride, box_raw, cls_raw, kpt_raw in validated:
+        cls_map = cls_raw if cls_raw.dtype == np.float32 else cls_raw.astype(np.float32)
         scores_grid = cls_map[0, 0]
+        if float(scores_grid.max()) < conf_thr:
+            continue
         ys, xs = np.where(scores_grid >= conf_thr)
         if len(xs) == 0:
             continue
+        box_map = box_raw if box_raw.dtype == np.float32 else box_raw.astype(np.float32)
+        kpt_map = kpt_raw if kpt_raw.dtype == np.float32 else kpt_raw.astype(np.float32)
         boxes_parts.append(_decode_scale_boxes(box_map, xs, ys, stride))
         scores_parts.append(scores_grid[ys, xs].astype(np.float32))
         kpts_parts.append(kpt_map[0].transpose(1, 2, 0)[ys, xs].astype(np.float32))

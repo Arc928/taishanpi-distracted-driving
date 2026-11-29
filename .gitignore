@@ -39,3 +39,6 @@ transfer/
 
 # 仓库根目录 Ultralytics 默认输出残留（不影响 yolo_phone/runs/）
 /runs/
+
+# 板端编译生成的共享库
+*.so

@@ -31,9 +31,16 @@ def main() -> int:
     copies = [
         (HERE / 'board' / 'engine.py', out_dir / 'engine.py', False),
         (HERE / 'board' / 'run_board.py', out_dir / 'run_board.py', True),
+        (HERE / 'board' / 'benchmark_board.py', out_dir / 'benchmark_board.py', True),
+        (HERE / 'board' / 'rknn_zc.py', out_dir / 'rknn_zc.py', False),
+        (HERE / 'board' / 'build_rknn_zc.sh', out_dir / 'build_rknn_zc.sh', True),
         (HERE / 'board' / 'check_board.sh', out_dir / 'check_board.sh', True),
         (HERE / 'board' / 'setup_debian13.sh', out_dir / 'setup_debian13.sh', True),
+        (HERE / 'board' / 'tune_npu.sh', out_dir / 'tune_npu.sh', True),
         (HERE / 'board' / 'BOARD_README.md', out_dir / 'BOARD_README.md', False),
+        (HERE / 'board' / 'csrc' / 'rknn_api.h', out_dir / 'csrc' / 'rknn_api.h', False),
+        (HERE / 'board' / 'csrc' / 'rknn_zc.h', out_dir / 'csrc' / 'rknn_zc.h', False),
+        (HERE / 'board' / 'csrc' / 'rknn_zc.c', out_dir / 'csrc' / 'rknn_zc.c', False),
         (HERE / 'rknn_postprocess.py', out_dir / 'rknn_postprocess.py', False),
         (HERE / 'temporal.py', out_dir / 'temporal.py', False),
         (BASE / 'core' / 'scenario_c.py', out_dir / 'scenario_c.py', False),
@@ -41,6 +48,7 @@ def main() -> int:
     for src, dst, executable in copies:
         if not src.is_file():
             raise FileNotFoundError(f'Missing source file: {src}')
+        dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
         if executable:
             dst.chmod(0o755)

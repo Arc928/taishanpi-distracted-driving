@@ -15,10 +15,15 @@ from urllib.parse import urlsplit
 import cv2
 
 _HERE = Path(__file__).resolve().parent
-if str(_HERE) not in sys.path:
-    sys.path.insert(0, str(_HERE))
-
-from engine import ScenarioCBoardEngine, draw_overlay  # noqa: E402
+if (_HERE / 'rknn_postprocess.py').is_file():
+    if str(_HERE) not in sys.path:
+        sys.path.insert(0, str(_HERE))
+    from engine import ScenarioCBoardEngine, draw_overlay  # noqa: E402
+else:
+    _BASE = _HERE.parent.parent
+    if str(_BASE) not in sys.path:
+        sys.path.insert(0, str(_BASE))
+    from deploy_rknn.board.engine import ScenarioCBoardEngine, draw_overlay  # noqa: E402
 
 IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.bmp', '.webp'}
 
@@ -127,8 +132,125 @@ setInterval(poll, 400);
 """
 
 
+class LatestFrameGrabber:
+    """Background camera grabber that keeps only the freshest frame and reconnects on drop."""
+
+    def __init__(
+        self,
+        cap_factory,
+        reconnect_failures: int = 15,
+        reconnect_delay_s: float = 0.5,
+    ) -> None:
+        if reconnect_failures < 1:
+            raise ValueError(f'reconnect_failures must be >= 1, got {reconnect_failures}')
+        self._cap_factory = cap_factory
+        self._reconnect_failures = int(reconnect_failures)
+        self._reconnect_delay_s = float(reconnect_delay_s)
+        self._cond = threading.Condition()
+        self._stop_event = threading.Event()
+        self._cap = self._cap_factory()
+        self._latest_seq = 0
+        self._latest_frame = None
+        self._latest_ts = 0.0
+        self._unread = False
+        self._captured_frames = 0
+        self._dropped_frames = 0
+        self._reconnect_count = 0
+        self._last_error: str | None = None
+        self._thread = threading.Thread(target=self._run, name='LatestFrameGrabber', daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        consec_fail = 0
+        while not self._stop_event.is_set():
+            cap = self._cap
+            if cap is None:
+                try:
+                    cap = self._cap_factory()
+                    self._cap = cap
+                    consec_fail = 0
+                    with self._cond:
+                        self._reconnect_count += 1
+                        self._last_error = None
+                except Exception as exc:
+                    with self._cond:
+                        self._last_error = str(exc)
+                    self._stop_event.wait(self._reconnect_delay_s)
+                    continue
+
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                consec_fail += 1
+                if consec_fail >= self._reconnect_failures:
+                    try:
+                        cap.release()
+                    except Exception:
+                        pass
+                    self._cap = None
+                    consec_fail = 0
+                    self._stop_event.wait(self._reconnect_delay_s)
+                else:
+                    self._stop_event.wait(0.005)
+                continue
+
+            consec_fail = 0
+            ts = time.perf_counter()
+            with self._cond:
+                if self._unread:
+                    self._dropped_frames += 1
+                self._latest_seq += 1
+                self._latest_frame = frame
+                self._latest_ts = ts
+                self._unread = True
+                self._captured_frames += 1
+                self._cond.notify_all()
+
+    def get_latest(self, last_seq: int, timeout: float = 1.0):
+        """Wait for a frame newer than last_seq; returns (seq, frame, captured_ts)."""
+        deadline = time.perf_counter() + max(0.0, float(timeout))
+        with self._cond:
+            while not self._stop_event.is_set() and self._latest_seq == last_seq:
+                remaining = deadline - time.perf_counter()
+                if remaining <= 0.0:
+                    break
+                self._cond.wait(timeout=remaining)
+            if self._latest_seq == last_seq or self._latest_frame is None:
+                return last_seq, None, 0.0
+            self._unread = False
+            return self._latest_seq, self._latest_frame, self._latest_ts
+
+    def stats(self) -> dict:
+        with self._cond:
+            return {
+                'captured_frames': self._captured_frames,
+                'dropped_frames': self._dropped_frames,
+                'reconnect_count': self._reconnect_count,
+                'last_error': self._last_error,
+            }
+
+    def stop(self) -> None:
+        self._stop_event.set()
+        with self._cond:
+            self._cond.notify_all()
+        self._thread.join(timeout=2.0)
+        cap = self._cap
+        self._cap = None
+        if cap is not None:
+            try:
+                cap.release()
+            except Exception:
+                pass
+
+
 class BoardStreamState:
-    def __init__(self, engine: ScenarioCBoardEngine, show_pose: bool = False) -> None:
+    def __init__(
+        self,
+        engine: ScenarioCBoardEngine,
+        show_pose: bool = False,
+        cv_threads: int = 2,
+        web_fps: float = 15.0,
+        no_async: bool = False,
+    ) -> None:
         self.engine = engine
         self.lock = threading.Lock()
         self.cond = threading.Condition(self.lock)
@@ -136,13 +258,42 @@ class BoardStreamState:
         self.require_wrist = engine.require_wrist
         self.show_pose = bool(show_pose)
         self.pose_interval = engine.pose_interval
+        self.cv_threads = int(cv_threads)
+        self.web_fps = float(web_fps)
+        self.no_async = bool(no_async)
         self.latest_jpeg: bytes | None = None
         self.frame_seq = 0
+        self.jpeg_seq = 0
+        self.encoded_frames = 0
+        self.last_encode_ms = 0.0
+        self.active_streams = 0
         self.latest_status: dict = {'ready': True, 'frame_seq': 0}
 
     def get_params(self) -> tuple[float, bool, bool, int]:
         with self.lock:
             return self.conf_thr, self.require_wrist, self.show_pose, self.pose_interval
+
+    def register_stream(self) -> int:
+        with self.lock:
+            self.active_streams += 1
+            return self.active_streams
+
+    def unregister_stream(self) -> int:
+        with self.lock:
+            self.active_streams = max(0, self.active_streams - 1)
+            return self.active_streams
+
+    def has_stream_clients(self) -> bool:
+        with self.lock:
+            return self.active_streams > 0
+
+    def stream_stats(self) -> dict:
+        with self.lock:
+            return {
+                'active_streams': self.active_streams,
+                'encoded_frames': self.encoded_frames,
+                'encode_ms': self.last_encode_ms,
+            }
 
     def update_config(self, payload: dict) -> dict:
         with self.lock:
@@ -172,13 +323,152 @@ class BoardStreamState:
                 'pose_interval': self.pose_interval,
             }
 
-    def publish(self, jpeg_bytes: bytes, status: dict) -> None:
-        with self.cond:
-            self.latest_jpeg = jpeg_bytes
+    def update_status(self, status: dict) -> None:
+        with self.lock:
             self.frame_seq += 1
             status['frame_seq'] = self.frame_seq
             self.latest_status = status
+
+    def publish_jpeg(self, jpeg_bytes: bytes, encode_ms: float = 0.0) -> None:
+        with self.cond:
+            self.latest_jpeg = jpeg_bytes
+            self.jpeg_seq += 1
+            self.encoded_frames += 1
+            self.last_encode_ms = round(float(encode_ms), 2)
             self.cond.notify_all()
+
+    def publish(self, jpeg_bytes: bytes, status: dict, encode_ms: float = 0.0) -> None:
+        with self.cond:
+            self.frame_seq += 1
+            status['frame_seq'] = self.frame_seq
+            self.latest_status = status
+            self.latest_jpeg = jpeg_bytes
+            self.jpeg_seq += 1
+            self.encoded_frames += 1
+            self.last_encode_ms = round(float(encode_ms), 2)
+            self.cond.notify_all()
+
+
+class AsyncMjpegEncoder:
+    """Background overlay renderer and JPEG encoder decoupled from inference."""
+
+    def __init__(
+        self,
+        state: BoardStreamState,
+        max_fps: float = 15.0,
+        jpeg_quality: int = 80,
+    ) -> None:
+        self._state = state
+        self._min_interval = (1.0 / float(max_fps)) if max_fps > 0 else 0.0
+        self._jpeg_quality = int(jpeg_quality)
+        self._cond = threading.Condition()
+        self._stop = False
+        self._pending = None
+        self._last_encode_done = 0.0
+        self._thread = threading.Thread(target=self._run, name='AsyncMjpegEncoder', daemon=True)
+        self._thread.start()
+
+    def submit(self, frame, result: dict, show_pose: bool, fps: float | None) -> None:
+        with self._cond:
+            if self._stop:
+                return
+            self._pending = (frame, result, bool(show_pose), fps)
+            self._cond.notify_all()
+
+    def _run(self) -> None:
+        while True:
+            with self._cond:
+                while not self._stop and self._pending is None:
+                    self._cond.wait(timeout=0.5)
+                if self._stop and self._pending is None:
+                    return
+                job = self._pending
+                self._pending = None
+            if job is None:
+                continue
+            if self._min_interval > 0.0 and self._last_encode_done > 0.0:
+                elapsed = time.perf_counter() - self._last_encode_done
+                if elapsed < self._min_interval:
+                    with self._cond:
+                        if not self._stop:
+                            self._cond.wait(timeout=min(self._min_interval - elapsed, 0.25))
+                        if self._stop and self._pending is None:
+                            return
+                        if self._pending is not None:
+                            job = self._pending
+                            self._pending = None
+            frame, result, show_pose, fps = job
+            t0 = time.perf_counter()
+            annotated = draw_overlay(frame, result, show_pose=show_pose, fps=fps)
+            ok_jpg, jpg = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), self._jpeg_quality])
+            enc_ms = (time.perf_counter() - t0) * 1000.0
+            self._last_encode_done = time.perf_counter()
+            if ok_jpg:
+                self._state.publish_jpeg(jpg.tobytes(), encode_ms=enc_ms)
+
+    def stop(self) -> None:
+        with self._cond:
+            self._stop = True
+            self._pending = None
+            self._cond.notify_all()
+        self._thread.join(timeout=2.0)
+
+
+class _TelemetrySampler:
+    """Sample RK3566 thermal/NPU frequency and process RSS at most once per interval."""
+
+    def __init__(self, interval_s: float = 2.0) -> None:
+        self._interval_s = float(interval_s)
+        self._last_ts = -1e9
+        self._cached: dict = {}
+
+    def read(self) -> dict:
+        now = time.monotonic()
+        if now - self._last_ts < self._interval_s:
+            return dict(self._cached)
+        self._last_ts = now
+        info: dict = {}
+        for zp in (
+            Path('/sys/class/thermal/thermal_zone0/temp'),
+            Path('/sys/class/thermal/thermal_zone1/temp'),
+        ):
+            if zp.is_file():
+                try:
+                    val = int(zp.read_text(encoding='utf-8').strip())
+                    info['soc_temp_c'] = round(val / 1000.0 if val > 1000 else float(val), 1)
+                    break
+                except Exception:
+                    pass
+        devfreq_root = Path('/sys/class/devfreq')
+        if devfreq_root.is_dir():
+            npu_dirs = sorted(
+                list(devfreq_root.glob('*fde40000*')) + list(devfreq_root.glob('*npu*'))
+            )
+            for d in npu_dirs:
+                if not d.is_dir():
+                    continue
+                try:
+                    cur_p = d / 'cur_freq'
+                    gov_p = d / 'governor'
+                    if cur_p.is_file():
+                        info['npu_freq_mhz'] = round(int(cur_p.read_text(encoding='utf-8').strip()) / 1e6, 1)
+                    if gov_p.is_file():
+                        info['npu_governor'] = gov_p.read_text(encoding='utf-8').strip()
+                    break
+                except Exception:
+                    pass
+        status_p = Path('/proc/self/status')
+        if status_p.is_file():
+            try:
+                for line in status_p.read_text(encoding='utf-8').splitlines():
+                    if line.startswith('VmRSS:'):
+                        kb = int(line.split()[1])
+                        info['rss_mib'] = round(kb / 1024.0, 1)
+                        break
+            except Exception:
+                pass
+        self._cached = info
+        return dict(info)
 
 
 def _make_handler(state: BoardStreamState):
@@ -201,6 +491,7 @@ def _make_handler(state: BoardStreamState):
                 return
             if path == '/health':
                 conf_thr, require_wrist, show_pose, pose_interval = state.get_params()
+                stream_info = state.stream_stats()
                 data = {
                     'ready': True,
                     'backend': state.engine.backend,
@@ -210,6 +501,10 @@ def _make_handler(state: BoardStreamState):
                     'require_wrist': require_wrist,
                     'show_pose': show_pose,
                     'pose_interval': pose_interval,
+                    'cv_threads': state.cv_threads,
+                    'web_fps': state.web_fps,
+                    'no_async': state.no_async,
+                    'active_streams': stream_info['active_streams'],
                 }
                 self._send(200, json.dumps(data, ensure_ascii=False).encode('utf-8'), 'application/json; charset=utf-8')
                 return
@@ -223,22 +518,25 @@ def _make_handler(state: BoardStreamState):
                 self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
                 self.send_header('Cache-Control', 'no-store')
                 self.end_headers()
+                state.register_stream()
                 last_seq = -1
                 try:
                     while True:
                         with state.cond:
-                            if state.frame_seq == last_seq:
+                            if state.jpeg_seq == last_seq:
                                 state.cond.wait(timeout=1.0)
-                            if state.latest_jpeg is None or state.frame_seq == last_seq:
+                            if state.latest_jpeg is None or state.jpeg_seq == last_seq:
                                 continue
                             jpg = state.latest_jpeg
-                            last_seq = state.frame_seq
+                            last_seq = state.jpeg_seq
                         header = (
                             f'--frame\r\nContent-Type: image/jpeg\r\nContent-Length: {len(jpg)}\r\n\r\n'
                         ).encode('ascii')
                         self.wfile.write(header + jpg + b'\r\n')
                 except (BrokenPipeError, ConnectionResetError):
                     return
+                finally:
+                    state.unregister_stream()
                 return
             self._send(404, b'{"error":"not found"}', 'application/json')
 
@@ -260,12 +558,17 @@ def _make_handler(state: BoardStreamState):
     return Handler
 
 
-def _open_capture(source: str, width: int, height: int, fps: int) -> cv2.VideoCapture:
+def _open_capture(source: str, width: int, height: int, fps: int, fourcc: str = '') -> cv2.VideoCapture:
     src: int | str = int(source) if source.isdigit() else source
     cap = cv2.VideoCapture(src)
     if not cap.isOpened():
         raise RuntimeError(f'Cannot open camera/video source: {source}')
     if source.isdigit() or source.startswith('/dev/video'):
+        if fourcc:
+            code = fourcc.strip().upper()
+            if len(code) != 4:
+                raise ValueError(f'--fourcc must be 4 characters (e.g. MJPG or YUYV), got {fourcc!r}')
+            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*code))
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
         cap.set(cv2.CAP_PROP_FPS, fps)
@@ -300,11 +603,13 @@ def main() -> int:
             'yolo11n_pose_rknn.onnx',
         ),
     )
-    parser.add_argument('--backend', choices=['auto', 'rknn', 'onnx'], default='auto')
+    parser.add_argument('--backend', choices=['auto', 'rknn_zc', 'rknn', 'onnx'], default='auto')
     parser.add_argument('--source', default='0', help='Camera index/device, video file, image file, or image dir')
     parser.add_argument('--width', type=int, default=640)
     parser.add_argument('--height', type=int, default=480)
     parser.add_argument('--fps', type=int, default=30)
+    parser.add_argument('--fourcc', default='', help='Optional V4L2 FOURCC pixel format (e.g. MJPG, YUYV)')
+    parser.add_argument('--cv-threads', type=int, default=2, help='OpenCV worker threads (0 leaves default)')
     parser.add_argument('--conf', type=float, default=0.40)
     parser.add_argument('--pose-conf', type=float, default=0.25)
     parser.add_argument('--iou', type=float, default=0.50)
@@ -316,16 +621,28 @@ def main() -> int:
         default=3,
         help='Run pose NPU every N consecutive phone frames in camera/video mode (1 = every frame)',
     )
+    parser.add_argument(
+        '--pose-refresh-dist',
+        type=float,
+        default=0.75,
+        help='Force immediate pose refresh if phone center moves > ratio * head_scale (0 disables)',
+    )
     parser.add_argument('--window', type=int, default=8)
     parser.add_argument('--trigger-ratio', type=float, default=0.5)
     parser.add_argument('--release-ratio', type=float, default=0.25)
     parser.add_argument('--min-hits', type=int, default=3)
     parser.add_argument('--web-host', default='0.0.0.0')
     parser.add_argument('--web-port', type=int, default=8080, help='0 disables HTTP MJPEG preview server')
+    parser.add_argument('--web-fps', type=float, default=15.0, help='Max MJPEG encode FPS when clients watch (0=unlimited)')
+    parser.add_argument('--jpeg-quality', type=int, default=80)
+    parser.add_argument('--no-async', action='store_true', help='Disable threaded camera grabber and async MJPEG encoding')
     parser.add_argument('--display', action='store_true', help='Show local HDMI OpenCV window')
     parser.add_argument('--save-dir', type=Path, default=None, help='Optional directory to save annotated frames')
     parser.add_argument('--max-frames', type=int, default=0, help='Stop after N frames (0 = run until EOF/Ctrl-C)')
     args = parser.parse_args()
+
+    if args.cv_threads > 0:
+        cv2.setNumThreads(args.cv_threads)
 
     engine = ScenarioCBoardEngine(
         phone_model_path=args.phone_model,
@@ -336,6 +653,7 @@ def main() -> int:
         nms_iou=args.iou,
         require_wrist=args.require_wrist,
         pose_interval=args.pose_interval,
+        pose_refresh_dist_ratio=args.pose_refresh_dist,
         window_size=args.window,
         trigger_ratio=args.trigger_ratio,
         release_ratio=args.release_ratio,
@@ -343,16 +661,26 @@ def main() -> int:
     )
     print(
         f'Engine ready: backend={engine.backend} phone={engine.phone_model_path.name} '
-        f'pose={engine.pose_model_path.name} conf={engine.conf_thr} pose_interval={engine.pose_interval}',
+        f'pose={engine.pose_model_path.name} conf={engine.conf_thr} '
+        f'pose_interval={engine.pose_interval} async={not args.no_async} cv_threads={args.cv_threads}',
         flush=True,
     )
 
-    state = BoardStreamState(engine, show_pose=args.show_pose)
+    state = BoardStreamState(
+        engine,
+        show_pose=args.show_pose,
+        cv_threads=args.cv_threads,
+        web_fps=args.web_fps,
+        no_async=args.no_async,
+    )
     httpd = None
+    encoder = None
     if args.web_port > 0:
         httpd = ThreadingHTTPServer((args.web_host, args.web_port), _make_handler(state))
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         print(f'Web preview listening on http://{args.web_host}:{args.web_port}', flush=True)
+        if not args.no_async:
+            encoder = AsyncMjpegEncoder(state, max_fps=args.web_fps, jpeg_quality=args.jpeg_quality)
 
     stop_requested = False
 
@@ -368,6 +696,8 @@ def main() -> int:
 
     src_path = Path(args.source)
     is_image_mode = src_path.is_dir() or (src_path.is_file() and src_path.suffix.lower() in IMAGE_EXTS)
+    is_camera = (not is_image_mode) and (args.source.isdigit() or args.source.startswith('/dev/video'))
+    telemetry = _TelemetrySampler(interval_s=2.0)
 
     try:
         if is_image_mode:
@@ -396,12 +726,23 @@ def main() -> int:
                     use_pose_cache=(not src_path.is_dir()),
                     pose_interval=pose_interval,
                 )
-                annotated = draw_overlay(bgr, res, show_pose=show_pose)
-                ok, jpg = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
-                if ok:
-                    state.publish(jpg.tobytes(), res)
-                if args.save_dir:
-                    cv2.imwrite(str(args.save_dir / f'{img_p.stem}.jpg'), annotated)
+                need_preview = (args.web_port > 0) and (not src_path.is_dir() or state.has_stream_clients())
+                if args.save_dir or need_preview:
+                    annotated = draw_overlay(bgr, res, show_pose=show_pose)
+                    if args.save_dir:
+                        cv2.imwrite(str(args.save_dir / f'{img_p.stem}.jpg'), annotated)
+                    if need_preview:
+                        t_enc0 = time.perf_counter()
+                        ok, jpg = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), args.jpeg_quality])
+                        enc_ms = (time.perf_counter() - t_enc0) * 1000.0
+                        if ok:
+                            state.publish(jpg.tobytes(), res, encode_ms=enc_ms)
+                        else:
+                            state.update_status(res)
+                    else:
+                        state.update_status(res)
+                else:
+                    state.update_status(res)
                 labels = [d['class_name'] for d in res['detections']]
                 summary_rows.append({'image': img_p.name, 'labels': labels, 'timing_ms': res['timing_ms']})
                 print(
@@ -415,16 +756,36 @@ def main() -> int:
                     encoding='utf-8',
                 )
         else:
-            cap = _open_capture(args.source, args.width, args.height, args.fps)
+            use_async_capture = is_camera and (not args.no_async)
+            grabber = (
+                LatestFrameGrabber(
+                    lambda: _open_capture(args.source, args.width, args.height, args.fps, fourcc=args.fourcc)
+                )
+                if use_async_capture
+                else None
+            )
+            cap = None if use_async_capture else _open_capture(
+                args.source, args.width, args.height, args.fps, fourcc=args.fourcc
+            )
             frame_count = 0
             ema_fps = 0.0
+            last_seq = 0
             last_log = time.perf_counter()
+            loop_prev = time.perf_counter()
             try:
                 while not stop_requested:
-                    ok_read, frame = cap.read()
-                    if not ok_read or frame is None:
-                        break
-                    t0 = time.perf_counter()
+                    t_wait0 = time.perf_counter()
+                    if grabber is not None:
+                        seq, frame, _ = grabber.get_latest(last_seq, timeout=1.0)
+                        if frame is None:
+                            continue
+                        last_seq = seq
+                    else:
+                        ok_read, frame = cap.read()
+                        if not ok_read or frame is None:
+                            break
+                    capture_wait_ms = (time.perf_counter() - t_wait0) * 1000.0
+
                     conf_thr, req_wrist, show_pose, pose_interval = state.get_params()
                     res = engine.infer_frame(
                         frame,
@@ -434,20 +795,65 @@ def main() -> int:
                         use_pose_cache=True,
                         pose_interval=pose_interval,
                     )
-                    inst_fps = 1.0 / max(1e-4, time.perf_counter() - t0)
+                    now_loop = time.perf_counter()
+                    inst_fps = 1.0 / max(1e-4, now_loop - loop_prev)
+                    loop_prev = now_loop
                     ema_fps = inst_fps if ema_fps == 0.0 else (0.85 * ema_fps + 0.15 * inst_fps)
 
-                    annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps)
-                    ok_jpg, jpg = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
+                    stream_stats = state.stream_stats()
+                    grab_stats = grabber.stats() if grabber is not None else {}
                     res['fps'] = round(ema_fps, 1)
-                    if ok_jpg:
-                        state.publish(jpg.tobytes(), res)
-                    if args.save_dir:
-                        cv2.imwrite(str(args.save_dir / f'frame_{frame_count:06d}.jpg'), annotated)
-                    if args.display:
-                        cv2.imshow('TaishanPi Scenario C', annotated)
-                        if cv2.waitKey(1) & 0xFF == 27:
-                            break
+                    res['pipeline'] = {
+                        'async_capture': use_async_capture,
+                        'async_encode': encoder is not None,
+                        'capture_wait_ms': round(capture_wait_ms, 2),
+                        'active_streams': stream_stats['active_streams'],
+                        'encoded_frames': stream_stats['encoded_frames'],
+                        'encode_ms': stream_stats['encode_ms'],
+                        'captured_frames': grab_stats.get('captured_frames', frame_count + 1),
+                        'dropped_frames': grab_stats.get('dropped_frames', 0),
+                        'reconnect_count': grab_stats.get('reconnect_count', 0),
+                    }
+                    board_info = telemetry.read()
+                    if board_info:
+                        res['board'] = board_info
+
+                    need_local = bool(args.save_dir or args.display)
+                    need_preview = (args.web_port > 0) and (stream_stats['active_streams'] > 0)
+                    if need_local:
+                        annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps)
+                        if args.save_dir:
+                            cv2.imwrite(str(args.save_dir / f'frame_{frame_count:06d}.jpg'), annotated)
+                        if args.display:
+                            cv2.imshow('TaishanPi Scenario C', annotated)
+                            if cv2.waitKey(1) & 0xFF == 27:
+                                break
+                        if need_preview:
+                            t_enc0 = time.perf_counter()
+                            ok_jpg, jpg = cv2.imencode(
+                                '.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), args.jpeg_quality]
+                            )
+                            enc_ms = (time.perf_counter() - t_enc0) * 1000.0
+                            if ok_jpg:
+                                state.publish(jpg.tobytes(), res, encode_ms=enc_ms)
+                            else:
+                                state.update_status(res)
+                        else:
+                            state.update_status(res)
+                    else:
+                        state.update_status(res)
+                        if need_preview:
+                            if encoder is not None:
+                                encoder.submit(frame, res, show_pose=show_pose, fps=ema_fps)
+                            else:
+                                t_enc0 = time.perf_counter()
+                                annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps)
+                                ok_jpg, jpg = cv2.imencode(
+                                    '.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), args.jpeg_quality]
+                                )
+                                enc_ms = (time.perf_counter() - t_enc0) * 1000.0
+                                if ok_jpg:
+                                    state.publish_jpeg(jpg.tobytes(), encode_ms=enc_ms)
 
                     frame_count += 1
                     now = time.perf_counter()
@@ -457,16 +863,22 @@ def main() -> int:
                             f"frame={frame_count} fps={ema_fps:.1f} "
                             f"alert={res['temporal']['label'] or 'safe'} "
                             f"hits={res['temporal']['hit_count']}/{res['temporal']['window_size']} "
-                            f"total={res['timing_ms']['total_ms']}ms",
+                            f"total={res['timing_ms']['total_ms']}ms "
+                            f"drops={res['pipeline']['dropped_frames']} streams={stream_stats['active_streams']}",
                             flush=True,
                         )
                     if args.max_frames > 0 and frame_count >= args.max_frames:
                         break
             finally:
-                cap.release()
+                if grabber is not None:
+                    grabber.stop()
+                if cap is not None:
+                    cap.release()
                 if args.display:
                     cv2.destroyAllWindows()
     finally:
+        if encoder is not None:
+            encoder.stop()
         if httpd is not None:
             httpd.shutdown()
             httpd.server_close()
