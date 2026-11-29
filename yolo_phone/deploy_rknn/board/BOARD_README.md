@@ -36,11 +36,44 @@ Debian 13（Python 3.13）及 Armbian 社区版（Python 3.14）默认 Python �
 
 ## 4. 启动实时检测
 
-### 摄像头 + 局域网网页预览（推荐，默认 `--pose-interval 3` 姿态跳帧缓存）
+### 摄像头 + 局域网网页预览（推荐，三线程异步流水线 + 按需编码）
 ```bash
-.venv_board/bin/python run_board.py --source /dev/video0 --width 640 --height 480 --fps 30 --web-port 8080 --show-pose
+.venv_board/bin/python run_board.py \
+  --source /dev/video0 --width 640 --height 480 --fps 30 \
+  --web-port 8080 --web-fps 15 --cv-threads 2 --show-pose
 ```
-然后在同局域网电脑浏览器打开 `http://<泰山派IP>:8080` 即可看实时画面、手机/姿态叠加框、告警状态以及调整阈值、防支架开关与姿态缓存间隔（`1/3/5` 帧）。
+然后在同局域网电脑浏览器打开 `http://<泰山派IP>:8080` 即可看实时画面、手机/姿态叠加框、告警状态、阶段耗时与板载温度/NPU 频率。无人打开 `/stream.mjpg` 时自动跳过 `draw_overlay` 与 JPEG 编码，仅保留推理与告警状态更新。
+
+主要运行时调优参数：
+- `--pose-interval 3`（默认）：连续持机时每 3 帧触发 1 次姿态推理，中间复用缓存；
+- `--pose-refresh-dist 0.75`（默认）：手机中心位移超过 `0.75 * head_scale` 时立即提前刷新姿态缓存，消除举机瞬间延迟；
+- `--backend auto`（默认）：检测到同目录存在 `librknn_zc.so` 时自动选用 `rknn_zc`（C 零拷贝），否则回退 `rknn`（`RKNNLite`）；也可显式传 `--backend rknn` / `rknn_zc` 做 A/B 对比；
+- `--web-fps 15` / `--jpeg-quality 80`：限制网页 MJPEG 编码帧率，避免抢占 NPU 推理线程 CPU；
+- `--cv-threads 2`：控制 OpenCV 线程数；`--fourcc MJPG` 可切换摄像头像素格式；
+- `--no-async`：关闭采集/编码异步线程，退回单线程同步模式，用于 A/B 帧率对比。
+
+### 编译启用 C 零拷贝后端（推荐，`librknn_zc.so`）
+板端若已安装 `gcc`，执行一条命令即可编译 C 零拷贝 DMA 插件 `librknn_zc.so`；编译后 `--backend auto` 会自动优先启用 `rknn_zc`（未编译时自动回退到 `RKNNLite` `rknn`）：
+
+```bash
+./build_rknn_zc.sh
+```
+
+在泰山派 RK3566 实体 NPU 上实测（`phone_v1_rk3566_i8` + `yolo11n_pose_rk3566_hybrid`，`val_smoke` 20 张与 `RKNNLite` 逐框/逐关键点 **20/20 一致**，`max_box_diff=0.0015 px`、`max_kpt_diff=0.00 px`）：
+- **空载 IDLE**：`58.63 ms (17.00 FPS)` → **`46.64 ms (21.41 FPS)`**（+25.9%）
+- **持机每帧姿态 (`--pose-interval 1`)**：`134.31 ms (7.42 FPS)` → **`104.43 ms (9.56 FPS)`**（+28.8%）
+- **持机跳帧缓存 (`--pose-interval 3`)**：`84.08 ms (11.86 FPS)` → **`66.15 ms (15.09 FPS)`**（+27.2%）
+- **进程内存 (`VmRSS`)**：`103.5 MiB` → **`83.7 MiB`**（节省约 `19.8 MiB`）
+
+### NPU 调频与板端基准压测
+```bash
+./tune_npu.sh status       # 查看 NPU 当前频率/调频器与 SoC 温度
+./tune_npu.sh performance  # 锁定 NPU 最高主频（压测推荐）
+./tune_npu.sh ondemand     # 恢复 rknpu_ondemand 动态调频
+
+# 预处理 & 模型逐阶段耗时基准（可用 --backend rknn / rknn_zc 做 A/B 对比）
+.venv_board/bin/python benchmark_board.py --backend auto --iters 60 --output-json bench.json
+```
 
 ### 指定模型文件（例如 Pose 切换全 FP16 备份）
 ```bash

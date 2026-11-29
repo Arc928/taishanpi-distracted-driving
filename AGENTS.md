@@ -745,3 +745,19 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
 - **大体积临时产物清理（释放约 184.42 MiB，移入 `/Users/arc928/.Trash/taishan-cleanup-2026-11-29-b8e07e02` 可恢复）**：清理 `transfer/` 下 RKNN 打包物（`rknn_convert_bundle`、`rknn_pose_hybrid_bundle`、`taishanpi_board_app` 及对应 `.zip`，保留 `transfer/yuAn-windows-phone-v1/` 8 个脚本模板）、`evals/statefarm_eval_targeted_round{3,4}_*/predictions/`（保留 `raw_predictions.json`、`summary.json`、`report.csv` 与 `val_files_sha256.json`）以及全部 `.DS_Store` / `__pycache__`。
 - **文档与版本归档**：同步更新 [yolo_phone/README.md](yolo_phone/README.md)、[SCENARIO_C_PLAN.md](yolo_phone/SCENARIO_C_PLAN.md)、[archive/README.md](yolo_phone/archive/README.md) 与本节记录（按用户确认保留第 23 节板端运维信息原样）；本地分模块提交 `deploy_rknn` 功能与本次文档整理记录。
 - **核验**：全部 58 项单测通过、`deploy_rknn` 7 个 CLI 脚本 `--help` 通过、`yolo_phone/` 软链接 0 失效，清理后无残留 `.DS_Store` / `__pycache__`，运行中的 `local_demo` 服务（PID `40627`）未受影响。
+
+## 25. 2026-11-30 泰山派板端并发流水线与 C 零拷贝推理加速
+
+已完成泰山派板端运行时两层性能优化（均为可独立回退的增量升级，`core/scenario_c.py` 几何规则与网页逻辑保持不变）：
+
+1. **第一层：Python 三线程异步流水线 + 预分配预处理 + 精细打点**：
+   - [rknn_postprocess.py](yolo_phone/deploy_rknn/rknn_postprocess.py)：新增 `LetterboxPreprocessor` 复用预分配连续缓冲并原位写入 RGB（泰山派 Cortex-A55 上 `640×480` 预处理耗时由 `5.83 ms` 降至 `0.63 ms`，最高 `9.3×` 提速），同时通过 `scores_grid.max() < conf_thr` 短路空闲尺度、并将 `nms_xyxy()` 改用 `argsort(kind='stable')` 保持同分网格降序确定性。
+   - [engine.py](yolo_phone/deploy_rknn/board/engine.py)：`ScenarioCBoardEngine` 接入 `LetterboxPreprocessor`，新增手机中心位移突变提前刷新姿态缓存（`pose_refresh_dist_ratio=0.75`）及逐阶段 `timing_ms`（`prep_ms`、`phone_ms`、`phone_post_ms`、`pose_ms`、`pose_post_ms`、`logic_ms`、`post_ms`、`total_ms`）。
+   - [run_board.py](yolo_phone/deploy_rknn/board/run_board.py)：拆分为 `LatestFrameGrabber`（最新帧采集 + 断流自动重连）、NPU 推理主循环与 `AsyncMjpegEncoder`（无人打开 `/stream.mjpg` 时跳过 `draw_overlay` + JPEG 编码，省掉 Cortex-A55 `7.31 ms/帧`，有人看时异步限帧编码），新增 `--cv-threads 2`、`--web-fps 15`、`--fourcc`、`--pose-refresh-dist`、`--no-async` 与板载温频/RSS 遥测；配套新增 [tune_npu.sh](yolo_phone/deploy_rknn/board/tune_npu.sh) 与 [benchmark_board.py](yolo_phone/deploy_rknn/board/benchmark_board.py)。
+2. **第二层：C 零拷贝 DMA 与原生 INT8/FP16 解码后端（`librknn_zc.so`）**：
+   - 新增 [csrc/rknn_api.h](yolo_phone/deploy_rknn/board/csrc/rknn_api.h)（官方 `v2.3.2`）、[csrc/rknn_zc.h](yolo_phone/deploy_rknn/board/csrc/rknn_zc.h)、[csrc/rknn_zc.c](yolo_phone/deploy_rknn/board/csrc/rknn_zc.c)、[build_rknn_zc.sh](yolo_phone/deploy_rknn/board/build_rknn_zc.sh) 与 [rknn_zc.py](yolo_phone/deploy_rknn/board/rknn_zc.py)，同步纳入 [prepare_board_bundle.py](yolo_phone/deploy_rknn/prepare_board_bundle.py)（共 16 个打包条目）。
+   - 使用 `rknn_create_mem` + `rknn_set_io_mem` 绑定输入/输出 NPU DMA 内存，`LetterboxPreprocessor` 通过 `external_rknn_buf` 直接将 RGB 写入 `phone` 输入 DMA；直接在输出 DMA 上按 `zp/scale` 过滤 `cls_0..2`，仅对命中网格做 DFL 解码，且 `pose` 仅对 NMS 保留人体解码 17×3 关键点（兼容 `INT8`/`FP16`/`FP32`）。板端 `gcc 15.2.0` 零警告编出 `~/taishanpi_board_app/librknn_zc.so`（`71K`），`--backend auto` 自动选用 `rknn_zc`（未编译时回退 `rknn`）。
+3. **泰山派 RK3566 实体 NPU 等价性与 A/B 实测验收**：
+   - `val_smoke` 20 张实测：`rknn_zc` 与 `RKNNLite` 标签 **`20/20` 一致**（`max_box_diff=0.0015 px`、`max_conf_diff=0.000207`、`max_kpt_diff=0.00 px`，相对 FP32 参考 `19/20`）；全 FP16 姿态模型冒烟 `3/3` 一致。
+   - 同机同参数 A/B 基准（`iters=30`，`cv_threads=2`）：空载 `58.63 ms (17.00 FPS)` → **`46.64 ms (21.41 FPS)`**（`+25.9%`，`p95 63.29 → 46.82 ms`）；持机 `pose_interval=1` `134.31 ms (7.42 FPS)` → **`104.43 ms (9.56 FPS)`**（`+28.8%`）；持机 `pose_interval=3` `84.08 ms (11.86 FPS)` → **`66.15 ms (15.09 FPS)`**（`+27.2%`）；进程 `VmRSS` 由 `103.5 MiB` 降至 **`83.7 MiB`**（节省 `19.8 MiB` / `-19.2%`）。
+   - 单元测试新增 6 项后全仓 **`64` 项单测通过**，`prepare_board_bundle.py` 临时打包及独立运行验证通过。

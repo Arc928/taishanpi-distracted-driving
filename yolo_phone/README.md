@@ -3,16 +3,16 @@
 YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，训练与推理尺寸 640。
 数据为 State Farm（车内侧视）+ 3MDAD（侧面/正面）混合，按司机划分，详细约定与历史见根目录 `AGENTS.md`。
 
-## 当前状态（2026-11-29）
+## 当前状态（2026-11-30）
 
 - **本机实测默认方案（场景 C：`phone_v1` + 按需触发 `yolo11n-pose`）**：
   - 手机检测器：`runs/phone_det_v1_20261127_yolo11n/weights/best.pt`（第 74 轮，SHA-256 前缀 `2a5f63b3`，单类 `{0: phone}`），训练集 `data/phone_det_v1_20261127/`（登记 id `phone_det_v1`，`train 11,523 / val 554`）。
   - 姿态与几何规则：`experiments/prototype_scenario_c_20261119/yolo11n-pose.pt`（仅在检出手机帧触发），由 `core/scenario_c.py` 结合驾驶员头部/手腕位置判定 `texting` / `calling`；2026-11-27 方案 A 规则收紧（去头部框虚胖、增加近景大框与正脸中线/眼鼻遮挡否决）将 3MDAD `val` 规则准确率由 `82.1%` 提升至 `95.5%`。
   - 默认阈值 **`0.40`**（严格依据 `phone_det_v1` 554 张 `val` 选定，`score=140`、`3MDAD` 背景误报 `2/99`，见 `experiments/phone_det_v1_20261127/README.md`）。
   - 三基准一次性验收：`external_non_sf` `100/135`（`bg_FP 15/512`，`rule_acc 99.0%`）、`mdad_test` `131/192`（原手机 `150/192`，`bg_FP 3/200`）、`statefarm_eval` `137/188`（`bg_FP 2/264`）。
-- **泰山派 RK3566 端侧实机部署（2026-11-29 完成验收）**：
-  - 工具链位于 `deploy_rknn/`：`phone_v1_rk3566_i8.rknn`（INT8，`4.13 MiB`）+ 按需 `yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化，`4.97 MiB`）+ 时序防抖（`deploy_rknn/temporal.py`）+ 姿态跳帧缓存（默认 `--pose-interval 3`）；
-  - 实机 RK3566 NPU（`librknnrt.so v2.3.2` + `/dev/dri/renderD128`）上 `val_smoke` 端到端一致率 `19/20`（`phone` 命中 `10/10`），30 帧稳态延迟空载 **`17.1 FPS`**（`58.6 ms`）、持机 **`11.8 FPS`**（`84.8 ms`）；接入奥比中光 `Astra Pro Plus` `/dev/video0` 网页预览正常工作（详见 `deploy_rknn/README.md` 与根 `AGENTS.md` 第 23 节）。
+- **泰山派 RK3566 端侧实机部署（2026-11-29 联调上线，2026-11-30 完成并发与 C 零拷贝加速）**：
+  - 工具链位于 `deploy_rknn/`：`phone_v1_rk3566_i8.rknn`（INT8，`4.13 MiB`）+ 按需 `yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化，`4.97 MiB`）+ 时序防抖（`deploy_rknn/temporal.py`）+ 姿态跳帧与位移突变刷新（`--pose-interval 3` / `--pose-refresh-dist 0.75`）；
+  - 运行时采用三线程异步流水线（最新帧采集/断流重连 + 预分配预处理 + 按需异步 MJPEG 编码）与 C 零拷贝 DMA 插件（`board/build_rknn_zc.sh` 编译 `librknn_zc.so` 后 `--backend auto` 自动启用）：`val_smoke` 20 张与 `RKNNLite` **20/20** 一致（`max_box_diff=0.0015 px`、`max_kpt_diff=0.00 px`），实测空载 **`21.41 FPS`**（`46.64 ms`）、持机 `pose_interval=3` **`15.09 FPS`**（`66.15 ms`）、进程内存 **`83.7 MiB`**；接入奥比中光 `Astra Pro Plus` `/dev/video0` 网页预览正常工作（详见 `deploy_rknn/README.md` 与根 `AGENTS.md` 第 23、25 节）。
 - **保留的双类端到端基线（`e78`）**：
   - 当前训练集：`selftrain_multiview_targeted_round3_20261116/`（train 3854 / val 212，登记 id `train_targeted_round3`）。
   - 网站端到端权重：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 `val` 选定），文件 `runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`（SHA-256 前缀 `b9a3dad9`）。

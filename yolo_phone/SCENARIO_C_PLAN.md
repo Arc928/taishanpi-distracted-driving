@@ -4,7 +4,7 @@
 
 ---
 
-## 1. 背景与当前进度（截至 2026-11-29）
+## 1. 背景与当前进度（截至 2026-11-30）
 
 ### 1.1 路线动机与原型验证结论
 - **原有端到端方案瓶颈**：现线上端到端基线第 3 轮 `e78`（双类 `{0: texting, 1: calling}`）在 State Farm（`96/96` + `92/92`）和 3MDAD `test`（`mAP50 0.942`）表现稳定，但跨出这两套固定车内环境后泛化明显下降。
@@ -19,7 +19,7 @@
 - **Phase 2（已完成）**：完成 527 张车内手机紧框审核（`phone_tight_review_v1`，留存 `train 420 / val 66`），扩充 COCO 困难负样本至 6,000 张并均衡导出 `phone_det_v1`（`train 11,523 / val 554`，防泄漏 0 重合）；RTX 5080 80 轮训练产出 `e74 best.pt`（SHA-256 `2a5f63b3…`，`val` 选定默认阈值 `0.40`），三基准一次性验收均彻底消除域捷径塌陷（详见 `experiments/phone_det_v1_20261127/README.md`）。
 - **Phase 3（已完成）**：
   - 抽取 `core/scenario_c.py`（含零 PyTorch 依赖 `extract_primary_person_from_arrays()`）并完成方案 A 几何规则收紧（`3MDAD val` 规则准确率 `82.1% → 95.5%`）；`config/current.yaml` 保留 `e78` 基线并新增 `default_engine: scenario_c`，`local_demo` 上线双模式实时切换。
-  - 新增 `deploy_rknn/` 工具链与 `tests/test_deploy_rknn.py`（全仓 58 项单测通过）：在 Linux `x86_64`（`rknn-toolkit2==2.3.2`）完成 `phone_v1_rk3566_i8.rknn`（INT8）与 `yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化）编译；配合 `deploy_rknn/temporal.py` 时序防抖与 `--pose-interval 3` 姿态跳帧缓存，在泰山派 RK3566（`librknnrt.so v2.3.2` + `/dev/dri/renderD128` + Astra Pro Plus `/dev/video0`）实测空载 `17.1 FPS`（`58.6 ms`）、持机 `11.8 FPS`（`84.8 ms`）、`val_smoke` 端到端一致 `19/20`（详见 `deploy_rknn/README.md` 与 `AGENTS.md` 第 23 节）。
+  - 新增 `deploy_rknn/` 工具链与 `tests/test_deploy_rknn.py`（全仓 64 项单测通过）：在 Linux `x86_64`（`rknn-toolkit2==2.3.2`）完成 `phone_v1_rk3566_i8.rknn`（INT8）与 `yolo11n_pose_rk3566_hybrid.rknn`（`cv4_head` 混合量化）编译；配合 `deploy_rknn/temporal.py` 时序防抖、`--pose-interval 3` 姿态跳帧与位移刷新、三线程异步采集/编码流水线以及板端 C 零拷贝 `librknn_zc.so`，在泰山派 RK3566（`librknnrt.so v2.3.2` + `/dev/dri/renderD128` + Astra Pro Plus `/dev/video0`）实测空载 **`21.41 FPS`**（`46.64 ms`）、持机 **`15.09 FPS`**（`66.15 ms`）、`VmRSS` `83.7 MiB`，`val_smoke` 与 `RKNNLite` 20/20 一致（相对 FP32 参考 `19/20`，详见 `deploy_rknn/README.md` 与 `AGENTS.md` 第 23、25 节）。
 
 ### 1.3 工程红线（全程严格遵守）
 1. **双轨并行，不破坏基线**：保留原有 `{0: texting, 1: calling}` 数据集、`config/current.yaml`（线上 `e78`，`b9a3dad9…`）及既有行为模型评估脚本；场景 C 单独建数据集、实验与权重。
@@ -145,7 +145,7 @@
 - [x] 封装 `core/scenario_c.py`（几何判定 + `require_wrist` 手持校验 + 辅助线输出）及 `deploy_rknn/temporal.py` 时序状态机防抖与单测
 - [x] `local_demo` 接入 `e78` / 场景 C 双模式实时对比（默认 `scenario_c`，支持实时切换与辅助线/防支架开关）
 - [x] 完成 `phone_v1`（INT8）+ `yolo11n-pose`（`cv4_head` 混合量化）ONNX→RKNN 转换与 20 张 `val_smoke` 实体 NPU 精度验收（`phone` 10/10、`mean_iou 0.9732`、端到端一致 `19/20`）
-- [x] 泰山派 RK3566 板端实时摄像头（Astra Pro Plus `/dev/video0`）推流联调与帧率验收（空载 `17.1 FPS`、持机 `--pose-interval 3` `11.8 FPS`，`soc-thermal 36°C`）
+- [x] 泰山派 RK3566 板端实时摄像头（Astra Pro Plus `/dev/video0`）推流联调与帧率验收（`RKNNLite` 空载 `17.00 FPS` / 持机 `11.86 FPS`，升级三线程并发 + C 零拷贝 `librknn_zc.so` 后空载 **`21.41 FPS`**、持机 `--pose-interval 3` **`15.09 FPS`**、`VmRSS 83.7 MiB`）
 
 ---
 

@@ -12,7 +12,7 @@
 3. **泰山派 RK3566 Armbian / Debian（板端 NPU 运行时）**
    - [prepare_board_bundle.py](prepare_board_bundle.py)：打包自包含的 `transfer/taishanpi_board_app.zip`。
    - [board/check_board.sh](board/check_board.sh) 与 [board/setup_debian13.sh](board/setup_debian13.sh)：核对 BSP `/dev/rknpu*` 或 6.1 内核 DRM 节点 `/dev/dri/renderD128`（`DRIVER=RKNPU`）与 `librknnrt.so`（`v2.3.2`），并用 `uv` 创建 Python 3.12 独立环境绕开系统默认 Python 3.13/3.14 与 `rknn-toolkit-lite2` 不兼容问题。
-   - [board/engine.py](board/engine.py) 与 [board/run_board.py](board/run_board.py)：默认加载 `phone_v1_rk3566_i8.rknn` + `yolo11n_pose_rk3566_hybrid.rknn`，支持 `rknn`（NPU）与 `onnx`（CPU 冒烟）双后端、摄像头（如 Astra Pro Plus `/dev/video0`）/视频/图片输入、时序防抖、姿态跳帧缓存（默认 `--pose-interval 3`）与局域网 MJPEG 网页预览。
+   - [board/engine.py](board/engine.py) 与 [board/run_board.py](board/run_board.py)：默认加载 `phone_v1_rk3566_i8.rknn` + `yolo11n_pose_rk3566_hybrid.rknn`，采用**三线程异步流水线（最新帧采集 + 断线重连 / NPU 推理 / 按需异步 MJPEG 编码）**、**预分配零分配 letterbox 预处理**与 **手机位移突变刷新姿态缓存（`--pose-refresh-dist 0.75`）**；支持 `rknn_zc`（C `librknnrt` 零拷贝 DMA + INT8/FP16 原地阈值解码，板端运行 [board/build_rknn_zc.sh](board/build_rknn_zc.sh) 编译 [board/csrc/rknn_zc.c](board/csrc/rknn_zc.c) 生成 `librknn_zc.so` 后 `--backend auto` 自动启用，实测空载 `21.41 FPS`、持机 `pose_interval=3` `15.09 FPS`）、`rknn`（`RKNNLite` 回退）与 `onnx`（CPU 冒烟）后端，附带 [board/tune_npu.sh](board/tune_npu.sh) 与 [board/benchmark_board.py](board/benchmark_board.py)。
 
 ## 常用命令
 
