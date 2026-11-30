@@ -1,10 +1,13 @@
 """Unit tests for RKNN split-head decoding, letterbox scaling, temporal debouncer, hybrid cfg, and board engine."""
 import math
+import os
+import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -681,6 +684,40 @@ class DeployRknnTests(unittest.TestCase):
         finally:
             engine.close()
         self.assertTrue(fake_zc.closed)
+
+    def test_board_launch_scripts_and_bundle_packaging(self):
+        deploy_dir = Path(__file__).resolve().parents[1] / 'deploy_rknn'
+        board_service = deploy_dir / 'board' / 'board_service.sh'
+        board_ctl = deploy_dir / 'board_ctl.sh'
+        bundle_script = deploy_dir / 'prepare_board_bundle.py'
+
+        for script in (board_service, board_ctl):
+            self.assertTrue(script.is_file(), f'Missing script: {script}')
+            self.assertTrue(os.access(script, os.X_OK), f'Script not executable: {script}')
+            syntax = subprocess.run(['bash', '-n', str(script)], capture_output=True, text=True, check=False)
+            self.assertEqual(syntax.returncode, 0, f'bash -n failed for {script}: {syntax.stderr}')
+            help_res = subprocess.run(['bash', str(script), '--help'], capture_output=True, text=True, check=False)
+            self.assertEqual(help_res.returncode, 0, f'--help failed for {script}: {help_res.stderr}')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out_dir = Path(tmp) / 'taishanpi_board_app'
+            res = subprocess.run(
+                [sys.executable, str(bundle_script), '--output', str(out_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f'prepare_board_bundle failed: {res.stderr}\n{res.stdout}')
+
+            packaged_script = out_dir / 'board_service.sh'
+            self.assertTrue(packaged_script.is_file())
+            self.assertTrue(os.access(packaged_script, os.X_OK))
+
+            zip_path = out_dir.with_suffix('.zip')
+            self.assertTrue(zip_path.is_file())
+            with zipfile.ZipFile(zip_path, 'r') as zf:
+                self.assertIn('taishanpi_board_app/board_service.sh', zf.namelist())
+                self.assertIsNone(zf.testzip())
 
 
 if __name__ == '__main__':

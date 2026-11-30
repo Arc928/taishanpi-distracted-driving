@@ -31,6 +31,7 @@ def main() -> int:
     copies = [
         (HERE / 'board' / 'engine.py', out_dir / 'engine.py', False),
         (HERE / 'board' / 'run_board.py', out_dir / 'run_board.py', True),
+        (HERE / 'board' / 'board_service.sh', out_dir / 'board_service.sh', True),
         (HERE / 'board' / 'benchmark_board.py', out_dir / 'benchmark_board.py', True),
         (HERE / 'board' / 'rknn_zc.py', out_dir / 'rknn_zc.py', False),
         (HERE / 'board' / 'build_rknn_zc.sh', out_dir / 'build_rknn_zc.sh', True),

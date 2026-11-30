@@ -10,13 +10,21 @@
    - [setup_grok_env.sh](setup_grok_env.sh) 与 [convert_rknn.py](convert_rknn.py)：安装 `rknn-toolkit2==2.3.2`，编译 `phone_v1_rk3566_i8.rknn` 与 `yolo11n_pose_rk3566_{i8,fp16}.rknn`，并与 Mac FP32 参考结果对比掉点。
    - [convert_pose_hybrid.py](convert_pose_hybrid.py)：对 `yolo11n-pose` 执行混合量化（主干与特征融合保持 INT8、关键点 `cv4` 分支保留 FP16），自动在 PC 模拟器对比 `kpt_out` / `cv4_head` / `auto_plus_kpt` 并产出推荐模型 `yolo11n_pose_rk3566_hybrid.rknn`（实测 `cv4_head` 最优）。
 3. **泰山派 RK3566 Armbian / Debian（板端 NPU 运行时）**
-   - [prepare_board_bundle.py](prepare_board_bundle.py)：打包自包含的 `transfer/taishanpi_board_app.zip`。
+   - [prepare_board_bundle.py](prepare_board_bundle.py)：打包自包含的 `transfer/taishanpi_board_app.zip`（含板端一键启停脚本 [board/board_service.sh](board/board_service.sh)）。
+   - [board_ctl.sh](board_ctl.sh)：本机 Mac 通过 SSH 一键启停板端服务（自动同步 `board_service.sh`、启动后等待 `/health` 就绪、支持 `start` / `stop` / `restart` / `status` / `logs -f` / `--open` / `npu`）。
    - [board/check_board.sh](board/check_board.sh) 与 [board/setup_debian13.sh](board/setup_debian13.sh)：核对 BSP `/dev/rknpu*` 或 6.1 内核 DRM 节点 `/dev/dri/renderD128`（`DRIVER=RKNPU`）与 `librknnrt.so`（`v2.3.2`），并用 `uv` 创建 Python 3.12 独立环境绕开系统默认 Python 3.13/3.14 与 `rknn-toolkit-lite2` 不兼容问题。
    - [board/engine.py](board/engine.py) 与 [board/run_board.py](board/run_board.py)：默认加载 `phone_v1_rk3566_i8.rknn` + `yolo11n_pose_rk3566_hybrid.rknn`，采用**三线程异步流水线（最新帧采集 + 断线重连 / NPU 推理 / 按需异步 MJPEG 编码）**、**预分配零分配 letterbox 预处理**与 **手机位移突变刷新姿态缓存（`--pose-refresh-dist 0.75`）**；支持 `rknn_zc`（C `librknnrt` 零拷贝 DMA + INT8/FP16 原地阈值解码，板端运行 [board/build_rknn_zc.sh](board/build_rknn_zc.sh) 编译 [board/csrc/rknn_zc.c](board/csrc/rknn_zc.c) 生成 `librknn_zc.so` 后 `--backend auto` 自动启用，实测空载 `21.41 FPS`、持机 `pose_interval=3` `15.09 FPS`）、`rknn`（`RKNNLite` 回退）与 `onnx`（CPU 冒烟）后端，附带 [board/tune_npu.sh](board/tune_npu.sh) 与 [board/benchmark_board.py](board/benchmark_board.py)。
 
 ## 常用命令
 
 ```bash
+# 0. 本机 Mac 一键启停泰山派板端服务（默认 192.168.2.3）
+./yolo_phone/deploy_rknn/board_ctl.sh            # 一键启动（自动同步脚本并等 /health 就绪）
+./yolo_phone/deploy_rknn/board_ctl.sh --open     # 启动并自动打开监控网页
+./yolo_phone/deploy_rknn/board_ctl.sh status     # 查看状态与温度/NPU 频率
+./yolo_phone/deploy_rknn/board_ctl.sh logs -f    # 实时查看板端日志
+./yolo_phone/deploy_rknn/board_ctl.sh stop       # 停止服务
+
 # 1. 生成 Grok Bot 转换包（以及姿态混合量化补充包）
 ./.venv/bin/python yolo_phone/deploy_rknn/prepare_convert_bundle.py
 ./.venv/bin/python yolo_phone/deploy_rknn/prepare_pose_hybrid_bundle.py

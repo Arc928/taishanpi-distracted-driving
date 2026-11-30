@@ -36,7 +36,17 @@ Debian 13（Python 3.13）及 Armbian 社区版（Python 3.14）默认 Python �
 
 ## 4. 启动实时检测
 
-### 摄像头 + 局域网网页预览（推荐，三线程异步流水线 + 按需编码）
+### 一键后台启停（推荐，免终端阻塞）
+```bash
+./board_service.sh            # 后台启动（默认 /dev/video0、640x480@30、8080 端口、--show-pose）并等待 /health 就绪
+./board_service.sh status     # 查看 PID、推理后端、FPS 与温度/NPU 频率
+./board_service.sh logs -f    # 实时查看日志（logs -n 50 看最近 50 行）
+./board_service.sh restart    # 重启服务
+./board_service.sh stop       # 优雅停止服务并清理 PID 文件
+```
+如需透传额外参数给 `run_board.py`，可使用 `./board_service.sh start -- --conf 0.35`，或覆盖环境变量如 `BOARD_PORT=8081 ./board_service.sh`。
+
+### 摄像头 + 局域网网页预览（手动前台运行，三线程异步流水线 + 按需编码）
 ```bash
 .venv_board/bin/python run_board.py \
   --source /dev/video0 --width 640 --height 480 --fps 30 \
