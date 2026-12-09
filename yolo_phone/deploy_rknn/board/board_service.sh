@@ -190,12 +190,18 @@ with urlopen(f'http://127.0.0.1:{port}/health', timeout=1.5) as resp:
     data = json.load(resp)
 if not data.get('ready'):
     sys.exit(1)
+face_part = ''
+if data.get('has_face_dms'):
+    face_part = (
+        f" face_dms={'on' if data.get('enable_face') else 'paused'}"
+        f"({data.get('face_det_model')}+{data.get('face_lmk_model')}, interval={data.get('face_interval')})"
+    )
 print(
     f"backend={data.get('backend')} "
     f"phone={data.get('phone_model')} "
     f"pose={data.get('pose_model')} "
     f"conf={data.get('conf_thr')} "
-    f"pose_interval={data.get('pose_interval')}"
+    f"pose_interval={data.get('pose_interval')}{face_part}"
 )
 PY
 }
@@ -238,17 +244,36 @@ print(
     f"| pose={health.get('pose_model')} | conf={health.get('conf_thr')} "
     f"| pose_interval={health.get('pose_interval')} | streams={health.get('active_streams')}"
 )
+if health.get('has_face_dms'):
+    print(
+        f"  人脸 DMS: enabled={health.get('enable_face')} | det={health.get('face_det_model')} "
+        f"| lmk={health.get('face_lmk_model')} | face_interval={health.get('face_interval')}"
+    )
 if status:
     temporal = status.get('temporal') or {}
     timing = status.get('timing_ms') or {}
     board = status.get('board') or {}
     pipeline = status.get('pipeline') or {}
     alert_label = temporal.get('label') or 'safe'
+    face_ms = ''
+    if 'face_det_ms' in timing or 'face_lmk_ms' in timing:
+        face_ms = f" (face={timing.get('face_det_ms', 0.0)}+{timing.get('face_lmk_ms', 0.0)}ms)"
     print(
         f"  运行状态: fps={status.get('fps')} | alert={alert_label} "
         f"(active={temporal.get('active')}, hits={temporal.get('hit_count')}/{temporal.get('window_size')}) "
-        f"| total_ms={timing.get('total_ms')} | drops={pipeline.get('dropped_frames')}"
+        f"| total_ms={timing.get('total_ms')}{face_ms} | drops={pipeline.get('dropped_frames')}"
     )
+    if health.get('has_face_dms'):
+        fm = status.get('face_metrics') or {}
+        base = temporal.get('baseline') or {}
+        cal_s = 'OK' if base.get('calibrated') else f"{int(round(100 * float(base.get('progress', 0.0))))}%"
+        if fm:
+            print(
+                f"  人脸指标: cal={cal_s} | EAR={fm.get('ear'):.3f} MAR={fm.get('mar'):.3f} "
+                f"| Yaw={fm.get('yaw_deg'):+.1f} Pitch={fm.get('pitch_deg'):+.1f}"
+            )
+        else:
+            print(f"  人脸指标: cal={cal_s} | face_detected=False")
     if board:
         print(
             f"  硬件遥测: soc_temp={board.get('soc_temp_c')}C | "

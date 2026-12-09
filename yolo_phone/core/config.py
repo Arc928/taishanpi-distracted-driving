@@ -54,6 +54,17 @@ def load(path=CONFIG):
         for key in ('phone_weights', 'pose_weights'):
             if not isinstance(sc[key], dict) or not {'path', 'sha256'} <= set(sc[key]):
                 raise ValueError(f'{path}: scenario_c.{key} 须包含 path 与 sha256')
+    if 'face_dms' in data and data['face_dms'] is not None:
+        fd = data['face_dms']
+        if not isinstance(fd, dict):
+            raise ValueError(f'{path}: face_dms 须为映射')
+        for key in ('face_det_onnx', 'face_lmk_onnx'):
+            if key not in fd or not isinstance(fd[key], dict) or not {'path', 'sha256'} <= set(fd[key]):
+                raise ValueError(f'{path}: face_dms.{key} 须包含 path 与 sha256')
+        if 'face_conf' in fd and not 0.1 <= float(fd['face_conf']) <= 0.95:
+            raise ValueError(f'{path}: face_dms.face_conf 须在 0.1 到 0.95 之间')
+        if 'face_interval' in fd and int(fd['face_interval']) < 1:
+            raise ValueError(f'{path}: face_dms.face_interval 须 >= 1')
     return data
 
 
@@ -126,3 +137,35 @@ def scenario_c_pose_weights(verify=True, path=CONFIG):
 
 def scenario_c_confidence(path=CONFIG):
     return float(_require_scenario_c(path)['confidence'])
+
+
+def face_dms(path=CONFIG):
+    return load(path).get('face_dms')
+
+
+def _require_face_dms(path=CONFIG):
+    fd = face_dms(path)
+    if fd is None:
+        raise ValueError(f'{path}: 未配置 face_dms')
+    return fd
+
+
+def face_dms_enabled(path=CONFIG):
+    fd = face_dms(path)
+    return bool(fd and fd.get('enabled', True))
+
+
+def face_dms_det_onnx(verify=True, path=CONFIG):
+    return _resolve_verified_weights(_require_face_dms(path)['face_det_onnx'], '人脸检测模型', verify=verify)
+
+
+def face_dms_lmk_onnx(verify=True, path=CONFIG):
+    return _resolve_verified_weights(_require_face_dms(path)['face_lmk_onnx'], '人脸关键点模型', verify=verify)
+
+
+def face_dms_conf(path=CONFIG):
+    return float(_require_face_dms(path).get('face_conf', 0.50))
+
+
+def face_dms_interval(path=CONFIG):
+    return int(_require_face_dms(path).get('face_interval', 2))

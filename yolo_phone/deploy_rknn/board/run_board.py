@@ -59,7 +59,14 @@ DASHBOARD_HTML = """<!doctype html>
     <label><input id="wrist" type="checkbox" /> 手持校验（防支架）</label>
     <label><input id="pose" type="checkbox" checked /> 显示姿态辅助线</label>
     <label>姿态间隔 <select id="poseInt"><option value="1">1帧</option><option value="3" selected>3帧</option><option value="5">5帧</option></select></label>
+    <label id="faceWrap"><input id="faceDms" type="checkbox" checked /> 疲劳/转头监测</label>
+    <label id="faceOverlayWrap"><input id="showFace" type="checkbox" checked /> 人脸轮廓</label>
+    <button id="recalibBtn" onclick="recalibrateFace()">重新校准基线</button>
     <button onclick="resetTemporal()">重置状态机</button>
+  </div>
+  <div class="card row" id="dmsRow" style="justify-content:space-between; display:none;">
+    <div id="dmsSummary" style="font-size:13px; color:#d8e3f0;">DMS 初始化中...</div>
+    <div id="dmsAlerts" style="font-size:13px; font-weight:600; color:#8be08e;">SAFE</div>
   </div>
   <div class="card"><pre id="meta">连接中...</pre></div>
 </div>
@@ -69,6 +76,8 @@ const confV = document.getElementById('confv');
 const wristEl = document.getElementById('wrist');
 const poseEl = document.getElementById('pose');
 const poseIntEl = document.getElementById('poseInt');
+const faceDmsEl = document.getElementById('faceDms');
+const showFaceEl = document.getElementById('showFace');
 
 async function pushConfig(extra={}) {
   confV.textContent = Number(confEl.value).toFixed(2);
@@ -80,15 +89,20 @@ async function pushConfig(extra={}) {
       require_wrist: wristEl.checked,
       show_pose: poseEl.checked,
       pose_interval: Number(poseIntEl.value),
+      enable_face: faceDmsEl.checked,
+      show_face: showFaceEl.checked,
       ...extra
     })
   });
 }
 function resetTemporal() { pushConfig({reset_temporal: true}); }
+function recalibrateFace() { pushConfig({recalibrate_face: true}); }
 confEl.addEventListener('change', () => pushConfig());
 wristEl.addEventListener('change', () => pushConfig());
 poseEl.addEventListener('change', () => pushConfig());
 poseIntEl.addEventListener('change', () => pushConfig());
+faceDmsEl.addEventListener('change', () => pushConfig());
+showFaceEl.addEventListener('change', () => pushConfig());
 
 async function init() {
   const r = await fetch('/health');
@@ -97,6 +111,13 @@ async function init() {
   confV.textContent = Number(h.conf_thr).toFixed(2);
   wristEl.checked = !!h.require_wrist;
   poseEl.checked = !!h.show_pose;
+  const hasFace = !!h.has_face_dms;
+  document.getElementById('faceWrap').style.display = hasFace ? 'flex' : 'none';
+  document.getElementById('faceOverlayWrap').style.display = hasFace ? 'flex' : 'none';
+  document.getElementById('recalibBtn').style.display = hasFace ? 'inline-block' : 'none';
+  document.getElementById('dmsRow').style.display = hasFace ? 'flex' : 'none';
+  if (h.enable_face !== undefined) faceDmsEl.checked = !!h.enable_face;
+  if (h.show_face !== undefined) showFaceEl.checked = !!h.show_face;
   if (h.pose_interval !== undefined) {
     const valStr = String(h.pose_interval);
     if (![...poseIntEl.options].some(o => o.value === valStr)) {
@@ -116,10 +137,33 @@ async function poll() {
     const b = document.getElementById('badge');
     if (t.active) {
       b.className = 'badge alert';
-      b.textContent = 'ALERT: ' + (t.label || '').toUpperCase();
+      const labels = (t.active_alerts && t.active_alerts.length) ? t.active_alerts.join(', ') : (t.label || '');
+      b.textContent = 'ALERT: ' + labels.toUpperCase();
     } else {
       b.className = 'badge safe';
       b.textContent = 'SAFE';
+    }
+    if (s.face_dms_enabled || t.baseline) {
+      const fm = s.face_metrics || {};
+      const fat = t.fatigue || {};
+      const dist = t.distraction || {};
+      const base = t.baseline || {};
+      const calTxt = base.calibrated ? '基线已校准' : ('校准中 ' + Math.round((base.progress || 0) * 100) + '%');
+      const earTxt = fm.ear !== undefined ? fm.ear.toFixed(2) : '--';
+      const marTxt = fm.mar !== undefined ? fm.mar.toFixed(2) : '--';
+      const yawTxt = dist.yaw_delta !== null && dist.yaw_delta !== undefined ? (dist.yaw_delta >= 0 ? '+' : '') + dist.yaw_delta.toFixed(0) + '°' : '--';
+      const pitTxt = dist.pitch_delta !== null && dist.pitch_delta !== undefined ? (dist.pitch_delta >= 0 ? '+' : '') + dist.pitch_delta.toFixed(0) + '°' : '--';
+      const perTxt = Math.round((fat.perclos || 0) * 100) + '%';
+      document.getElementById('dmsSummary').textContent =
+        calTxt + ' | EAR ' + earTxt + ' | MAR ' + marTxt + ' | PERCLOS ' + perTxt + ' | ΔYaw ' + yawTxt + ' | ΔPitch ' + pitTxt;
+      const alEl = document.getElementById('dmsAlerts');
+      if (t.active && t.active_alerts && t.active_alerts.length) {
+        alEl.style.color = '#ffb3b3';
+        alEl.textContent = t.active_alerts.join(' / ').toUpperCase();
+      } else {
+        alEl.style.color = '#8be08e';
+        alEl.textContent = '状态正常';
+      }
     }
     document.getElementById('meta').textContent = JSON.stringify(s, null, 2);
   } catch (e) {}
@@ -250,6 +294,8 @@ class BoardStreamState:
         cv_threads: int = 2,
         web_fps: float = 15.0,
         no_async: bool = False,
+        enable_face: bool = True,
+        show_face: bool = True,
     ) -> None:
         self.engine = engine
         self.lock = threading.Lock()
@@ -258,6 +304,9 @@ class BoardStreamState:
         self.require_wrist = engine.require_wrist
         self.show_pose = bool(show_pose)
         self.pose_interval = engine.pose_interval
+        self.enable_face = bool(enable_face and engine.has_face_dms)
+        self.show_face = bool(show_face)
+        self.face_interval = engine.face_interval
         self.cv_threads = int(cv_threads)
         self.web_fps = float(web_fps)
         self.no_async = bool(no_async)
@@ -272,6 +321,10 @@ class BoardStreamState:
     def get_params(self) -> tuple[float, bool, bool, int]:
         with self.lock:
             return self.conf_thr, self.require_wrist, self.show_pose, self.pose_interval
+
+    def get_face_params(self) -> tuple[bool, bool, int]:
+        with self.lock:
+            return self.enable_face, self.show_face, self.face_interval
 
     def register_stream(self) -> int:
         with self.lock:
@@ -313,14 +366,30 @@ class BoardStreamState:
                 if pi != self.pose_interval:
                     self.pose_interval = pi
                     self.engine.reset_pose_cache()
-            if payload.get('reset_temporal'):
-                self.engine.tracker.reset()
-                self.engine.reset_pose_cache()
+            if 'enable_face' in payload:
+                self.enable_face = bool(payload['enable_face']) and self.engine.has_face_dms
+                self.engine.reset_face_cache()
+            if 'show_face' in payload:
+                self.show_face = bool(payload['show_face'])
+            if 'face_interval' in payload:
+                fi = int(payload['face_interval'])
+                if not 1 <= fi <= 15:
+                    raise ValueError('face_interval must be in [1, 15]')
+                if fi != self.face_interval:
+                    self.face_interval = fi
+                    self.engine.reset_face_cache()
+            if payload.get('recalibrate_face'):
+                self.engine.recalibrate_face()
+            elif payload.get('reset_temporal'):
+                self.engine.reset_dms()
             return {
                 'conf_thr': self.conf_thr,
                 'require_wrist': self.require_wrist,
                 'show_pose': self.show_pose,
                 'pose_interval': self.pose_interval,
+                'enable_face': self.enable_face,
+                'show_face': self.show_face,
+                'face_interval': self.face_interval,
             }
 
     def update_status(self, status: dict) -> None:
@@ -368,11 +437,11 @@ class AsyncMjpegEncoder:
         self._thread = threading.Thread(target=self._run, name='AsyncMjpegEncoder', daemon=True)
         self._thread.start()
 
-    def submit(self, frame, result: dict, show_pose: bool, fps: float | None) -> None:
+    def submit(self, frame, result: dict, show_pose: bool, fps: float | None, show_face: bool = True) -> None:
         with self._cond:
             if self._stop:
                 return
-            self._pending = (frame, result, bool(show_pose), fps)
+            self._pending = (frame, result, bool(show_pose), fps, bool(show_face))
             self._cond.notify_all()
 
     def _run(self) -> None:
@@ -397,9 +466,9 @@ class AsyncMjpegEncoder:
                         if self._pending is not None:
                             job = self._pending
                             self._pending = None
-            frame, result, show_pose, fps = job
+            frame, result, show_pose, fps, show_face = job
             t0 = time.perf_counter()
-            annotated = draw_overlay(frame, result, show_pose=show_pose, fps=fps)
+            annotated = draw_overlay(frame, result, show_pose=show_pose, fps=fps, show_face=show_face)
             ok_jpg, jpg = cv2.imencode('.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), self._jpeg_quality])
             enc_ms = (time.perf_counter() - t0) * 1000.0
             self._last_encode_done = time.perf_counter()
@@ -491,16 +560,23 @@ def _make_handler(state: BoardStreamState):
                 return
             if path == '/health':
                 conf_thr, require_wrist, show_pose, pose_interval = state.get_params()
+                enable_face, show_face, face_interval = state.get_face_params()
                 stream_info = state.stream_stats()
                 data = {
                     'ready': True,
                     'backend': state.engine.backend,
                     'phone_model': state.engine.phone_model_path.name,
                     'pose_model': state.engine.pose_model_path.name,
+                    'has_face_dms': state.engine.has_face_dms,
+                    'face_det_model': state.engine.face_det_model_path.name if state.engine.face_det_model_path else None,
+                    'face_lmk_model': state.engine.face_lmk_model_path.name if state.engine.face_lmk_model_path else None,
                     'conf_thr': conf_thr,
                     'require_wrist': require_wrist,
                     'show_pose': show_pose,
                     'pose_interval': pose_interval,
+                    'enable_face': enable_face,
+                    'show_face': show_face,
+                    'face_interval': face_interval,
                     'cv_threads': state.cv_threads,
                     'web_fps': state.web_fps,
                     'no_async': state.no_async,
@@ -584,6 +660,31 @@ def _default_model(models_dir: Path, *candidates: str) -> Path:
     return models_dir / candidates[0]
 
 
+def _resolve_optional_face_models(
+    models_dir: Path,
+    det_arg: Path | None,
+    lmk_arg: Path | None,
+    disabled: bool,
+) -> tuple[Path | None, Path | None]:
+    if disabled:
+        return None, None
+    if det_arg is not None or lmk_arg is not None:
+        if det_arg is None or lmk_arg is None:
+            raise ValueError('Must specify both --face-det-model and --face-lmk-model together')
+        return det_arg, lmk_arg
+    for det_name, lmk_name in (
+        ('retinaface_mobile320_rk3566_i8.rknn', 'landmark_2d106_rk3566_fp16.rknn'),
+        ('retinaface_mobile320_rk3566_fp16.rknn', 'landmark_2d106_rk3566_fp16.rknn'),
+        ('retinaface_mobile320_rk3566_i8.rknn', 'landmark_2d106_rk3566_i8.rknn'),
+        ('RetinaFace_mobile320.onnx', '2d106det.onnx'),
+    ):
+        det_p = models_dir / det_name
+        lmk_p = models_dir / lmk_name
+        if det_p.is_file() and lmk_p.is_file():
+            return det_p, lmk_p
+    return None, None
+
+
 def main() -> int:
     models_dir = _HERE / 'models'
     parser = argparse.ArgumentParser(description=__doc__)
@@ -603,6 +704,22 @@ def main() -> int:
             'yolo11n_pose_rknn.onnx',
         ),
     )
+    parser.add_argument(
+        '--face-det-model',
+        type=Path,
+        default=None,
+        help='Optional RetinaFace (.rknn or .onnx) for Phase 4A fatigue & head-turn monitoring',
+    )
+    parser.add_argument(
+        '--face-lmk-model',
+        type=Path,
+        default=None,
+        help='Optional 2d106det (.rknn or .onnx) for 106-pt facial landmarks',
+    )
+    parser.add_argument('--face-conf', type=float, default=0.50)
+    parser.add_argument('--face-interval', type=int, default=2, help='Run RetinaFace every N frames (1 = every frame)')
+    parser.add_argument('--no-face-dms', action='store_true', help='Disable Phase 4A face DMS even if models exist')
+    parser.add_argument('--hide-face-overlay', action='store_true', help='Hide face eye/mouth contour overlay')
     parser.add_argument('--backend', choices=['auto', 'rknn_zc', 'rknn', 'onnx'], default='auto')
     parser.add_argument('--source', default='0', help='Camera index/device, video file, image file, or image dir')
     parser.add_argument('--width', type=int, default=640)
@@ -644,6 +761,10 @@ def main() -> int:
     if args.cv_threads > 0:
         cv2.setNumThreads(args.cv_threads)
 
+    face_det_path, face_lmk_path = _resolve_optional_face_models(
+        models_dir, args.face_det_model, args.face_lmk_model, args.no_face_dms
+    )
+
     engine = ScenarioCBoardEngine(
         phone_model_path=args.phone_model,
         pose_model_path=args.pose_model,
@@ -658,11 +779,20 @@ def main() -> int:
         trigger_ratio=args.trigger_ratio,
         release_ratio=args.release_ratio,
         min_hits=args.min_hits,
+        face_det_model_path=face_det_path,
+        face_lmk_model_path=face_lmk_path,
+        face_conf_thr=args.face_conf,
+        face_interval=args.face_interval,
+    )
+    face_info = (
+        f"face_dms=on({engine.face_det_model_path.name}+{engine.face_lmk_model_path.name}, interval={engine.face_interval})"
+        if engine.has_face_dms
+        else 'face_dms=off'
     )
     print(
         f'Engine ready: backend={engine.backend} phone={engine.phone_model_path.name} '
         f'pose={engine.pose_model_path.name} conf={engine.conf_thr} '
-        f'pose_interval={engine.pose_interval} async={not args.no_async} cv_threads={args.cv_threads}',
+        f'pose_interval={engine.pose_interval} {face_info} async={not args.no_async} cv_threads={args.cv_threads}',
         flush=True,
     )
 
@@ -672,6 +802,8 @@ def main() -> int:
         cv_threads=args.cv_threads,
         web_fps=args.web_fps,
         no_async=args.no_async,
+        enable_face=engine.has_face_dms,
+        show_face=not args.hide_face_overlay,
     )
     httpd = None
     encoder = None
@@ -718,6 +850,7 @@ def main() -> int:
                 if bgr is None:
                     raise RuntimeError(f'Cannot read image {img_p}')
                 conf_thr, req_wrist, show_pose, pose_interval = state.get_params()
+                enable_face, show_face, face_interval = state.get_face_params()
                 res = engine.infer_frame(
                     bgr,
                     update_temporal=(not src_path.is_dir()),
@@ -725,10 +858,12 @@ def main() -> int:
                     require_wrist=req_wrist,
                     use_pose_cache=(not src_path.is_dir()),
                     pose_interval=pose_interval,
+                    enable_face=enable_face,
+                    face_interval=face_interval,
                 )
                 need_preview = (args.web_port > 0) and (not src_path.is_dir() or state.has_stream_clients())
                 if args.save_dir or need_preview:
-                    annotated = draw_overlay(bgr, res, show_pose=show_pose)
+                    annotated = draw_overlay(bgr, res, show_pose=show_pose, show_face=show_face)
                     if args.save_dir:
                         cv2.imwrite(str(args.save_dir / f'{img_p.stem}.jpg'), annotated)
                     if need_preview:
@@ -744,10 +879,26 @@ def main() -> int:
                 else:
                     state.update_status(res)
                 labels = [d['class_name'] for d in res['detections']]
-                summary_rows.append({'image': img_p.name, 'labels': labels, 'timing_ms': res['timing_ms']})
+                summary_rows.append({
+                    'image': img_p.name,
+                    'labels': labels,
+                    'face_metrics': res.get('face_metrics'),
+                    'timing_ms': res['timing_ms'],
+                })
+                fm = res.get('face_metrics') or {}
+                face_str = (
+                    f" face=(EAR {fm['ear']:.2f}, MAR {fm['mar']:.2f}, Y {fm['yaw_deg']:+.0f}, P {fm['pitch_deg']:+.0f})"
+                    if fm
+                    else ''
+                )
+                face_time = (
+                    f" face={res['timing_ms'].get('face_det_ms', 0.0)}+{res['timing_ms'].get('face_lmk_ms', 0.0)}ms"
+                    if res.get('face_dms_enabled')
+                    else ''
+                )
                 print(
-                    f"[{idx}/{len(images)}] {img_p.name}: labels={labels} "
-                    f"phone={res['timing_ms']['phone_ms']}ms pose={res['timing_ms']['pose_ms']}ms",
+                    f"[{idx}/{len(images)}] {img_p.name}: labels={labels}{face_str} "
+                    f"phone={res['timing_ms']['phone_ms']}ms pose={res['timing_ms']['pose_ms']}ms{face_time}",
                     flush=True,
                 )
             if args.save_dir:
@@ -787,6 +938,7 @@ def main() -> int:
                     capture_wait_ms = (time.perf_counter() - t_wait0) * 1000.0
 
                     conf_thr, req_wrist, show_pose, pose_interval = state.get_params()
+                    enable_face, show_face, face_interval = state.get_face_params()
                     res = engine.infer_frame(
                         frame,
                         update_temporal=True,
@@ -794,6 +946,8 @@ def main() -> int:
                         require_wrist=req_wrist,
                         use_pose_cache=True,
                         pose_interval=pose_interval,
+                        enable_face=enable_face,
+                        face_interval=face_interval,
                     )
                     now_loop = time.perf_counter()
                     inst_fps = 1.0 / max(1e-4, now_loop - loop_prev)
@@ -821,7 +975,7 @@ def main() -> int:
                     need_local = bool(args.save_dir or args.display)
                     need_preview = (args.web_port > 0) and (stream_stats['active_streams'] > 0)
                     if need_local:
-                        annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps)
+                        annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps, show_face=show_face)
                         if args.save_dir:
                             cv2.imwrite(str(args.save_dir / f'frame_{frame_count:06d}.jpg'), annotated)
                         if args.display:
@@ -844,10 +998,10 @@ def main() -> int:
                         state.update_status(res)
                         if need_preview:
                             if encoder is not None:
-                                encoder.submit(frame, res, show_pose=show_pose, fps=ema_fps)
+                                encoder.submit(frame, res, show_pose=show_pose, fps=ema_fps, show_face=show_face)
                             else:
                                 t_enc0 = time.perf_counter()
-                                annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps)
+                                annotated = draw_overlay(frame, res, show_pose=show_pose, fps=ema_fps, show_face=show_face)
                                 ok_jpg, jpg = cv2.imencode(
                                     '.jpg', annotated, [int(cv2.IMWRITE_JPEG_QUALITY), args.jpeg_quality]
                                 )

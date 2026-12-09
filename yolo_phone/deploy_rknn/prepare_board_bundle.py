@@ -43,8 +43,10 @@ def main() -> int:
         (HERE / 'board' / 'csrc' / 'rknn_zc.h', out_dir / 'csrc' / 'rknn_zc.h', False),
         (HERE / 'board' / 'csrc' / 'rknn_zc.c', out_dir / 'csrc' / 'rknn_zc.c', False),
         (HERE / 'rknn_postprocess.py', out_dir / 'rknn_postprocess.py', False),
+        (HERE / 'face_postprocess.py', out_dir / 'face_postprocess.py', False),
         (HERE / 'temporal.py', out_dir / 'temporal.py', False),
         (BASE / 'core' / 'scenario_c.py', out_dir / 'scenario_c.py', False),
+        (BASE / 'core' / 'face_metrics.py', out_dir / 'face_metrics.py', False),
     ]
     for src, dst, executable in copies:
         if not src.is_file():
@@ -55,9 +57,10 @@ def main() -> int:
             dst.chmod(0o755)
 
     (models_dir / 'README.txt').write_text(
-        'Place converted RK3566 .rknn files here from Grok Bot rknn_output/ / rknn_hybrid_output/:\n'
+        'Place converted RK3566 .rknn files here from Grok Bot rknn_output/ / rknn_hybrid_output/ / rknn_face_output/:\n'
         '  - phone_v1_rk3566_i8.rknn\n'
-        '  - yolo11n_pose_rk3566_hybrid.rknn (recommended cv4_head hybrid; fallback: yolo11n_pose_rk3566_fp16.rknn / yolo11n_pose_rk3566_i8.rknn)\n',
+        '  - yolo11n_pose_rk3566_hybrid.rknn (recommended cv4_head hybrid; fallback: yolo11n_pose_rk3566_fp16.rknn / yolo11n_pose_rk3566_i8.rknn)\n'
+        '  - (optional Phase 4A face DMS) retinaface_mobile320_rk3566_i8.rknn + landmark_2d106_rk3566_fp16.rknn\n',
         encoding='utf-8',
     )
 

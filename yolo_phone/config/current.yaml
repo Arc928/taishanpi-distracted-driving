@@ -28,3 +28,14 @@ scenario_c:
     sha256: 869e83fcdffdc7371fa4e34cd8e51c838cc729571d1635e5141e3075e9319dc0
     note: 场景 C 按需触发姿态模型（仅检出手机帧运行）
   confidence: 0.40           # 严格依据 phone_det_v1 val（554 张）选定，见 experiments/phone_det_v1_20261127/val_eval.json
+
+face_dms:                    # Phase 4A 驾驶员人脸疲劳与转头监测分支（可选）
+  enabled: true
+  face_det_onnx:
+    path: models/face/RetinaFace_mobile320.onnx
+    sha256: 1061ac88e7c833cf058c3e8eb50367dc5e3daadcc14967b5dede8ac4409b86fa
+  face_lmk_onnx:
+    path: models/face/2d106det.onnx
+    sha256: f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf
+  face_conf: 0.50
+  face_interval: 2
