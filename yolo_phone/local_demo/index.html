@@ -309,6 +309,16 @@ html, body {
   border-color: var(--danger-border);
 }
 
+.alert-banner.state-fatigue {
+  background: linear-gradient(90deg, rgba(248, 113, 113, 0.20), rgba(18, 23, 34, 0.94) 58%);
+  border-color: var(--danger-border);
+}
+
+.alert-banner.state-distraction {
+  background: linear-gradient(90deg, rgba(192, 132, 252, 0.16), rgba(18, 23, 34, 0.94) 58%);
+  border-color: rgba(192, 132, 252, 0.42);
+}
+
 .banner-left {
   display: flex;
   align-items: center;
@@ -348,6 +358,16 @@ html, body {
   color: var(--danger);
 }
 
+.alert-banner.state-fatigue .banner-icon {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+.alert-banner.state-distraction .banner-icon {
+  background: rgba(192, 132, 252, 0.13);
+  color: #c084fc;
+}
+
 .banner-copy {
   display: flex;
   align-items: baseline;
@@ -367,6 +387,8 @@ html, body {
 .alert-banner.state-texting .banner-title { color: #7dd3fc; }
 .alert-banner.state-calling .banner-title { color: #fcd34d; }
 .alert-banner.state-error .banner-title { color: #fca5a5; }
+.alert-banner.state-fatigue .banner-title { color: #fca5a5; }
+.alert-banner.state-distraction .banner-title { color: #d8b4fe; }
 
 .banner-detail {
   font-size: 12px;
@@ -917,6 +939,43 @@ html, body {
 
 .option-row[hidden] {
   display: none;
+}
+
+.dms-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.dms-cell {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 7px;
+  padding: 5px 7px;
+}
+
+.dms-k {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  margin-bottom: 1px;
+}
+
+.dms-v {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.dms-v.is-warn { color: #fbbf24; }
+.dms-v.is-alert { color: #fca5a5; }
+
+.dms-subrow {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-secondary);
 }
 
 .param-row {
@@ -1588,6 +1647,12 @@ input[type="range"]::-moz-range-thumb {
             <span class="switch-track" aria-hidden="true"></span>
             <span>姿态辅助线</span>
           </label>
+          <label class="mirror-toggle" id="face-dms-wrap" title="开启 RetinaFace + 106 点人脸疲劳与转头聊天监测">
+            <input type="checkbox" id="face-dms-toggle" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+            <span>疲劳与转头监测</span>
+          </label>
+          <button class="btn-link" id="recalibrate-dms-btn" type="button" disabled>重新校准基线</button>
         </div>
 
         <div class="param-row">
@@ -1628,6 +1693,36 @@ input[type="range"]::-moz-range-thumb {
           </div>
           <div class="detections-list" id="results">
             <div class="empty-note">等待检测输入</div>
+          </div>
+        </div>
+
+        <!-- Phase 4A Face DMS Live Telemetry -->
+        <div class="analytics-section" id="dms-panel" hidden>
+          <div class="sub-head">
+            <h4>疲劳与转头状态</h4>
+            <span class="count-chip mono" id="dms-calib-chip">等待校准</span>
+          </div>
+          <div class="dms-grid">
+            <div class="dms-cell">
+              <div class="dms-k">EAR</div>
+              <div class="dms-v mono" id="dms-ear">--</div>
+            </div>
+            <div class="dms-cell">
+              <div class="dms-k">MAR</div>
+              <div class="dms-v mono" id="dms-mar">--</div>
+            </div>
+            <div class="dms-cell">
+              <div class="dms-k">偏航 Yaw</div>
+              <div class="dms-v mono" id="dms-yaw">--</div>
+            </div>
+            <div class="dms-cell">
+              <div class="dms-k">俯仰 Pitch</div>
+              <div class="dms-v mono" id="dms-pitch">--</div>
+            </div>
+          </div>
+          <div class="dms-subrow mono">
+            <span id="dms-fatigue-sub">PERCLOS -- | 哈欠 0</span>
+            <span id="dms-distraction-sub">状态正常</span>
           </div>
         </div>
 
@@ -1703,6 +1798,8 @@ input[type="range"]::-moz-range-thumb {
   let activeEngine = 'scenario_c';
   let requireWrist = false;
   let poseOverlayEnabled = true;
+  let faceDmsReady = false;
+  let faceDmsEnabled = true;
   let defaultConfidence = null;
   let defaultConfidenceStr = '';
 
@@ -1833,18 +1930,53 @@ input[type="range"]::-moz-range-thumb {
     $('banner-badge').textContent = badgeText;
 
     if (state === 'safe') setBannerIcon('safe');
-    else if (state === 'texting' || state === 'calling') setBannerIcon('alert');
+    else if (state === 'texting' || state === 'calling' || state === 'fatigue' || state === 'distraction') setBannerIcon('alert');
     else if (state === 'error') setBannerIcon('error');
     else setBannerIcon('idle');
   }
 
+  const DMS_LABEL_ZH = {
+    fatigue_eyes: '疲劳闭眼预警',
+    fatigue_nod: '疲劳低头瞌睡',
+    fatigue_yawn: '连续打哈欠',
+    fatigue_perclos: 'PERCLOS 疲劳',
+    talking_passenger: '转头与乘客交谈',
+    looking_away: '视线长时间偏离',
+    calling: '打电话',
+    texting: '玩手机'
+  };
+
   function updateBannerFromResult(result) {
     const dets = result.detections || [];
+    const dms = result.dms || null;
+    const dmsAlerts = (dms && Array.isArray(dms.active_alerts)) ? dms.active_alerts : [];
+
+    if (dms && dms.active && dmsAlerts.length) {
+      const top = dms.label || dmsAlerts[0];
+      const names = dmsAlerts.map(k => DMS_LABEL_ZH[k] || k).join(' / ');
+      const fm = result.face_metrics || {};
+      const detail =
+        (fm.ear !== undefined ? ('EAR ' + fm.ear.toFixed(2) + ' · MAR ' + fm.mar.toFixed(2) + ' · ') : '') +
+        (dms.distraction && dms.distraction.yaw_delta !== null ? ('ΔYaw ' + dms.distraction.yaw_delta.toFixed(0) + '°') : '持续监测中');
+      if (top.startsWith('fatigue_')) {
+        updateBanner('fatigue', '检测到危险驾驶 · ' + names, detail, '疲劳预警');
+        return;
+      }
+      if (top === 'talking_passenger' || top === 'looking_away') {
+        updateBanner('distraction', '检测到分神行为 · ' + names, detail, '分神预警');
+        return;
+      }
+    }
+
     if (!dets.length) {
+      const base = dms && dms.baseline ? dms.baseline : null;
+      const calHint = base && !base.calibrated
+        ? ('基线校准中 ' + Math.round((base.progress || 0) * 100) + '%')
+        : '当前画面安全';
       updateBanner(
         'safe',
-        '驾驶状态正常 · 未检出手机使用',
-        '阈值 ≥ ' + Number($('threshold').value).toFixed(2) + ' · 当前画面安全',
+        '驾驶状态正常 · 未检出分心或疲劳',
+        '阈值 ≥ ' + Number($('threshold').value).toFixed(2) + ' · ' + calHint,
         '状态正常'
       );
       return;
@@ -1870,6 +2002,67 @@ input[type="range"]::-moz-range-thumb {
       updateBanner('texting', '检测到分心驾驶 · 玩手机', detail, '分心预警');
     } else {
       updateBanner('texting', '检测到目标行为', detail, '已检出');
+    }
+  }
+
+  function updateDmsPanel(result) {
+    const fm = result && result.face_metrics ? result.face_metrics : null;
+    const dms = result && result.dms ? result.dms : null;
+    const base = dms && dms.baseline ? dms.baseline : null;
+    const fat = dms && dms.fatigue ? dms.fatigue : null;
+    const dist = dms && dms.distraction ? dms.distraction : null;
+
+    if (base) {
+      $('dms-calib-chip').textContent = base.calibrated
+        ? '已校准 (EAR₀ ' + Number(base.ear_0).toFixed(2) + ')'
+        : ('校准中 ' + Math.round((base.progress || 0) * 100) + '%');
+    } else if (fm) {
+      $('dms-calib-chip').textContent = '单帧人脸检测';
+    } else {
+      $('dms-calib-chip').textContent = '未检出人脸';
+    }
+
+    const earEl = $('dms-ear');
+    const marEl = $('dms-mar');
+    const yawEl = $('dms-yaw');
+    const pitchEl = $('dms-pitch');
+
+    earEl.className = 'dms-v mono' + (fat && fat.is_eye_closed ? ' is-alert' : '');
+    marEl.className = 'dms-v mono' + (fat && fat.is_yawning ? ' is-warn' : '');
+    const absYaw = dist && dist.yaw_delta !== null ? Math.abs(dist.yaw_delta) : (fm ? Math.abs(fm.yaw_deg) : 0);
+    yawEl.className = 'dms-v mono' + (absYaw >= 25 ? ' is-warn' : '');
+    const pitchDelta = dist && dist.pitch_delta !== null ? dist.pitch_delta : (fm ? fm.pitch_deg : 0);
+    pitchEl.className = 'dms-v mono' + (pitchDelta <= -20 ? ' is-alert' : '');
+
+    earEl.textContent = fm && fm.ear !== undefined ? fm.ear.toFixed(2) : '--';
+    marEl.textContent = fm && fm.mar !== undefined ? fm.mar.toFixed(2) : '--';
+    if (dist && dist.yaw_delta !== null && dist.yaw_delta !== undefined) {
+      yawEl.textContent = (dist.yaw_delta >= 0 ? '+' : '') + dist.yaw_delta.toFixed(0) + '°';
+    } else if (fm && fm.yaw_deg !== undefined) {
+      yawEl.textContent = (fm.yaw_deg >= 0 ? '+' : '') + fm.yaw_deg.toFixed(0) + '°';
+    } else {
+      yawEl.textContent = '--';
+    }
+    if (dist && dist.pitch_delta !== null && dist.pitch_delta !== undefined) {
+      pitchEl.textContent = (dist.pitch_delta >= 0 ? '+' : '') + dist.pitch_delta.toFixed(0) + '°';
+    } else if (fm && fm.pitch_deg !== undefined) {
+      pitchEl.textContent = (fm.pitch_deg >= 0 ? '+' : '') + fm.pitch_deg.toFixed(0) + '°';
+    } else {
+      pitchEl.textContent = '--';
+    }
+
+    if (fat) {
+      $('dms-fatigue-sub').textContent =
+        'PERCLOS ' + Math.round((fat.perclos || 0) * 100) + '% | 哈欠 ' + (fat.yawn_count_60s || 0);
+    } else {
+      $('dms-fatigue-sub').textContent = 'PERCLOS -- | 哈欠 0';
+    }
+    if (dms && dms.active && dms.active_alerts && dms.active_alerts.length) {
+      $('dms-distraction-sub').textContent = dms.active_alerts.map(k => DMS_LABEL_ZH[k] || k).join(' / ');
+      $('dms-distraction-sub').style.color = '#fca5a5';
+    } else {
+      $('dms-distraction-sub').textContent = fm ? '人脸跟踪正常' : '等待人脸';
+      $('dms-distraction-sub').style.color = '';
     }
   }
 
@@ -1934,6 +2127,14 @@ input[type="range"]::-moz-range-thumb {
     $('seg-preprocess').style.width = '0%';
     $('seg-infer').style.width = '0%';
     $('seg-postprocess').style.width = '0%';
+    $('dms-ear').textContent = '--';
+    $('dms-mar').textContent = '--';
+    $('dms-yaw').textContent = '--';
+    $('dms-pitch').textContent = '--';
+    $('dms-calib-chip').textContent = '等待校准';
+    $('dms-fatigue-sub').textContent = 'PERCLOS -- | 哈欠 0';
+    $('dms-distraction-sub').textContent = '状态正常';
+    $('dms-distraction-sub').style.color = '';
   }
 
   function renderSessionStats() {
@@ -2008,7 +2209,12 @@ input[type="range"]::-moz-range-thumb {
     }
     renderSessionStats();
 
-    if (!dets.length) {
+    const dmsAlerts = (result.dms && result.dms.active && Array.isArray(result.dms.active_alerts))
+      ? result.dms.active_alerts
+      : [];
+    const nonPhoneAlert = dmsAlerts.find(a => a !== 'calling' && a !== 'texting');
+
+    if (!dets.length && !nonPhoneAlert) {
       lastEventKey = '';
       return;
     }
@@ -2028,6 +2234,11 @@ input[type="range"]::-moz-range-thumb {
       key = 'texting';
       label = textingCount > 1 ? '玩手机 ×' + textingCount : '玩手机';
       tagClass = 'is-texting';
+    } else if (nonPhoneAlert) {
+      key = nonPhoneAlert;
+      label = DMS_LABEL_ZH[nonPhoneAlert] || nonPhoneAlert;
+      tagClass = nonPhoneAlert.startsWith('fatigue_') ? 'is-calling' : 'is-both';
+      maxConf = 1.0;
     }
 
     const shouldPush =
@@ -2158,6 +2369,9 @@ input[type="range"]::-moz-range-thumb {
 
     $('stop').disabled = true;
     syncMirrorControl();
+    if (faceDmsReady) {
+      fetch('/api/dms/reset', { method: 'POST' }).catch(() => {});
+    }
   }
 
   function setActiveControls(active) {
@@ -2211,13 +2425,33 @@ input[type="range"]::-moz-range-thumb {
     context.fill();
   }
 
+  function drawPoly(pts, color, closed = true, lineWidth = 1.4) {
+    if (!Array.isArray(pts) || !pts.length) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const [px, py] = pts[i];
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    if (closed) ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawBoxes(result, w, h, mirrored = false) {
     const hasOverlay =
       activeEngine === 'scenario_c' &&
       poseOverlayEnabled &&
       Boolean(result && result.pose_overlay);
+    const hasFaceOverlay =
+      activeEngine === 'scenario_c' &&
+      poseOverlayEnabled &&
+      Boolean(result && result.face_overlay);
     const hasDets = Boolean(result && result.detections && result.detections.length);
-    if (!result || (!hasDets && !hasOverlay)) return;
+    if (!result || (!hasDets && !hasOverlay && !hasFaceOverlay)) return;
 
     const sx = w / result.width;
     const sy = h / result.height;
@@ -2228,6 +2462,31 @@ input[type="range"]::-moz-range-thumb {
     const cornerLine = Math.max(2.5, Math.min(4.5, w / 260));
 
     ctx.save();
+
+    if (hasFaceOverlay) {
+      const fov = result.face_overlay;
+      const dmsFat = result.dms && result.dms.fatigue ? result.dms.fatigue : null;
+      const dmsDist = result.dms && result.dms.distraction ? result.dms.distraction : null;
+      if (Array.isArray(fov.face_box) && fov.face_box.length === 4) {
+        const fx1 = Math.min(mapX(fov.face_box[0]), mapX(fov.face_box[2]));
+        const fx2 = Math.max(mapX(fov.face_box[0]), mapX(fov.face_box[2]));
+        const fy1 = mapY(fov.face_box[1]);
+        const fy2 = mapY(fov.face_box[3]);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(34, 197, 139, 0.55)';
+        ctx.lineWidth = Math.max(1.0, baseLine * 0.65);
+        ctx.strokeRect(fx1, fy1, Math.max(1, fx2 - fx1), Math.max(1, fy2 - fy1));
+        ctx.restore();
+      }
+      const eyeColor = dmsFat && dmsFat.is_eye_closed ? 'rgba(248, 113, 113, 0.95)' : 'rgba(56, 189, 248, 0.92)';
+      const mouthColor = (dmsFat && dmsFat.is_yawning) || (dmsDist && dmsDist.mouth_active)
+        ? 'rgba(245, 158, 11, 0.95)'
+        : 'rgba(34, 197, 139, 0.88)';
+      const mapPts = arr => (Array.isArray(arr) ? arr.map(p => [mapX(p[0]), mapY(p[1])]) : []);
+      drawPoly(mapPts(fov.left_eye), eyeColor, true, 1.5);
+      drawPoly(mapPts(fov.right_eye), eyeColor, true, 1.5);
+      drawPoly(mapPts(fov.mouth_outer), mouthColor, true, 1.5);
+    }
 
     if (hasOverlay) {
       const ov = result.pose_overlay;
@@ -2441,13 +2700,16 @@ input[type="range"]::-moz-range-thumb {
 
       const requestEngine = activeEngine;
       const requestWrist = requireWrist;
+      const requestFaceDms = faceDmsReady && faceDmsEnabled;
       let predictUrl =
         '/api/predict?engine=' +
         encodeURIComponent(requestEngine) +
         '&confidence=' +
         encodeURIComponent(threshold);
-      if (requestEngine === 'scenario_c' && requestWrist) {
-        predictUrl += '&require_wrist=1';
+      if (requestEngine === 'scenario_c') {
+        if (requestWrist) predictUrl += '&require_wrist=1';
+        predictUrl += '&face_dms=' + (requestFaceDms ? '1' : '0');
+        predictUrl += '&stream=' + (currentMode === 'image' ? '0' : '1');
       }
 
       const response = await fetch(predictUrl, {
@@ -2462,7 +2724,8 @@ input[type="range"]::-moz-range-thumb {
       if (
         threshold !== $('threshold').value ||
         requestEngine !== activeEngine ||
-        requestWrist !== requireWrist
+        requestWrist !== requireWrist ||
+        requestFaceDms !== (faceDmsReady && faceDmsEnabled)
       ) {
         imageDirty = true;
         videoDirty = true;
@@ -2493,6 +2756,7 @@ input[type="range"]::-moz-range-thumb {
       updateStageTelemetry(result, now - started);
       updateBannerFromResult(result);
       showResults(result);
+      updateDmsPanel(result);
       recordInferenceAnalytics(result, currentMode, now);
     } catch (error) {
       if (gen === generation) {
@@ -2682,6 +2946,11 @@ input[type="range"]::-moz-range-thumb {
     }
 
     $('scenario-c-options').hidden = activeEngine !== 'scenario_c';
+    const showDms = activeEngine === 'scenario_c' && faceDmsReady;
+    $('face-dms-wrap').hidden = !showDms;
+    $('recalibrate-dms-btn').hidden = !showDms;
+    $('recalibrate-dms-btn').disabled = !ready || !showDms || !faceDmsEnabled;
+    $('dms-panel').hidden = !showDms || !faceDmsEnabled;
 
     const modelName = meta.model ? String(meta.model) : 'YOLO11n';
     const shaFull = meta.weights_sha256 ? String(meta.weights_sha256) : '';
@@ -2744,6 +3013,26 @@ input[type="range"]::-moz-range-thumb {
     } else if (mode === 'image') {
       imageDirty = true;
       if (!busy) schedule(generation, 0);
+    }
+  };
+
+  $('face-dms-toggle').onchange = () => {
+    faceDmsEnabled = $('face-dms-toggle').checked;
+    $('dms-panel').hidden = activeEngine !== 'scenario_c' || !faceDmsReady || !faceDmsEnabled;
+    $('recalibrate-dms-btn').disabled = !ready || !faceDmsReady || !faceDmsEnabled;
+    triggerRedetect();
+    setMessage(faceDmsEnabled ? '已开启疲劳驾驶与转头监测。' : '已关闭疲劳与转头监测。');
+  };
+
+  $('recalibrate-dms-btn').onclick = async () => {
+    if (!ready || !faceDmsReady) return;
+    try {
+      const resp = await fetch('/api/dms/recalibrate', { method: 'POST' });
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      setMessage('已重置驾驶员基线，请保持正视前方 3 秒完成重新校准。');
+      triggerRedetect();
+    } catch (_err) {
+      setMessage('重新校准请求失败。', true);
     }
   };
 
@@ -2849,6 +3138,9 @@ input[type="range"]::-moz-range-thumb {
       const data = await response.json();
 
       ready = Boolean(data.ready);
+      faceDmsReady = Boolean(data.face_dms_ready);
+      $('face-dms-toggle').checked = faceDmsReady;
+      faceDmsEnabled = faceDmsReady;
       if (data.classes && typeof data.classes === 'object') {
         serverClasses = data.classes;
       }

@@ -4,7 +4,8 @@
 
 - **场景 C · `phone_v1`（默认，`default_engine: scenario_c`）**：
   - 单类手机检测器 `runs/phone_det_v1_20261127_yolo11n/weights/best.pt`（第 74 轮，SHA-256 前缀 `2a5f63b3`，默认阈值 `0.40`），仅在检出手机帧按需触发 `yolo11n-pose.pt` 并由 `core/scenario_c.py` 判定 `texting` / `calling`。
-  - 支持在页面开启/关闭 **手持校验（防支架）** 与 **姿态辅助线**。
+  - 支持在页面开启/关闭 **手持校验（防支架）**、**姿态辅助线** 与 **疲劳与转头监测（Phase 4A）**。
+  - 启用 `config/current.yaml` 的 `face_dms` 段后，自动校验并加载 `models/face/RetinaFace_mobile320.onnx` + `2d106det.onnx`（ONNX Runtime），页面实时展示 EAR / MAR / Yaw / Pitch 读数、3 秒自适应基线状态与眼嘴轮廓，提供 **重新校准基线**（`/api/dms/recalibrate`）与重置（`/api/dms/reset`）接口。
 - **端到端 · `e78`（保留基线，`e2e`）**：
   - 双类行为模型 `runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`（第 78 轮，SHA-256 前缀 `b9a3dad9`，默认阈值 `0.20`）。
 
@@ -25,4 +26,4 @@
 `runtime.json` 保存实际端口、活跃引擎与服务 PID；`server.log` 保存启动和错误日志（均已 gitignore）。
 无需新增 Python Web 框架依赖，使用现有环境与标准库运行。
 
-说明：端到端 `e78` 训练于固定车内视角，在电脑前置摄像头等跨场景下泛化较弱；场景 C `phone_v1 + pose` 兼顾外部跨场景与车内检测，但仍属于单帧演示，实际板端部署需结合时序状态机防抖。
+说明：端到端 `e78` 训练于固定车内视角，在电脑前置摄像头等跨场景下泛化较弱；场景 C `phone_v1 + pose` 兼顾外部跨场景与车内检测，连续流模式（`stream=1`）下已接入 `DmsTemporalTracker` 按秒计时判断疲劳与转头状态，板端实机部署见 [deploy_rknn/README.md](../deploy_rknn/README.md)。
