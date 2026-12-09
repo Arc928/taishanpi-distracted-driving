@@ -1,0 +1,238 @@
+{
+  "npu_accuracy_val_smoke_face": [
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_i8.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_fp16.rknn",
+      "ref_faces": 20,
+      "matched_faces": 19,
+      "missed": [
+        {
+          "image": "val_smoke_face/md_RGB2_SUB48ACT13F152.jpg",
+          "reason": "no_face",
+          "ref_conf": null
+        }
+      ],
+      "mean_face_iou": 0.9275,
+      "ref_box_median_l2_px": 0.037,
+      "ref_box_max_l2_px": 0.338,
+      "e2e_median_l2_px": 0.532,
+      "ear_mae": 0.0091,
+      "mar_mae": 0.0091,
+      "yaw_mae_deg": 1.37,
+      "pitch_mae_deg": 1.26,
+      "rf_npu_ms_mean": 11.58,
+      "rf_total_ms_mean": 19.72,
+      "lmk_npu_ms_mean": 10.39,
+      "lmk_total_ms_mean": 14.23
+    },
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_fp16.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_fp16.rknn",
+      "ref_faces": 20,
+      "matched_faces": 20,
+      "missed": [],
+      "mean_face_iou": 0.9945,
+      "ref_box_median_l2_px": 0.037,
+      "ref_box_max_l2_px": 0.338,
+      "e2e_median_l2_px": 0.087,
+      "ear_mae": 0.0022,
+      "mar_mae": 0.0015,
+      "yaw_mae_deg": 0.23,
+      "pitch_mae_deg": 0.33,
+      "rf_npu_ms_mean": 27.14,
+      "rf_total_ms_mean": 33.97,
+      "lmk_npu_ms_mean": 10.59,
+      "lmk_total_ms_mean": 14.37
+    },
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_i8.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_i8.rknn",
+      "ref_faces": 20,
+      "matched_faces": 19,
+      "missed": [
+        {
+          "image": "val_smoke_face/md_RGB2_SUB48ACT13F152.jpg",
+          "reason": "no_face",
+          "ref_conf": null
+        }
+      ],
+      "mean_face_iou": 0.9275,
+      "ref_box_median_l2_px": 0.256,
+      "ref_box_max_l2_px": 1.258,
+      "e2e_median_l2_px": 0.573,
+      "ear_mae": 0.0213,
+      "mar_mae": 0.0081,
+      "yaw_mae_deg": 1.43,
+      "pitch_mae_deg": 1.35,
+      "rf_npu_ms_mean": 12.0,
+      "rf_total_ms_mean": 19.06,
+      "lmk_npu_ms_mean": 5.09,
+      "lmk_total_ms_mean": 8.83
+    },
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_fp16.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_i8.rknn",
+      "ref_faces": 20,
+      "matched_faces": 20,
+      "missed": [],
+      "mean_face_iou": 0.9945,
+      "ref_box_median_l2_px": 0.256,
+      "ref_box_max_l2_px": 1.258,
+      "e2e_median_l2_px": 0.285,
+      "ear_mae": 0.01,
+      "mar_mae": 0.0056,
+      "yaw_mae_deg": 0.53,
+      "pitch_mae_deg": 0.49,
+      "rf_npu_ms_mean": 27.25,
+      "rf_total_ms_mean": 34.28,
+      "lmk_npu_ms_mean": 4.82,
+      "lmk_total_ms_mean": 8.59
+    }
+  ],
+  "npu_engine_benchmark": [
+    {
+      "backend": "rknn_zc",
+      "retinaface_rknn": "retinaface_mobile320_rk3566_i8.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_fp16.rknn",
+      "cruise_image": "val_smoke_face/md_RGB2_SUB3ACT1F61.jpg",
+      "phone_image": "val_smoke_face/md_RGB2_SUB50ACT5F22.jpg",
+      "cruise_face_int2": {
+        "fps": 14.21,
+        "mean_ms": {
+          "prep_ms": 0.85,
+          "phone_ms": 46.07,
+          "pose_ms": 0.0,
+          "face_det_ms": 8.14,
+          "face_lmk_ms": 14.21,
+          "logic_ms": 0.2,
+          "total_ms": 69.9
+        },
+        "p95_total_ms": 78.93
+      },
+      "cruise_face_int1": {
+        "fps": 12.79,
+        "mean_ms": {
+          "prep_ms": 0.85,
+          "phone_ms": 45.98,
+          "pose_ms": 0.0,
+          "face_det_ms": 16.24,
+          "face_lmk_ms": 13.95,
+          "logic_ms": 0.26,
+          "total_ms": 77.69
+        },
+        "p95_total_ms": 78.93
+      },
+      "phone_pose3_face2": {
+        "fps": 11.11,
+        "mean_ms": {
+          "prep_ms": 0.84,
+          "phone_ms": 46.04,
+          "pose_ms": 18.96,
+          "face_det_ms": 8.2,
+          "face_lmk_ms": 14.1,
+          "logic_ms": 0.35,
+          "total_ms": 89.41
+        },
+        "p95_total_ms": 136.32
+      },
+      "rss_mib": 139.8,
+      "soc_temp_c": 37.8
+    },
+    {
+      "backend": "rknn_zc",
+      "retinaface_rknn": "retinaface_mobile320_rk3566_fp16.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_fp16.rknn",
+      "cruise_image": "val_smoke_face/md_RGB2_SUB3ACT1F61.jpg",
+      "phone_image": "val_smoke_face/md_RGB2_SUB50ACT5F22.jpg",
+      "cruise_face_int2": {
+        "fps": 13.1,
+        "mean_ms": {
+          "prep_ms": 0.84,
+          "phone_ms": 45.75,
+          "pose_ms": 0.0,
+          "face_det_ms": 14.75,
+          "face_lmk_ms": 13.83,
+          "logic_ms": 0.21,
+          "total_ms": 75.78
+        },
+        "p95_total_ms": 91.28
+      },
+      "cruise_face_int1": {
+        "fps": 10.9,
+        "mean_ms": {
+          "prep_ms": 0.88,
+          "phone_ms": 46.22,
+          "pose_ms": 0.0,
+          "face_det_ms": 29.58,
+          "face_lmk_ms": 13.93,
+          "logic_ms": 0.22,
+          "total_ms": 91.25
+        },
+        "p95_total_ms": 92.5
+      },
+      "phone_pose3_face2": {
+        "fps": 10.36,
+        "mean_ms": {
+          "prep_ms": 0.84,
+          "phone_ms": 46.12,
+          "pose_ms": 18.88,
+          "face_det_ms": 14.81,
+          "face_lmk_ms": 14.02,
+          "logic_ms": 0.34,
+          "total_ms": 95.94
+        },
+        "p95_total_ms": 149.37
+      },
+      "rss_mib": 141.7,
+      "soc_temp_c": 38.3
+    },
+    {
+      "backend": "rknn_zc",
+      "retinaface_rknn": "retinaface_mobile320_rk3566_i8.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_i8.rknn",
+      "cruise_image": "val_smoke_face/md_RGB2_SUB3ACT1F61.jpg",
+      "phone_image": "val_smoke_face/md_RGB2_SUB50ACT5F22.jpg",
+      "cruise_face_int2": {
+        "fps": 15.32,
+        "mean_ms": {
+          "prep_ms": 0.88,
+          "phone_ms": 46.28,
+          "pose_ms": 0.0,
+          "face_det_ms": 8.18,
+          "face_lmk_ms": 8.77,
+          "logic_ms": 0.22,
+          "total_ms": 64.78
+        },
+        "p95_total_ms": 73.76
+      },
+      "cruise_face_int1": {
+        "fps": 13.67,
+        "mean_ms": {
+          "prep_ms": 0.91,
+          "phone_ms": 46.24,
+          "pose_ms": 0.0,
+          "face_det_ms": 16.17,
+          "face_lmk_ms": 8.69,
+          "logic_ms": 0.26,
+          "total_ms": 72.67
+        },
+        "p95_total_ms": 73.17
+      },
+      "phone_pose3_face2": {
+        "fps": 11.8,
+        "mean_ms": {
+          "prep_ms": 0.84,
+          "phone_ms": 46.19,
+          "pose_ms": 18.87,
+          "face_det_ms": 8.12,
+          "face_lmk_ms": 8.92,
+          "logic_ms": 0.33,
+          "total_ms": 84.17
+        },
+        "p95_total_ms": 130.74
+      },
+      "rss_mib": 140.3,
+      "soc_temp_c": 38.3
+    }
+  ]
+}

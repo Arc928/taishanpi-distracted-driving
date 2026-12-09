@@ -1,0 +1,85 @@
+{
+  "target": "rk3566",
+  "recommended": {
+    "face_det": "retinaface_mobile320_rk3566_i8.rknn",
+    "face_lmk": "landmark_2d106_rk3566_fp16.rknn"
+  },
+  "artifacts": [
+    {
+      "path": "/workspace/face-106-rknn/src/rknn_face_convert_bundle/rknn_face_output/retinaface_mobile320_rk3566_i8.rknn",
+      "filename": "retinaface_mobile320_rk3566_i8.rknn",
+      "dtype": "i8",
+      "quant_algo": "normal",
+      "size_mb": 0.614,
+      "sha256": "a5267158f3e942fcb7898e10b3985ba35d512933d380e3f869c482b842324a11"
+    },
+    {
+      "path": "/workspace/face-106-rknn/src/rknn_face_convert_bundle/rknn_face_output/retinaface_mobile320_rk3566_fp16.rknn",
+      "filename": "retinaface_mobile320_rk3566_fp16.rknn",
+      "dtype": "fp16",
+      "quant_algo": null,
+      "size_mb": 1.005,
+      "sha256": "081dfed54dca0e155ab0720ee9ae9f92a77890db4c2f465bcbb83a307aa7bb44"
+    },
+    {
+      "path": "/workspace/face-106-rknn/src/rknn_face_convert_bundle/rknn_face_output/landmark_2d106_rk3566_fp16.rknn",
+      "filename": "landmark_2d106_rk3566_fp16.rknn",
+      "dtype": "fp16",
+      "quant_algo": null,
+      "size_mb": 2.47,
+      "sha256": "41b4d364a222a64f99e41c17120910115f732cb947dc0fe742d28b40bf60ba55"
+    },
+    {
+      "path": "/workspace/face-106-rknn/src/rknn_face_convert_bundle/rknn_face_output/landmark_2d106_rk3566_i8.rknn",
+      "filename": "landmark_2d106_rk3566_i8.rknn",
+      "dtype": "i8",
+      "quant_algo": "normal",
+      "size_mb": 1.318,
+      "sha256": "988f203054c561fdeacb2a61c4dad05a2eb01105ba273e3aee115a1483dd0bd7"
+    }
+  ],
+  "simulator_verification": [
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_i8.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_fp16.rknn",
+      "ref_faces": 20,
+      "matched_faces": 19,
+      "mean_face_iou": 0.9009,
+      "ref_box_median_l2_px": 0.037,
+      "ref_box_max_l2_px": 0.321,
+      "e2e_median_l2_px": 0.47,
+      "ear_mae": 0.0094,
+      "mar_mae": 0.0161,
+      "yaw_mae_deg": 1.26,
+      "pitch_mae_deg": 0.85
+    },
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_i8.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_i8.rknn",
+      "ref_faces": 20,
+      "matched_faces": 19,
+      "mean_face_iou": 0.9009,
+      "ref_box_median_l2_px": 0.249,
+      "ref_box_max_l2_px": 1.271,
+      "e2e_median_l2_px": 0.564,
+      "ear_mae": 0.0202,
+      "mar_mae": 0.0198,
+      "yaw_mae_deg": 1.34,
+      "pitch_mae_deg": 0.91
+    },
+    {
+      "retinaface_rknn": "retinaface_mobile320_rk3566_fp16.rknn",
+      "landmark_rknn": "landmark_2d106_rk3566_fp16.rknn",
+      "ref_faces": 20,
+      "matched_faces": 20,
+      "mean_face_iou": 0.9944,
+      "ref_box_median_l2_px": 0.037,
+      "ref_box_max_l2_px": 0.321,
+      "e2e_median_l2_px": 0.09,
+      "ear_mae": 0.0026,
+      "mar_mae": 0.0015,
+      "yaw_mae_deg": 0.26,
+      "pitch_mae_deg": 0.35
+    }
+  ]
+}
