@@ -63,3 +63,10 @@
 - `evals/statefarm_eval_targeted_round3_20261116/predictions/` 与 `evals/statefarm_eval_targeted_round4_20261118/predictions/` 渲染预测图（约 72 MiB，保留 `raw_predictions.json`、`summary.json`、`report.csv` 与 `val_files_sha256.json` 等全部评估记录）；
 - 仓库内剩余 `.DS_Store`（3 个）与 `__pycache__/`（6 个）。
 - 同步修复 `deploy_rknn/convert_rknn.py` 与 `deploy_rknn/convert_pose_hybrid.py` 仓库根目录运行的导入路径，更新 `deploy_rknn/README.md`、`BOARD_README.md`、`prepare_board_bundle.py`、`yolo_phone/README.md`、`SCENARIO_C_PLAN.md` 与 `AGENTS.md`，保留全部数据集、`runs/*/weights/` 与历史评估统计不变。
+
+## 2026-12-09 第六次清理与 Phase 4A 归档
+
+用户确认近期收尾方案，清理清单与哈希记录见 `cleanup-2026-12-09.json`（移入专用废纸篓 `/Users/arc928/.Trash/taishan-cleanup-2026-12-09-a580d010`，尚未清空，可恢复，共释放约 **22.81 MiB**）：
+- `transfer/` 下 Phase 4A 临时打包产物（`rknn_face_convert_bundle` 及 `.zip`、`taishanpi_board_app` 及 `.zip`），保留 `transfer/yuAn-windows-phone-v1/` 下的 8 个轻量训练脚本模板；
+- 仓库内剩余 `.DS_Store`（4 个）与 `__pycache__/`（6 个）。
+- 同步补全 `local_demo/README.md`、`models/face/README.md`、`yolo_phone/README.md` 与 `AGENTS.md`，保留 `models/face/` 下全部 ONNX/RKNN 模型文件、全部数据集、`runs/*/weights/` 与评估记录不变。

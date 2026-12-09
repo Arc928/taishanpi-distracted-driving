@@ -33,6 +33,7 @@ Debian 13（Python 3.13）及 Armbian 社区版（Python 3.14）默认 Python �
 
 - `models/phone_v1_rk3566_i8.rknn`（常驻主模型，INT8）
 - `models/yolo11n_pose_rk3566_hybrid.rknn`（默认推荐按需姿态模型，`cv4_head` 混合量化；备选全 FP16 `yolo11n_pose_rk3566_fp16.rknn` 或全 INT8 `yolo11n_pose_rk3566_i8.rknn`）
+- `models/retinaface_mobile320_rk3566_i8.rknn` + `models/landmark_2d106_rk3566_fp16.rknn`（可选 Phase 4A 人脸疲劳与转头监测默认推荐组合；备选 `retinaface_mobile320_rk3566_fp16.rknn` / `landmark_2d106_rk3566_i8.rknn`，放进 `models/` 后 `run_board.py` 自动启用，可用 `--no-face-dms` 关闭）
 
 ## 4. 启动实时检测
 

@@ -3,7 +3,7 @@
 YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，训练与推理尺寸 640。
 数据为 State Farm（车内侧视）+ 3MDAD（侧面/正面）混合，按司机划分，详细约定与历史见根目录 `AGENTS.md`。
 
-## 当前状态（2026-11-30）
+## 当前状态（2026-12-09）
 
 - **本机实测默认方案（场景 C：`phone_v1` + 按需触发 `yolo11n-pose`）**：
   - 手机检测器：`runs/phone_det_v1_20261127_yolo11n/weights/best.pt`（第 74 轮，SHA-256 前缀 `2a5f63b3`，单类 `{0: phone}`），训练集 `data/phone_det_v1_20261127/`（登记 id `phone_det_v1`，`train 11,523 / val 554`）。
@@ -18,7 +18,10 @@ YOLO11n 检测驾驶员用手机，两类固定为 0 `texting`、1 `calling`，�
   - 网站端到端权重：第 3 轮针对性补充训练第 78 轮（Windows RTX 5080 训练），默认阈值 `0.20`（按 `val` 选定），文件 `runs/multiview_targeted_round3_20261116_yolo11n/weights/best.pt`（SHA-256 前缀 `b9a3dad9`）。
   - 评估留存：3MDAD test `mAP50 0.942 / mAP50-95 0.583`（`@0.20` texting `84/98`、calling `83/94`、bg_FP `6/200`），State Farm `@0.50` `96/96 + 92/92`。
 - **`local_demo` 双模式切换**：网页控制面板支持在 **场景 C (`phone_v1`)**（默认）与 **端到端 (`e78`)** 之间实时切换，并在场景 C 下提供“手持校验（防支架）”与“姿态辅助线”开关。
-- **阶段计划与路线图**：详见 `SCENARIO_C_PLAN.md`（Phase 1/2、`local_demo` 双模式与泰山派 RK3566 端侧实机验收均已完成）。
+- **Phase 4A 驾驶员人脸疲劳与转头分神监测（2026-12-02 已完成泰山派 RK3566 实体 NPU 联调上线）**：
+  - 在场景 C 基础上接入超轻量人脸分支 `models/face/RetinaFace_mobile320.onnx`（SHA-256 `1061ac88…`）+ `models/face/2d106det.onnx`（SHA-256 `f001b856…`），经 `core/face_metrics.py` 与 `deploy_rknn/temporal.py` (`DmsTemporalTracker`) 输出个人 3 秒自适应基线（EAR/MAR/Yaw/Pitch）、闭眼微睡眠 / PERCLOS / 哈欠 / 低头瞌睡 / 转头聊天（`talking_passenger`）与视线偏离（`looking_away`）；
+  - 泰山派 RK3566 默认部署 `retinaface_mobile320_rk3566_i8.rknn`（`a5267158…`）+ `landmark_2d106_rk3566_fp16.rknn`（`41b4d364…`），`val_smoke_face` 20 张同框 L2 中位误差 `0.037 px`、EAR/MAR MAE `0.0091`，搭配 `rknn_zc` 整链路巡航 **`14.21 FPS`**（`69.90 ms`）、持机 **`11.11 FPS`**（`89.41 ms`），实况摄像头网页服务（`http://192.168.2.3:8080`）正常运行，全仓 72 项单测通过（详见 `experiments/phase4a_face_dms_20261130/README.md`）。
+- **阶段计划与路线图**：详见 `SCENARIO_C_PLAN.md`（Phase 1/2、`local_demo` 双模式与泰山派 RK3566 端侧实机验收均已完成）与 `PHASE4_DMS_PLAN.md`（Phase 4A 已完成泰山派实机部署上线，4B 规划抽烟+喝水 3 类重训）。
 
 ## 数据集登记表
 
@@ -50,6 +53,7 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | 目录 / 文件 | 用途 |
 |---|---|
 | `SCENARIO_C_PLAN.md` | 场景 C（单类 `phone` + 姿态规则 + RKNN 部署）实施计划与进度清单 |
+| `PHASE4_DMS_PLAN.md` | Phase 4 网约车 DMS 扩展规划（4A 疲劳/转头聊天、4B 抽烟/喝水、4C 看板精调） |
 | `data/phone_det_v1_20261127/` | 场景 C Phase 2 当前单类 `phone` 均衡训练集（train 11,523 / val 554） |
 | `data/phone_det_v0_20261126/` | 场景 C Phase 1 零人工成本单类 `phone` 基线训练集（历史，已被 `phone_det_v1` 取代） |
 | `data/phone_tight_review_20261127/` | 场景 C Phase 2 车内手机紧框审核目录（已审完并导出，历史） |
@@ -68,6 +72,7 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `experiments/` | 官方起点各实验与场景 C 原型/训练的计划、日志、验证脚本与说明 |
 | `data/dataset_23train_3eval_1of8/` | State Farm 1/8 抽样基础集与 3 司机独立 eval 快照 |
 | `deploy_rknn/` | 泰山派 RK3566 端侧 ONNX 导出、RKNN 量化转换脚本与板端运行程序 |
+| `models/face/` | Phase 4A 人脸 ONNX/RKNN 模型存放目录（二进制不入库，README 记录 SHA-256） |
 | `local_demo/` | 本机摄像头/图片/视频双模式测试网页 |
 | `archive/` | 历史数据（含 State Farm 阶段 seed/selftrain/review/remaining/validation）、旧报告与清理记录 |
 
@@ -107,6 +112,7 @@ data.yaml 的 `path:` 保持绝对路径（Ultralytics 会把相对路径接到�
 | `core/registry.py` | 按 id 查 `config/datasets.yaml` 中登记的数据集 |
 | `core/sources.py` | 读取 `config/sources.yaml`，按本机根目录或环境变量换算原始数据路径 |
 | `core/scenario_c.py` | 场景 C 几何判定引擎（`phone` 检测框 + 驾驶员头部/手腕规则与辅助线序列化） |
+| `core/face_metrics.py` | 零 PyTorch 人脸疲劳/头姿指标（EAR/MAR/`solvePnP` Yaw-Pitch-Roll 与 3s 基线校准） |
 
 训练统一用 `train.py --plan`：超参只写在计划文件里，结果（`resolved_plan.json` 含 git 提交、`status.json`、`result.json`）
 写在计划旁边，最佳轮次按 Ultralytics 实际保存 best.pt 的规则（val mAP50-95 最大）记录。

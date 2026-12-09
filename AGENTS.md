@@ -761,3 +761,34 @@ experiments 中的 run/train 记录脚本。项目（不含 .venv）约 544M。
    - `val_smoke` 20 张实测：`rknn_zc` 与 `RKNNLite` 标签 **`20/20` 一致**（`max_box_diff=0.0015 px`、`max_conf_diff=0.000207`、`max_kpt_diff=0.00 px`，相对 FP32 参考 `19/20`）；全 FP16 姿态模型冒烟 `3/3` 一致。
    - 同机同参数 A/B 基准（`iters=30`，`cv_threads=2`）：空载 `58.63 ms (17.00 FPS)` → **`46.64 ms (21.41 FPS)`**（`+25.9%`，`p95 63.29 → 46.82 ms`）；持机 `pose_interval=1` `134.31 ms (7.42 FPS)` → **`104.43 ms (9.56 FPS)`**（`+28.8%`）；持机 `pose_interval=3` `84.08 ms (11.86 FPS)` → **`66.15 ms (15.09 FPS)`**（`+27.2%`）；进程 `VmRSS` 由 `103.5 MiB` 降至 **`83.7 MiB`**（节省 `19.8 MiB` / `-19.2%`）。
    - 单元测试新增 6 项后全仓 **`64` 项单测通过**，`prepare_board_bundle.py` 临时打包及独立运行验证通过。
+
+## 26. 2026-11-30 Phase 4A 疲劳驾驶与转头聊天监测分支（本机开发与验收完成）
+
+按用户选定路线完成网约车 DMS **Phase 4A（疲劳驾驶 + 转头与乘客聊天）**，在保持原有 `phone_v1` + 按需 `yolo11n-pose`、C 零拷贝 `librknn_zc.so` 与 `TemporalAlertTracker` 完全向后兼容的前提下接入轻量人脸分支（规划文档见 [PHASE4_DMS_PLAN.md](yolo_phone/PHASE4_DMS_PLAN.md)）：
+
+1. **人脸模型实证核验与配置登记**：
+   - 下载并校验 `yolo_phone/models/face/RetinaFace_mobile320.onnx`（1,715,779 bytes，SHA-256 `1061ac88e7c833cf058c3e8eb50367dc5e3daadcc14967b5dede8ac4409b86fa`）与 `yolo_phone/models/face/2d106det.onnx`（5,030,888 bytes，SHA-256 `f001b856447c413801ef5c42091ed0cd516fcd21f2d6b79635b1e733a7109dbf`），登记于 [config/current.yaml](yolo_phone/config/current.yaml) 可选 `face_dms` 段（默认 `face_conf: 0.50`、`face_interval: 2`）与 [core/config.py](yolo_phone/core/config.py)。
+   - 实图核验结果：`RetinaFace_mobile320.onnx` 输出已过 softmax（`[3.06e-5, 0.99997]`），`BGR - [104, 117, 123]` 优于 RGB（`3MDAD val front` `103/110` vs `97/110`）；`2d106det.onnx` 动态 batch `['None', 3, 192, 192]` 且图内自带 `Sub(127.5) / Mul(0.0078125)`（RGB `[0..255]` 输入）；人工读图锁定 106 点索引（左眼 `35,41,42,39,37,36`、右眼 `89,95,96,93,91,90`、嘴角 `52,61`、内唇三对 `(66,54),(62,60),(70,57)`、PnP `86,0,35,93,52,61`），并修复 `solvePnP` 负 Z 镜像根（正 Z 初始猜测后 `pose_ok` 由 `93.1% → 99.02%`，`pitch < 0` 为低头、`yaw < 0` 为朝向画面左侧）。
+2. **零 PyTorch 核心算法、状态机与双端集成**：
+   - 新增 [deploy_rknn/face_postprocess.py](yolo_phone/deploy_rknn/face_postprocess.py) 与 [core/face_metrics.py](yolo_phone/core/face_metrics.py)（EAR、MAR、`solvePnP`、3 秒个人中性基线自适应校准 `DriverBaselineCalibrator`，支持斜向仪表台相机 `|yaw| <= 60°`）。
+   - 升级 [deploy_rknn/temporal.py](yolo_phone/deploy_rknn/temporal.py)：保留 `TemporalAlertTracker` 不变，新增 `DmsTemporalTracker`（按秒计时：闭眼微睡眠 `>=1.5s`、30s `PERCLOS >= 28%`、持续哈欠 `>=1.2s`/60s 计数、未看手机低头 `>=2.0s`、转头 `>=2.5s` 过滤看后视镜并结合嘴部波动区分 `talking_passenger`/`looking_away`，含大偏航 `|ΔYaw|>25°` 远眼透视保护与 8 类优先级仲裁）。
+   - 扩展 [deploy_rknn/board/engine.py](yolo_phone/deploy_rknn/board/engine.py)、[deploy_rknn/board/run_board.py](yolo_phone/deploy_rknn/board/run_board.py)（`phone+pose` 继续走 `librknn_zc.so`，可选人脸模型支持 `.rknn`/`.onnx` 自动识别、间隔跟踪缓存与网页实时面板）及 [deploy_rknn/prepare_board_bundle.py](yolo_phone/deploy_rknn/prepare_board_bundle.py)（产出 `transfer/taishanpi_board_app.zip`）。
+   - 扩展 [local_demo/server.py](yolo_phone/local_demo/server.py) 与 [local_demo/index.html](yolo_phone/local_demo/index.html)（新增 `疲劳与转头监测` 开关、`重新校准基线` 按钮、`/api/dms/recalibrate`、`/api/dms/reset` 与实时 EAR/MAR/Yaw/Pitch 看板）。
+   - 新增 Grok Bot RKNN 转换脚本 [deploy_rknn/convert_face_rknn.py](yolo_phone/deploy_rknn/convert_face_rknn.py) 与 [deploy_rknn/prepare_face_convert_bundle.py](yolo_phone/deploy_rknn/prepare_face_convert_bundle.py)，导出静态 `[1,3,192,192]` `2d106det_static.onnx`（与原动态模型最大误差 `0.00e+00`）并打包至 `transfer/rknn_face_convert_bundle.zip`（`10.62 MB`，与 `3MDAD test (440)` / `State Farm eval (452)` SHA-256 重合均为 `0`）。
+3. **离线评估、单测与冒烟验收**：
+   - [eval_offline.py](yolo_phone/experiments/phase4a_face_dms_20261130/eval_offline.py) 离线报告（见同目录 `report.json` / `README.md`）：`3MDAD val front`（110 张）检出 `102/110 (92.7%)`、`pose_ok 99.02%`、Mac CPU `6.09 + 3.30 ms`；去重外部 `Multi-Class`（200 张）检出 `185/200 (92.5%)`、`pose_ok 98.92%`。
+   - 新增 [tests/test_face_dms.py](yolo_phone/tests/test_face_dms.py) 后全仓 **`72` 项单测全部通过**；`transfer/taishanpi_board_app/` 独立 ONNX 冒烟（3 张 `val_smoke_face`）与 `local_demo/server.py`（临时 8766 端口验证 `/health`、`/api/predict`、`/api/dms/recalibrate`、`/api/dms/reset` 后恢复原 PID `40627` `runtime.json`）均通过。
+   - **2026-12-02 泰山派 RK3566 实体 NPU 部署与联调验收完成**：
+     - 归档并校验 4 份转换产物（保存于 gitignored `yolo_phone/models/face/` 与板端 `~/taishanpi_board_app/models/`，报告归档于 `yolo_phone/experiments/phase4a_face_dms_20261130/rknn_conversion_report.json` 与 `rk3566_npu_eval.json`）：
+       - 默认推荐：`retinaface_mobile320_rk3566_i8.rknn`（`643,875 B`，SHA-256 `a5267158…`）+ `landmark_2d106_rk3566_fp16.rknn`（`2,590,060 B`，SHA-256 `41b4d364…`）；
+       - 同目录保留备选：`retinaface_mobile320_rk3566_fp16.rknn`（`1,053,500 B`，`081dfed5…`）与 `landmark_2d106_rk3566_i8.rknn`（`1,381,830 B`，`988f2030…`）。
+     - **20 张 `val_smoke_face` 实体 NPU 精度**：默认 `rf_i8 + lmk_fp16` 命中 `19/20`（唯一漏检为极端回身低头图 `Yaw -52.7°/Pitch -35.5°`，FP32 置信度仅 `0.577`）、`mean_iou 0.9275`、同框 L2 中位 **`0.037 px`**、端到端 L2 `0.532 px`、`EAR_MAE 0.0091`、`MAR_MAE 0.0091`、`Yaw/Pitch MAE 1.37°/1.26°`；备选 `rf_fp16 + lmk_fp16` 命中 `20/20`（`mean_iou 0.9945`、`EAR_MAE 0.0022`、`Yaw_MAE 0.23°`）。
+     - **完整引擎实体 NPU 帧率**（`phone + pose` 走 C 零拷贝 `rknn_zc`，人脸分支走 `RKNNLite`，`cv_threads=2`，30 帧稳态）：默认 `rf_i8 + lmk_fp16` 巡航（`face_interval=2`）**`14.21 FPS`**（`69.90 ms`：`phone 46.07 + face_det 8.14 + face_lmk 14.21`）、`face_interval=1` `12.79 FPS`、持机（`pose_interval=3, face_interval=2`）**`11.11 FPS`**（`89.41 ms`）、`RSS 139.8 MiB`、`soc-thermal 37.8°C`（备选 `rf_fp16 + lmk_fp16` 巡航 `13.10 FPS`，`rf_i8 + lmk_i8` 巡航 `15.32 FPS`）。
+     - 同步升级 `board_service.sh` 展示人脸 DMS 配置与指标并经 `board_ctl.sh` 启动实机服务：`/dev/video0`（Astra Pro Plus）+ `http://192.168.2.3:8080` 网页、`/health`、`/status`、`/stream.mjpg` 与 3 秒基线校准（`cal=OK`）均验证正常，实况 `12.5–13.5 FPS`、`RSS ~125–128 MiB`。
+
+## 27. 2026-12-09 Phase 4A 仓库整理与分模块提交归档
+
+用户确认近期收尾方案并选择仅本地分模块提交（暂不 push），清理清单见 [cleanup-2026-12-09.json](yolo_phone/archive/cleanup-2026-12-09.json)：
+- **临时打包与系统残留清理（释放约 `22.81 MiB`，移入 `/Users/arc928/.Trash/taishan-cleanup-2026-12-09-a580d010` 可恢复）**：清理 `transfer/` 下 Phase 4A 临时产物（`rknn_face_convert_bundle` 及 `.zip`、`taishanpi_board_app` 及 `.zip`，保留 `transfer/yuAn-windows-phone-v1/` 8 个训练模板脚本）以及全仓 4 个 `.DS_Store` 和 6 个 `__pycache__/`；`yolo_phone/models/face/` 下 2 个 ONNX 与 4 个 RKNN 模型、数据集、`runs/*/weights/` 及评估记录均完整保留。
+- **文档补齐与分模块本地归档**：补齐 [local_demo/README.md](yolo_phone/local_demo/README.md) 的 Phase 4A 疲劳与转头监测及接口说明，同步更新 [models/face/README.md](yolo_phone/models/face/README.md)、[yolo_phone/README.md](yolo_phone/README.md)、[archive/README.md](yolo_phone/archive/README.md) 与本节记录；将 Phase 4A 核心与 RK3566 部署代码、`local_demo` 集成、离线与 NPU 验收报告及本次清理文档按模块完成本地提交。
+- **核验**：全部 **72 项单测**通过、10 个主要 CLI 脚本 `--help` 通过、`yolo_phone/` 全部 `96,959` 条软链接 `0` 失效、清理后无残留 `.DS_Store` / `__pycache__`，运行中的 `local_demo` 服务（PID `40627`）保持原状未受影响。

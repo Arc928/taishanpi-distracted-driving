@@ -6,9 +6,11 @@
    - [export_rknn_onnx.py](export_rknn_onnx.py)：冻结 Conv+BN 并拆出 3 尺度检测/姿态分支头，导出静态 `640×640` 单文件 ONNX（`opset=12`），并用 `onnxruntime` 核对与原 PyTorch `.pt` 逐框/逐关键点一致。
    - [prepare_convert_bundle.py](prepare_convert_bundle.py)：生成自包含的 `transfer/rknn_convert_bundle.zip`（含防泄漏校验过的 640×640 预 letterbox 校准图、20 张 `val_smoke` 基准图及 FP32 参考结果）。
    - [prepare_pose_hybrid_bundle.py](prepare_pose_hybrid_bundle.py)：从 `rknn_convert_bundle` 提取姿态模型与校准/基准数据，生成轻量的 `transfer/rknn_pose_hybrid_bundle.zip` 用于姿态混合量化。
+   - [prepare_face_convert_bundle.py](prepare_face_convert_bundle.py) & [face_postprocess.py](face_postprocess.py)：Phase 4A 人脸模型（`RetinaFace_mobile320.onnx` + 静态化 `2d106det_static.onnx`）打包与预处理/解码，生成 `transfer/rknn_face_convert_bundle.zip`（含 100 张 3MDAD 前向校准图/裁剪与 20 张 `val_smoke_face` 参考）。
 2. **Grok Bot 云电脑（Linux x86_64 转 `.rknn` + PC 模拟器校验）**
    - [setup_grok_env.sh](setup_grok_env.sh) 与 [convert_rknn.py](convert_rknn.py)：安装 `rknn-toolkit2==2.3.2`，编译 `phone_v1_rk3566_i8.rknn` 与 `yolo11n_pose_rk3566_{i8,fp16}.rknn`，并与 Mac FP32 参考结果对比掉点。
    - [convert_pose_hybrid.py](convert_pose_hybrid.py)：对 `yolo11n-pose` 执行混合量化（主干与特征融合保持 INT8、关键点 `cv4` 分支保留 FP16），自动在 PC 模拟器对比 `kpt_out` / `cv4_head` / `auto_plus_kpt` 并产出推荐模型 `yolo11n_pose_rk3566_hybrid.rknn`（实测 `cv4_head` 最优）。
+   - [convert_face_rknn.py](convert_face_rknn.py)：编译 Phase 4A `retinaface_mobile320_rk3566_i8.rknn`（`quant_img_RGB2BGR=True` + `mean=[104,117,123]`）与 `landmark_2d106_rk3566_fp16.rknn`（推荐 FP16，同时生成 INT8 对照）并在模拟器对照 `val_smoke_face_ref.json`。
 3. **泰山派 RK3566 Armbian / Debian（板端 NPU 运行时）**
    - [prepare_board_bundle.py](prepare_board_bundle.py)：打包自包含的 `transfer/taishanpi_board_app.zip`（含板端一键启停脚本 [board/board_service.sh](board/board_service.sh)）。
    - [board_ctl.sh](board_ctl.sh)：本机 Mac 通过 SSH 一键启停板端服务（自动同步 `board_service.sh`、启动后等待 `/health` 就绪、支持 `start` / `stop` / `restart` / `status` / `logs -f` / `--open` / `npu`）。
@@ -25,9 +27,10 @@
 ./yolo_phone/deploy_rknn/board_ctl.sh logs -f    # 实时查看板端日志
 ./yolo_phone/deploy_rknn/board_ctl.sh stop       # 停止服务
 
-# 1. 生成 Grok Bot 转换包（以及姿态混合量化补充包）
+# 1. 生成 Grok Bot 转换包（以及姿态混合量化补充包、Phase 4A 人脸转换包）
 ./.venv/bin/python yolo_phone/deploy_rknn/prepare_convert_bundle.py
 ./.venv/bin/python yolo_phone/deploy_rknn/prepare_pose_hybrid_bundle.py
+./.venv/bin/python yolo_phone/deploy_rknn/prepare_face_convert_bundle.py
 
 # 2. 生成泰山派板端运行包
 ./.venv/bin/python yolo_phone/deploy_rknn/prepare_board_bundle.py

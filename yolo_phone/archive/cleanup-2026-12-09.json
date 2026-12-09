@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-09T21:25:59.078529+08:00",
+  "user_choice": "用户 2026-12-09 确认近期收尾方案：将 transfer/ 下 Phase 4A 临时打包产物（rknn_face_convert_bundle 及 .zip、taishanpi_board_app 及 .zip）与残留 .DS_Store / __pycache__ 移入专用废纸篓并记录清理清单；同步补全 local_demo/README.md、models/face/README.md、yolo_phone/README.md、archive/README.md 与 AGENTS.md；按模块本地提交 Phase 4A 全部代码、测试、实验报告与文档（暂不 push），保持运行中的本机 local_demo 服务（PID 40627）不动。",
+  "trash_root": "/Users/arc928/.Trash/taishan-cleanup-2026-12-09-a580d010",
+  "total_bytes": 23920140,
+  "total_mib": 22.81,
+  "moved_items": [
+    {
+      "path": "transfer/rknn_face_convert_bundle",
+      "kind": "dir",
+      "bytes": 11897452,
+      "files": 235
+    },
+    {
+      "path": "transfer/rknn_face_convert_bundle.zip",
+      "kind": "file",
+      "bytes": 11134434,
+      "files": 1,
+      "sha256": "3a68b8b5dd24004dd03317abbf999f8151fc0657aad9e349def62b29158f129e"
+    },
+    {
+      "path": "transfer/taishanpi_board_app",
+      "kind": "dir",
+      "bytes": 245847,
+      "files": 19
+    },
+    {
+      "path": "transfer/taishanpi_board_app.zip",
+      "kind": "file",
+      "bytes": 67460,
+      "files": 1,
+      "sha256": "3221991c655282864343647bfd997f8f79cb7abd3d8fd25b29df60e78b941eab"
+    }
+  ],
+  "moved_junk": [
+    {
+      "path": ".DS_Store",
+      "kind": "file",
+      "bytes": 18436,
+      "files": 1,
+      "sha256": "5d4a78250a6df16c239ff001740831afff0db4504e6ce706e2e837484001bf2c"
+    },
+    {
+      "path": "projects/yolo_phone_midterm_20261113/.DS_Store",
+      "kind": "file",
+      "bytes": 6148,
+      "files": 1,
+      "sha256": "9cad1a9f8bf64e8552ee1f1aacc144e0e1f0a83fc15fbeec94c5813665af4e6c"
+    },
+    {
+      "path": "yolo_phone/.DS_Store",
+      "kind": "file",
+      "bytes": 8196,
+      "files": 1,
+      "sha256": "8fc5b5c1d024024c895e9a61be9748432c97067fb71d71a5dc0796e3c1aa69ff"
+    },
+    {
+      "path": "yolo_phone/__pycache__",
+      "kind": "dir",
+      "bytes": 17736,
+      "files": 2
+    },
+    {
+      "path": "yolo_phone/builders/__pycache__",
+      "kind": "dir",
+      "bytes": 122290,
+      "files": 6
+    },
+    {
+      "path": "yolo_phone/core/__pycache__",
+      "kind": "dir",
+      "bytes": 67893,
+      "files": 11
+    },
+    {
+      "path": "yolo_phone/deploy_rknn/__pycache__",
+      "kind": "dir",
+      "bytes": 86138,
+      "files": 5
+    },
+    {
+      "path": "yolo_phone/deploy_rknn/board/__pycache__",
+      "kind": "dir",
+      "bytes": 103391,
+      "files": 3
+    },
+    {
+      "path": "yolo_phone/models/.DS_Store",
+      "kind": "file",
+      "bytes": 6148,
+      "files": 1,
+      "sha256": "a7771fe7abaac300c3c4c0e614190d3ac4d5de7302b3a439eb3783f8c3a190f0"
+    },
+    {
+      "path": "yolo_phone/tests/__pycache__",
+      "kind": "dir",
+      "bytes": 138571,
+      "files": 9
+    }
+  ],
+  "kept_transfer_template_scripts": [
+    "transfer/yuAn-windows-phone-v1/README.md",
+    "transfer/yuAn-windows-phone-v1/make_package.py",
+    "transfer/yuAn-windows-phone-v1/plan_phone_v1.yaml",
+    "transfer/yuAn-windows-phone-v1/setup_env.bat",
+    "transfer/yuAn-windows-phone-v1/setup_env.ps1",
+    "transfer/yuAn-windows-phone-v1/train_windows.py",
+    "transfer/yuAn-windows-phone-v1/verify_env.bat",
+    "transfer/yuAn-windows-phone-v1/verify_windows.py"
+  ],
+  "kept_face_models": [
+    "yolo_phone/models/face/2d106det.onnx",
+    "yolo_phone/models/face/README.md",
+    "yolo_phone/models/face/RetinaFace_mobile320.onnx",
+    "yolo_phone/models/face/landmark_2d106_rk3566_fp16.rknn",
+    "yolo_phone/models/face/landmark_2d106_rk3566_i8.rknn",
+    "yolo_phone/models/face/retinaface_mobile320_rk3566_fp16.rknn",
+    "yolo_phone/models/face/retinaface_mobile320_rk3566_i8.rknn"
+  ]
+}
